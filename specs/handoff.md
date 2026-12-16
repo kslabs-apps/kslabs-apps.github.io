@@ -17,16 +17,16 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 
 | Repository | Writer: provider and session | Since (IST) | Base / head SHA | Checkpoint |
 |---|---|---|---|---|
-| root (`kslabs-apps/kslabs-apps.github.io`) | claude, session "KS Labs Revamp": the workspace root and the site, branch `main` only; the Pages workflow runs by hand only | 2026-12-16 16:20 | `21e70f6` / see `origin/dev` | `ks-suite-private/architect-queue.md` (`ARC-005`) |
-| `ks-suite-private` | claude, session "KS Labs Revamp": queue status | 2026-12-16 15:43 | `5b9a13f` / see `origin/main` | `ks-suite-private/architect-queue.md` |
-| `ks-utility` | claude, session "KS Labs Revamp": now `kslabs-apps/ks-utility`; JP-021, then the one tag `v0.32.0` after the Kotlin and Tauri pilots pass | 2026-12-16 | `6fd6f9c` / see `origin/dev` | `CHANGELOG.md` (0.32.0) |
-| `ks-streamflix` | claude, session "KS Labs Revamp": lane on `kslabs-apps/griha-hub: D48, ARC-005 5.5` | 2026-12-16 | first snapshot commit / see `origin/dev` | `ks-suite-private/architect-queue.md` |
-| `ks-zipextractor` | claude, session "KS Labs Revamp": lane on `kslabs-apps/potli-zip: ARC-005 5.1 pilot` | 2026-12-16 | first snapshot commit / see `origin/dev` | `ks-suite-private/architect-queue.md` |
-| `ks-jaiplayer` | claude, session "KS Labs Revamp": lane on `kslabs-apps/jaiplayer: ARC-005 5.5` | 2026-12-16 | first snapshot commit / see `origin/dev` | `ks-suite-private/architect-queue.md` |
-| `ks-download-manager` | claude, session "KS Labs Revamp": lane on `kslabs-apps/garuda-downloader: ARC-005 5.3` | 2026-12-16 | first snapshot commit / see `origin/dev` | `ks-suite-private/architect-queue.md` |
-| `ks-forge` | claude, session "KS Labs Revamp": lane on `kslabs-apps/agni-forge: ARC-006, then 5.2` | 2026-12-16 | first snapshot commit / see `origin/dev` | `ks-suite-private/architect-queue.md` |
-| `ks-vault` | claude, session "KS Labs Revamp": `kslabs-apps/kavach-vault`, app lock move only (owner, 2026-12-16) | 2026-12-16 | first snapshot commit / see `origin/dev` | `ks-suite-private/architect-queue.md` |
-| `ks-ludo`, `ks-expense-manager`, `ks-code` | claude, session "KS Labs Revamp": ARC-004 | 2026-12-16 | see `origin/dev` | `ks-suite-private/architect-queue.md` |
+| root (`kslabs-apps/kslabs-apps.github.io`) | neon (Antigravity), session "KS Labs Revamp Takeover": the workspace root and the site, branch `main` only; the Pages workflow runs by hand only | 2026-12-16 18:32 | `2919bed` / see `origin/main` | `ks-suite-private/architect-queue.md` (`ARC-005`) |
+| `ks-suite-private` | neon (Antigravity), session "KS Labs Revamp Takeover": queue status & handover | 2026-12-16 18:32 | `444129f` / see `origin/main` | `ks-suite-private/handover-ks-labs.md` |
+| `ks-utility` | neon (Antigravity), session "KS Labs Revamp Takeover": `kslabs-apps/ks-utility` (`fix/secrets-list` `daba6f7` wip); finish zero-click guard + `desktop-apps` gate, then `v0.32.0` after 5.1/5.3 | 2026-12-16 18:32 | `6fd6f9c` / `daba6f7` | `CHANGELOG.md` (0.32.0), `ks-suite-private/handover-ks-labs.md` |
+| `ks-streamflix` | neon (Antigravity), session "KS Labs Revamp Takeover": `kslabs-apps/griha-hub` (`dev` `1b016b3` reviewed); pending PR -> `main`, `@release`, Windows/Android/TV | 2026-12-16 18:32 | first snapshot / `1b016b3` | `ks-suite-private/handover-ks-labs.md` |
+| `ks-zipextractor` | neon (Antigravity), session "KS Labs Revamp Takeover": `kslabs-apps/potli-zip` (`dev` `5852904` 5.1 pilot in progress) | 2026-12-16 18:32 | first snapshot / `5852904` | `specs/progress.md` |
+| `ks-jaiplayer` | neon (Antigravity), session "KS Labs Revamp Takeover": `kslabs-apps/jaiplayer` (`dev` `a01fcb7` wip 5.5 in progress) | 2026-12-16 18:32 | first snapshot / `a01fcb7` | `specs/progress.md` |
+| `ks-download-manager` | neon (Antigravity), session "KS Labs Revamp Takeover": `kslabs-apps/garuda-downloader` (`dev` `76af30b` wip 5.3 pilot in progress) | 2026-12-16 18:32 | first snapshot / `76af30b` | `specs/progress.md` |
+| `ks-forge` | neon (Antigravity), session "KS Labs Revamp Takeover": `kslabs-apps/agni-forge` (`dev` `659bf9a` reviewed; Windows tests + `@release` + `KS_TEST_REAL_OPEN` left) | 2026-12-16 18:32 | first snapshot / `659bf9a` | `ks-suite-private/handover-ks-labs.md` |
+| `ks-vault` | neon (Antigravity), session "KS Labs Revamp Takeover": `kslabs-apps/kavach-vault` (`dev` `979bfd1` wip app lock only, owner 2026-12-16) | 2026-12-16 18:32 | first snapshot / `979bfd1` | `specs/progress.md` |
+| `ks-ludo`, `ks-expense-manager`, `ks-code` | neon (Antigravity), session "KS Labs Revamp Takeover": ARC-004 | 2026-12-16 18:32 | `dev` local checkpoints | `ks-suite-private/handover-ks-labs.md` |
 | `ks-beam`, `ks-tv-launcher` | none: paused (D40); snapshots are `kslabs-apps/kiran-beam` and `kslabs-apps/sushma-tv` | 2026-12-16 | first snapshot commit | D60 |
 
 neon (Antigravity) completed tasks #1 and #2 and released all locks at 22:48. claude resumed at 23:02 IST and took the rows above from their checkpoints. `ks-zipextractor` v1.1.0 run `49341161281` waits only at the owner's production gate (no writer needed).
