@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { REPOS, loadRepos, main } from "./suite-status.mjs";
+import { REPOS, detectWorkflowRef, loadRepos, main } from "./suite-status.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./suite-status.mjs", import.meta.url));
 
@@ -24,6 +24,18 @@ test("an empty workspace reports every repository as missing", () => {
     // the list of a workspace without a registry; REPOS depends on which planned apps are scaffolded on this disk
     assert.equal(report.repos.length, loadRepos(root).length);
     assert.ok(report.repos.every((r) => r.present === false));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("the release workflow's ks-utility ref is read: @release, @main, @dev, anything else", () => {
+  const root = mkdtempSync(join(tmpdir(), "ks-status-ref-"));
+  try {
+    assert.equal(detectWorkflowRef(root), null);
+    mkdirSync(join(root, ".github/workflows"), { recursive: true });
+    for (const [ref, want] of [["release", "@release"], ["main", "@main"], ["dev", "@dev"], ["0123456", "other"]]) {
+      writeFileSync(join(root, ".github/workflows/release.yml"), `    uses: my-org/ks-utility/.github/workflows/kotlin-app-release.yml@${ref}\n`);
+      assert.equal(detectWorkflowRef(root), want);
+    }
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 

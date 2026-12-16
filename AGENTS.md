@@ -81,3 +81,4 @@ Machine-checkable rules live in `ks-utility` and are enforced by `ks-utility/typ
 - `scripts/adb-devices.sh` & `scripts/emulators.sh <start|stop|serial|list|prune>`
 - `node scripts/new-app.mjs <id> --kind <kotlin|tauri|rust-native> --platforms <...> --prefix <XX>`
 - `node scripts/architecture.mjs <render|check|save|drift|snapshot|restore>`
+- `scripts/sync-prod-secrets.sh [--from <dir>] [app ...]`: **owner only**, by hand (production secrets and the limits of each repository's environment `production`, `specs/versioning-signing.md`). A session never runs it and never opens the folder of values.

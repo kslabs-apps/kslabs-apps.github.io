@@ -4,9 +4,12 @@ name: Merge to Prod (Hands-Free Tagger)
 #
 # SAFE BY DEFAULT: the job is a DRY RUN (it computes and prints the tags it would push, also in the
 # step summary, and pushes nothing) unless the repository variable KS_HANDS_FREE_RELEASE is exactly
-# `true` (Settings > Secrets and variables > Actions > Variables). Switching it on needs the secret
-# KS_APPS_DISPATCH_TOKEN (a tag pushed with the default github.token does NOT start the release
-# workflow, so without the secret a live run fails BEFORE it makes any tag; a dry run only warns).
+# `true` (Settings > Secrets and variables > Actions > Variables). Switching it on needs
+# KS_APPS_DISPATCH_TOKEN as a secret of the environment `production` (a tag pushed with the default
+# github.token does NOT start the release workflow, so without the secret a live run fails BEFORE it
+# makes any tag). Two jobs: `plan` computes the tags and holds no secret; `push-tags` starts only in a
+# live run with something to tag, in the environment `production`, so it waits for that environment's
+# reviewer, if it has one. A dry run waits for nobody.
 #
 # What it does, in order:
 # - Skips a push whose head commit says [skip ci] / [skip release] and pushes by github-actions[bot].
@@ -51,9 +54,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  tag-release:
+  plan:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      tags: ${{ steps.plan.outputs.tags }}
     if: |
       !contains(github.event.head_commit.message, '[skip ci]') &&
       !contains(github.event.head_commit.message, '[skip release]') &&
@@ -62,17 +67,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          # The push below uses this token. A dry run never pushes, so github.token is enough there.
-          token: ${{ secrets.KS_APPS_DISPATCH_TOKEN || github.token }}
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
 
-      - name: Compute & push release tag(s)
+      - name: Compute the release tag(s)
+        id: plan
         env:
           HANDS_FREE: ${{ vars.KS_HANDS_FREE_RELEASE }}
-          HAS_TOKEN: ${{ secrets.KS_APPS_DISPATCH_TOKEN != '' }}
         run: |
           node - <<'NODE'
           const { execFileSync } = require("node:child_process");
@@ -88,11 +91,7 @@ jobs:
           };
           const fail = (m) => { console.log(`::error::${m}`); summary.push(`ERROR: ${m}`); done(1); };
 
-          // 1. Token first: a tag pushed with github.token starts no workflow = a dead tag.
-          if (process.env.HAS_TOKEN !== "true") {
-            if (live) fail("KS_HANDS_FREE_RELEASE is true but the secret KS_APPS_DISPATCH_TOKEN is missing. A tag pushed with github.token does not start the release workflow. Add the secret (or set the variable to anything else for a dry run). Nothing was tagged.");
-            console.log("::warning::KS_APPS_DISPATCH_TOKEN is missing: fine for a dry run, but a live run (KS_HANDS_FREE_RELEASE=true) would fail.");
-          }
+          // 1. Live or not.
           say(live ? "Mode: LIVE (KS_HANDS_FREE_RELEASE=true)" : "Mode: DRY RUN (set the variable KS_HANDS_FREE_RELEASE to exactly `true` to push tags)");
 
           // 2. Full history and all tags.
@@ -205,19 +204,38 @@ jobs:
           const tags = !headTags.length && affected.length === norm.length ? [`v${ver}`] : affected.map((p) => `${p}-v${ver}`);
 
           say(`Bump: ${bump}. Affected: ${affected.join(", ")}. Commits: ${[...voters.values()].map((c) => `${c.sha.slice(0, 7)} ${c.subject}`).join("; ")}`);
-          say(`${live ? "Pushing" : "DRY RUN: would push"} tag(s): ${tags.join(", ")}`);
+          say(`${live ? "To push" : "DRY RUN: would push"} tag(s): ${tags.join(", ")}`);
           for (const t of tags) console.log(`TAG ${t}`);
-          if (!live) done(0);
-
-          // 8. Tag and push everything at once.
-          git("config", "user.name", "Kumar Sumit");
-          git("config", "user.email", "coding.kumarsumit@gmail.com");
-          for (const t of tags) git("tag", "-a", t, "-m", t);
-          try {
-            git("push", "--atomic", "origin", ...tags.map((t) => `refs/tags/${t}`));
-          } catch (e) {
-            fail(`git push of ${tags.join(", ")} failed: ${String(e.stderr || e.message).trim()}`);
-          }
-          say(`Pushed ${tags.join(", ")}.`);
+          // 8. Only a live run hands its tags to `push-tags`.
+          if (live) fs.appendFileSync(process.env.GITHUB_OUTPUT, `tags=${tags.join(" ")}\n`);
           done(0);
           NODE
+
+  push-tags:
+    needs: plan
+    # `plan` gives tags only when KS_HANDS_FREE_RELEASE is exactly `true`.
+    if: vars.KS_HANDS_FREE_RELEASE == 'true' && needs.plan.outputs.tags != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.KS_APPS_DISPATCH_TOKEN || github.token }} # the push below uses it
+
+      - name: Push the release tag(s)
+        env:
+          TAGS: ${{ needs.plan.outputs.tags }}
+          HAS_TOKEN: ${{ secrets.KS_APPS_DISPATCH_TOKEN != '' }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; echo "ERROR: $1" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          # Token first: a tag pushed with github.token starts no workflow = a dead tag.
+          [ "$HAS_TOKEN" = true ] || fail "KS_HANDS_FREE_RELEASE is true but the environment production has no secret KS_APPS_DISPATCH_TOKEN. A tag pushed with github.token does not start the release workflow. Add the secret (or set the variable to anything else for a dry run). Nothing was tagged."
+          git config user.name "Kumar Sumit"
+          git config user.email "coding.kumarsumit@gmail.com"
+          refs=()
+          for t in $TAGS; do git tag -a "$t" -m "$t"; refs+=("refs/tags/$t"); done
+          # All tags at once or none.
+          git push --atomic origin "${refs[@]}" || fail "git push of $TAGS failed."
+          echo "Pushed $TAGS." | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,7 +1,7 @@
 ---
 type: Policy
 title: Versioning and signing
-description: Tag-driven SemVer, the version fields derived from the tag, CI signing from repository secrets, and the release pipeline stages.
+description: Tag-driven SemVer, the version fields derived from the tag, CI signing from the production environment's secrets, and the release pipeline stages.
 tags: [versioning, signing, release, ci]
 ---
 
@@ -47,7 +47,7 @@ Owner's rule (2026-11-25, replacing the one-version rule of the same day), for e
 
 Keystores **never** enter source control. `*.jks`, `*.keystore`, and `keystore.properties` are git-ignored in every repo.
 
-Configure these **repository secrets** (Settings → Secrets and variables → Actions):
+Production signing uses these secrets of the GitHub environment `production` ([Production secrets](#production-secrets)), never repository secrets:
 
 | Secret | Contents |
 |---|---|
@@ -73,20 +73,49 @@ For local release builds, keep the same four values in an untracked `keystore.pr
 
 ### A new repository: signing first
 
-Every app is signed with the one suite key (alias `ks-release`, certificate SHA-256 starting `2A:A2:5F:08`), so updates install over each other's releases and the apps can trust one another. A GitHub personal account has no shared Actions secrets, so **each repository needs its own copy of the four secrets**.
+Every app is signed with the one suite key (alias `ks-release`, certificate SHA-256 starting `2A:A2:5F:08`), so updates install over each other's releases and the apps can trust one another. **Each repository has its own copy of the secrets**, in its environment `production`.
 
 When a new app repository is created, its signing secrets are set and checked **first**, before any code, CI or release work, so the first tag cannot fail on signing (ks-beam's `v1.0.0` was never released because they were missing):
 
-1. Create the repository on GitHub.
-2. The owner sets the four secrets from the suite keystore. Claude never types or handles the passwords. The alias goes in without a prompt, and the password line saves the password only after `keytool` has opened the keystore with it, so a mistyped one is never stored (run it in a terminal where you can type, not in a non-interactive box):
-   ```bash
-   base64 -i ~/keys/ks-release.jks | gh secret set KEYSTORE_BASE64 -R kumasumit/<repo>
-   gh secret set KEY_ALIAS -R kumasumit/<repo> --body ks-release
-   read -s "P?Keystore password: "; echo; export P; if keytool -list -keystore ~/keys/ks-release.jks -storepass:env P -alias ks-release > /dev/null 2>&1; then printf '%s' "$P" | gh secret set KEYSTORE_PASSWORD -R kumasumit/<repo> && printf '%s' "$P" | gh secret set KEY_PASSWORD -R kumasumit/<repo>; else echo "Wrong password: nothing saved"; fi; unset P
-   ```
-3. Check: `gh secret list -R kumasumit/<repo>` lists all four. Once the repository has its release workflow, a rehearsal (manual run) must pass the **Decode and check keystore** step and verify the APK's signing certificate before the first tag.
+1. Create the repository on GitHub and add it to `suite-registry.json`.
+2. The owner runs `scripts/sync-prod-secrets.sh` for it ([Production secrets](#production-secrets)). Claude never types or handles the passwords.
+3. Check: the script's closing table says `set` for each secret. Once the repository has its release workflow, a rehearsal (manual run) must pass the **Decode and check keystore** step and verify the APK's signing certificate before the first tag.
 4. Never change a secret while a release or rehearsal run is in progress: each job reads the secrets when it starts.
 5. **The ks-utility dispatch token covers the new repository** (AST-018, 2026-12-14): `KS_APPS_DISPATCH_TOKEN` in ks-utility must be able to write to it, or ks-utility's tag notice gets a 403 for the new app and its pin does not move the same day (this happened to ks-zipextractor for v0.29.0). The token's repository access is "All repositories" since 2026-12-14, so nothing is needed while it stays so; if the owner ever narrows it, add the new repository first. Check: the next ks-utility tag's notification run (Actions, ks-utility) has a green job for the new repository, and the new app has its own `ks-utility-bump.yml` ([Cross-repository relationships](cross-repo.md#moving-to-a-new-ks-utility-tag)).
+
+### Production secrets
+
+`scripts/sync-prod-secrets.sh` puts each repository's production secrets into its GitHub environment `production` and limits that environment to the branch `main` and the release tags (`v*`, `android-v*`, `google-tv-v*`, `mac-v*`, `windows-v*`, `chrome-v*`). A workflow on any other branch then cannot read them.
+
+- **Which secret goes where:** `ks-utility/shared/release-secrets.json`, narrowed by each app's platforms. The Android keystore goes only to Kotlin apps with an Android or Google TV build, the update key only to apps with a Mac or Windows build.
+- **Only the owner runs `--apply`**, by hand, in their own Terminal. The script refuses it without a terminal, in CI and in an AI session. Sessions never run the script against GitHub and never open the folder of values.
+- **Reviewer:** an existing required reviewer stays. An environment without one gets the owner.
+- A value goes to `gh` through its standard input only, never into an argument, a file, the screen or a log.
+
+The owner's steps, once before the first release:
+
+1. Make a closed folder outside every repository, with one file per secret. Each password is typed hidden:
+   ```bash
+   umask 077; mkdir ~/ks-prod-secrets; cd ~/ks-prod-secrets
+   base64 -i ~/keys/ks-release.jks -o KEYSTORE_BASE64.b64
+   printf ks-release > KEY_ALIAS
+   for n in KEYSTORE_PASSWORD KEY_PASSWORD; do printf '%s: ' $n; read -rs V; echo; printf '%s' "$V" > $n; done; unset V
+   keytool -list -keystore ~/keys/ks-release.jks -storepass:file KEYSTORE_PASSWORD -alias ks-release > /dev/null && echo "The password is right"
+   ```
+   Add `KS_UPDATE_KEY` (the update key as PEM) the same way, and the optional ones you use: `KS_MAC_CERT_P12_BASE64.b64` and `KS_MAC_CERT_PASSWORD`, the six `APPLE_*`, `KS_APPS_DISPATCH_TOKEN`. A required secret without a file is asked for, hidden; an optional one is left out.
+2. Look at the plan from the `KS-Suite` folder. It changes nothing and shows names only:
+   ```bash
+   scripts/sync-prod-secrets.sh --from ~/ks-prod-secrets
+   ```
+3. Do it. The script shows the plan again and asks you to type `apply` and the number of repositories:
+   ```bash
+   scripts/sync-prod-secrets.sh --apply --from ~/ks-prod-secrets
+   ```
+   To start with one app, add its id: `… --from ~/ks-prod-secrets ks-forge`.
+4. Read the closing table, read back from GitHub: `set`, `MISSING`, `UNEXPECTED` or `PROBLEM`. A `PROBLEM` is a production secret that is also a repository or organization secret, where any branch can read it: delete that copy on GitHub by hand.
+5. Delete the folder: `rm -r ~/ks-prod-secrets`.
+
+A second run changes nothing that is right already. `--overwrite` sets a changed secret again (only those with a file), `--prune` removes branch and tag patterns that do not belong. The `DEV_*` secrets and `TMDB_API_KEY` (ks-streamflix only) are repository secrets, because DEV builds read them; the script only names the missing ones.
 
 ## Mac in-app updates (owner, 2026-11-30; built in phase 2)
 
@@ -102,7 +131,7 @@ tag push v*.*.*
    │
    ├─▶ checkout → JDK 17 → Gradle cache
    ├─▶ derive versionName / versionCode from tag
-   ├─▶ decode keystore from secrets
+   ├─▶ decode keystore from the environment's secrets
    ├─▶ build signed APK + AAB          (jaiplayer also builds Windows .msi/.exe and macOS .dmg)
    ├─▶ publish the GitHub Release (full release, latest) once every build and check passed
    └─▶ wipe keystore

@@ -21,9 +21,12 @@ name: Release
 #
 # Permissions: the shared workflow's draft/attest/publish jobs need contents: write, id-token: write
 # and attestations: write, and a caller can only pass down what it has, so the JOB below grants them
-# (the workflow-level default stays read-only). Its `publish` job also uses the environment
-# "production": for D53's hands-free release, set no required reviewers on that environment.
-# Secrets: `secrets: inherit` passes KEYSTORE_*, DEV_KEYSTORE_*, KS_UPDATE_KEY, ...
+# (the workflow-level default stays read-only).
+# Secrets: the production ones (KEYSTORE_*, KEY_*, KS_UPDATE_KEY, KS_APPS_DISPATCH_TOKEN) are secrets of
+# the environment "production" only, set by the owner with KS-Suite's scripts/sync-prod-secrets.sh. Only
+# a job with `environment: production` sees them, and it waits for that environment's reviewer. With
+# `secrets: inherit` the shared workflow's own production jobs reach them; a DEV build gets the DEV_* ones.
+# ks-utility is called at @release, the branch that always is its newest tag, never at @main.
 # The notify-site job tells kslabs-apps/kslabs-apps.github.io's pages.yml (`repository_dispatch: app-released`, it
 # rebuilds the whole app list and ignores the payload) that a release finished; it needs the secret
 # KS_APPS_DISPATCH_TOKEN (write access to kslabs-apps/kslabs-apps.github.io) and only warns when the token or the call fails.
@@ -51,7 +54,7 @@ concurrency:
 
 jobs:
   release:
-    uses: kslabs-apps/ks-utility/.github/workflows/kotlin-app-release.yml@main
+    uses: kslabs-apps/ks-utility/.github/workflows/kotlin-app-release.yml@release
     permissions:
       contents: write
       id-token: write
@@ -69,6 +72,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    environment: production # the token below is one of its secrets; a tag is a production run
     permissions: {}
     steps:
       - name: Trigger KS Labs site refresh
