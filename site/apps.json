@@ -1,0 +1,249 @@
+{
+  "groups": [
+    {
+      "id": "devtools",
+      "icon": "terminal",
+      "title": {
+        "en": "DevTools",
+        "hi": "डेवलपर टूल"
+      },
+      "note": {
+        "en": "Fast native tools for developers and power users on macOS and Windows.",
+        "hi": "macOS और Windows पर डेवलपर और पावर यूज़र के लिए तेज़ नेटिव टूल।"
+      }
+    },
+    {
+      "id": "media-home",
+      "icon": "tv",
+      "title": {
+        "en": "Media & Home",
+        "hi": "मीडिया और घर"
+      },
+      "note": {
+        "en": "Players, servers and TV apps for the living room. Pin TV apps to Favourites after installing.",
+        "hi": "लिविंग रूम के लिए प्लेयर, सर्वर और TV ऐप। इंस्टॉल के बाद TV ऐप को Favourites में पिन करें।"
+      }
+    },
+    {
+      "id": "personal-privacy",
+      "icon": "shieldCheck",
+      "title": {
+        "en": "Personal & Privacy",
+        "hi": "निजी और प्राइवेसी"
+      },
+      "note": {
+        "en": "Offline first: your notes, IDs and money stay on your device.",
+        "hi": "पहले ऑफ़लाइन: आपके नोट्स, ID और पैसों का हिसाब आपके डिवाइस पर ही रहता है।"
+      }
+    },
+    {
+      "id": "offline-games",
+      "icon": "gamepad2",
+      "title": {
+        "en": "Offline Games",
+        "hi": "ऑफ़लाइन गेम"
+      },
+      "note": {
+        "en": "Zero ads, zero tracking, 100% offline.",
+        "hi": "न विज्ञापन, न ट्रैकिंग, पूरी तरह ऑफ़लाइन।"
+      }
+    }
+  ],
+  "apps": [
+    {
+      "id": "agni-forge",
+      "name": "Agni Forge",
+      "group": "devtools",
+      "icon": "terminal",
+      "platforms": [
+        "macos",
+        "windows"
+      ],
+      "stack": "Rust · Tauri · TypeScript",
+      "tagline": {
+        "en": "Fast, private terminal for macOS and Windows, with tabs, split panes, themes and profiles.",
+        "hi": "macOS और Windows के लिए तेज़ और प्राइवेट टर्मिनल, टैब, बंटी हुई स्क्रीन, थीम और प्रोफ़ाइल के साथ।"
+      },
+      "repo": "kslabs-apps/agni-forge",
+      "status": "coming-soon"
+    },
+    {
+      "id": "garuda-downloader",
+      "name": "Garuda Downloader",
+      "group": "devtools",
+      "icon": "hardDriveDownload",
+      "platforms": [
+        "macos",
+        "windows",
+        "chrome"
+      ],
+      "stack": "Rust · Tauri",
+      "tagline": {
+        "en": "Free download manager for images, audio and video, with up to 20× faster downloads.",
+        "hi": "इमेज, ऑडियो और वीडियो के लिए मुफ़्त डाउनलोड मैनेजर, 20 गुना तक तेज़ डाउनलोड के साथ।"
+      },
+      "repo": "kslabs-apps/garuda-downloader",
+      "status": "coming-soon"
+    },
+    {
+      "id": "potli-zip",
+      "name": "Potli Zip",
+      "group": "devtools",
+      "icon": "archive",
+      "platforms": [
+        "macos",
+        "windows"
+      ],
+      "stack": "Kotlin Multiplatform",
+      "tagline": {
+        "en": "Fast, local-first archive extractor and creator for macOS and Windows.",
+        "hi": "macOS और Windows के लिए तेज़, लोकल-फ़र्स्ट आर्काइव एक्सट्रैक्टर और क्रिएटर।"
+      },
+      "repo": "kslabs-apps/potli-zip",
+      "status": "coming-soon"
+    },
+    {
+      "id": "karya-code",
+      "name": "Karya Code",
+      "group": "devtools",
+      "icon": "code2",
+      "platforms": [
+        "macos",
+        "windows"
+      ],
+      "stack": "Rust · GPUI",
+      "tagline": {
+        "en": "Lightweight native AI code editor in Rust (zero Electron) where Claude, Codex, Gemini and open models share one thread.",
+        "hi": "Rust में बना हल्का नेटिव AI कोड एडिटर (बिना Electron), जहाँ Claude, Codex, Gemini और ओपन मॉडल एक ही कॉन्टेक्स्ट शेयर करते हैं।"
+      },
+      "repo": "kslabs-apps/karya-code",
+      "status": "coming-soon",
+      "planned": true
+    },
+    {
+      "id": "jaiplayer",
+      "name": "JaiPlayer",
+      "group": "media-home",
+      "icon": "playCircle",
+      "platforms": [
+        "android",
+        "google-tv",
+        "windows",
+        "macos"
+      ],
+      "stack": "Kotlin Multiplatform",
+      "tagline": {
+        "en": "Media player for phone, TV and desktop, with a native playback engine on each.",
+        "hi": "फ़ोन, TV और डेस्कटॉप के लिए मीडिया प्लेयर, हर प्लेटफ़ॉर्म पर नेटिव प्लेबैक इंजन के साथ।"
+      },
+      "repo": "kslabs-apps/jaiplayer",
+      "status": "coming-soon"
+    },
+    {
+      "id": "griha-hub",
+      "name": "Griha Hub",
+      "group": "media-home",
+      "icon": "clapperboard",
+      "platforms": [
+        "macos",
+        "windows",
+        "android",
+        "google-tv"
+      ],
+      "stack": "Kotlin Multiplatform",
+      "tagline": {
+        "en": "Free, open-source home media server: run it on your Mac or Windows PC, then browse and stream your library on phone and TV.",
+        "hi": "मुफ़्त, ओपन-सोर्स होम मीडिया सर्वर: इसे अपने Mac या Windows PC पर चलाएं, फिर फ़ोन और TV पर अपनी लाइब्रेरी देखें और स्ट्रीम करें।"
+      },
+      "repo": "kslabs-apps/griha-hub",
+      "status": "coming-soon"
+    },
+    {
+      "id": "kiran-beam",
+      "name": "Kiran Beam",
+      "group": "media-home",
+      "icon": "cast",
+      "platforms": [
+        "android",
+        "windows",
+        "macos",
+        "google-tv"
+      ],
+      "platformStatus": {
+        "windows": "beta"
+      },
+      "stack": "Kotlin Multiplatform",
+      "tagline": {
+        "en": "Cast videos, music and photos from your phone or computer to a TV or projector.",
+        "hi": "फ़ोन या कंप्यूटर से वीडियो, संगीत और फ़ोटो TV या प्रोजेक्टर पर कास्ट करें।"
+      },
+      "repo": "kslabs-apps/kiran-beam",
+      "status": "coming-soon"
+    },
+    {
+      "id": "sushma-tv",
+      "name": "Sushma TV",
+      "group": "media-home",
+      "icon": "tv",
+      "platforms": [
+        "google-tv"
+      ],
+      "stack": "Kotlin · Compose for TV",
+      "tagline": {
+        "en": "Ad-free TV launcher with a glass look, live weather, and a tracker for your streaming subscriptions with renewal reminders.",
+        "hi": "बिना विज्ञापन वाला TV लॉन्चर: ग्लास जैसा लुक, लाइव मौसम और रिन्यूअल रिमाइंडर के साथ स्ट्रीमिंग सब्सक्रिप्शन ट्रैकर।"
+      },
+      "repo": "kslabs-apps/sushma-tv",
+      "status": "coming-soon"
+    },
+    {
+      "id": "kavach-vault",
+      "name": "Kavach Vault",
+      "group": "personal-privacy",
+      "icon": "shieldCheck",
+      "platforms": [
+        "android"
+      ],
+      "stack": "Kotlin · Compose",
+      "tagline": {
+        "en": "Fully offline vault for notes, IDs and tickets, behind a pattern or password.",
+        "hi": "नोट्स, ID और टिकट के लिए पूरी तरह ऑफ़लाइन वॉल्ट, पैटर्न या पासवर्ड से सुरक्षित।"
+      },
+      "repo": "kslabs-apps/kavach-vault",
+      "status": "coming-soon"
+    },
+    {
+      "id": "dhan-book",
+      "name": "Dhan Book",
+      "group": "personal-privacy",
+      "icon": "wallet",
+      "platforms": [
+        "android"
+      ],
+      "stack": "Kotlin · Compose",
+      "tagline": {
+        "en": "Minimal, private tracker for your personal expenses.",
+        "hi": "निजी खर्चों का आसान और प्राइवेट ट्रैकर।"
+      },
+      "repo": "kslabs-apps/dhan-book",
+      "status": "coming-soon"
+    },
+    {
+      "id": "pachisi-ludo",
+      "name": "Pachisi Ludo",
+      "group": "offline-games",
+      "icon": "gamepad2",
+      "platforms": [
+        "android"
+      ],
+      "stack": "Kotlin · Compose",
+      "tagline": {
+        "en": "Offline Ludo for 2–4 players and 2v2 teams with 1-Token-Out mode. Zero ads, zero internet permission.",
+        "hi": "2 से 4 खिलाड़ियों और 2v2 टीमों के लिए 1-टोकन-आउट मोड वाला ऑफ़लाइन लूडो। न विज्ञापन, न इंटरनेट अनुमति।"
+      },
+      "repo": "kslabs-apps/pachisi-ludo",
+      "status": "coming-soon",
+      "planned": true
+    }
+  ]
+}

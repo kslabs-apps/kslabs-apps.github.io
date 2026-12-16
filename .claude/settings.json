@@ -1,0 +1,43 @@
+{
+  "includeCoAuthoredBy": false,
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c '[ -f graphify-out/graph.json ] && exec graphify hook-guard search || exit 0'",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c '[ -f graphify-out/graph.json ] && exec graphify hook-guard read || exit 0'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c '[ -f graphify-out/graph.json ] && exec graphify hook-guard compact || exit 0'",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

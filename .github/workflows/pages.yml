@@ -1,0 +1,88 @@
+name: Pages
+
+# Publishes site/ to https://kslabs-apps.github.io/ (GitHub Pages, source: GitHub Actions).
+#
+# NOT AUTOMATIC YET: this workflow runs only when someone starts it by hand (Actions, Pages, Run workflow).
+# Nothing pushed to this repository publishes anything. When the owner is ready to go live, add these triggers
+# next to workflow_dispatch (and nothing else changes):
+#
+#   push:
+#     branches: [main]
+#     paths: ["site/**", ".github/workflows/pages.yml", ".github/scripts/collect-apps.mjs", ".github/scripts/render-static.mjs"]
+#   schedule:                    # every 4 hours: picks up a new app (a repository with a ks-suite.json card) or an
+#     - cron: "17 */4 * * *"     # app's first release; the compare step then deploys only a changed app list
+#   repository_dispatch:         # sent by an app's release workflow (templates/workflows/release-bridge.yml)
+#     types: [app-released]
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # Two jobs, as in GitHub's own Pages starter workflow: the deploy job starts only
+  # after the build job has finished, so the uploaded artifact is listed by then.
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      # site/apps.json is the fallback list; this rebuilds it from every repository's
+      # ks-suite.json card and its releases (.github/scripts/collect-apps.mjs).
+      - name: Collect apps from GitHub
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/collect-apps.mjs site/apps.json
+      # The app list as plain HTML, structured data (JSON-LD) and sitemap.xml, for search
+      # engines and AI assistants that do not run JavaScript (.github/scripts/render-static.mjs).
+      - name: Render the app list for search engines
+        run: node .github/scripts/render-static.mjs site
+      # A scheduled run (once enabled) deploys only when the app list differs from the live one.
+      - name: Compare with the live app list
+        id: compare
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          LIVE: ${{ steps.pages.outputs.base_url }}/apps.json
+        run: |
+          if [ "$EVENT" = schedule ] && curl -fsS "$LIVE" -o /tmp/live.json && cmp -s /tmp/live.json site/apps.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"; echo "No change in the app list."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      # index.html links its CSS and JavaScript as file?v=__VERSION__, and app.js asks
+      # for its data files the same way. Each deploy puts the commit id there, so
+      # browsers never mix files from different deploys (the run number: a scheduled run can
+      # redeploy the same commit with a new app list).
+      - name: Stamp asset versions
+        shell: bash
+        run: sed -i "s/__VERSION__/${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}/g" site/index.html site/app.js
+      - if: steps.compare.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,53 @@
+{
+  "generatedFrom": "suite-registry.json",
+  "apps": {
+    "ks-utility": {
+      "targets": ["android-phone", "google-tv", "macos", "windows", "chrome"],
+      "agents": ["android-phone-agent", "google-tv-agent", "macos-desktop-agent", "windows-desktop-agent", "chrome-ext-agent"]
+    },
+    "ks-tv-launcher": {
+      "targets": ["google-tv"],
+      "agents": ["google-tv-agent"]
+    },
+    "ks-vault": {
+      "targets": ["android-phone"],
+      "agents": ["android-phone-agent"]
+    },
+    "ks-expense-manager": {
+      "targets": ["android-phone"],
+      "agents": ["android-phone-agent"]
+    },
+    "ks-zipextractor": {
+      "targets": ["macos", "windows"],
+      "agents": ["macos-desktop-agent", "windows-desktop-agent"]
+    },
+    "ks-forge": {
+      "targets": ["macos", "windows"],
+      "agents": ["macos-desktop-agent", "windows-desktop-agent"]
+    },
+    "ks-download-manager": {
+      "targets": ["macos", "windows", "chrome"],
+      "agents": ["macos-desktop-agent", "windows-desktop-agent", "chrome-ext-agent"]
+    },
+    "ks-jaiplayer": {
+      "targets": ["android-phone", "google-tv", "macos", "windows"],
+      "agents": ["android-phone-agent", "google-tv-agent", "macos-desktop-agent", "windows-desktop-agent"]
+    },
+    "ks-streamflix": {
+      "targets": ["android-phone", "google-tv", "macos", "windows"],
+      "agents": ["android-phone-agent", "google-tv-agent", "macos-desktop-agent", "windows-desktop-agent"]
+    },
+    "ks-beam": {
+      "targets": ["android-phone", "google-tv", "macos", "windows"],
+      "agents": ["android-phone-agent", "google-tv-agent", "macos-desktop-agent", "windows-desktop-agent"]
+    },
+    "ks-code": {
+      "targets": ["macos", "windows"],
+      "agents": ["macos-desktop-agent", "windows-desktop-agent"]
+    },
+    "ks-ludo": {
+      "targets": ["android-phone"],
+      "agents": ["android-phone-agent"]
+    }
+  }
+}

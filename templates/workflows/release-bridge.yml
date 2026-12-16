@@ -1,0 +1,84 @@
+name: Release
+
+# Thin caller of ks-utility's shared release workflow (build, signing, checksums, provenance
+# attestations, draft -> verify -> publish). A tag pushed by merge-to-prod.yml (D53) starts it.
+#
+# This is the KOTLIN variant (kotlin-app-release.yml). A Tauri app calls tauri-app-release-check.yml +
+# tauri-app-release-publish.yml instead (see ks-forge's release.yml; its check also needs a dated
+# CHANGELOG.md section for each tag, which a hands-free tag does not write: settle that before
+# turning D53 on for a Tauri app).
+#
+# Fill in per app (names checked against ks-utility/.github/workflows/kotlin-app-release.yml):
+#   REQUIRED  app-name        repository name, the file-name prefix (e.g. ks-vault)
+#   REQUIRED  display-name    the name people see (e.g. KS Vault)
+#   at least one module, or the run fails with "This app has no <platform> build":
+#             android-module (:mobile:android), tv-module (:tv:google-tv), mac-module, windows-module,
+#             or desktop-apps for several desktop apps
+#   usual     play-build-type: "play" with build-aab: true for a Play listing; node: true (language tool)
+#   other     test-tasks, desktop-test-tasks, beta-platforms, known-limits, size-budgets ... (see the header of that file)
+# Tags: vX.Y.Z (all platforms) or android-/google-tv-/mac-/windows-vX.Y.Z (that platform). A chrome tag
+# is NOT understood by the Kotlin workflow.
+#
+# Permissions: the shared workflow's draft/attest/publish jobs need contents: write, id-token: write
+# and attestations: write, and a caller can only pass down what it has, so the JOB below grants them
+# (the workflow-level default stays read-only). Its `publish` job also uses the environment
+# "production": for D53's hands-free release, set no required reviewers on that environment.
+# Secrets: `secrets: inherit` passes KEYSTORE_*, DEV_KEYSTORE_*, KS_UPDATE_KEY, ...
+# The notify-site job tells kslabs-apps/kslabs-apps.github.io's pages.yml (`repository_dispatch: app-released`, it
+# rebuilds the whole app list and ignores the payload) that a release finished; it needs the secret
+# KS_APPS_DISPATCH_TOKEN (write access to kslabs-apps/kslabs-apps.github.io) and only warns when the token or the call fails.
+on:
+  push:
+    tags:
+      - "v*.*.*"
+      - "android-v*.*.*"
+      - "google-tv-v*.*.*"
+      - "mac-v*.*.*"
+      - "windows-v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to rehearse, X.Y.Z. Builds everything, releases nothing."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    uses: kslabs-apps/ks-utility/.github/workflows/kotlin-app-release.yml@main
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    with:
+      version: ${{ inputs.version }}
+      app-name: my-app                 # REQUIRED: the repository name
+      display-name: My App             # REQUIRED: the name people see
+      android-module: ":mobile:android" # per platform the app has; see the list above
+      node: true
+    secrets: inherit
+
+  notify-site:
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Trigger KS Labs site refresh
+        env:
+          GH_TOKEN: ${{ secrets.KS_APPS_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::KS_APPS_DISPATCH_TOKEN is missing; the app list on the site refreshes at its next scheduled run (every 4 hours)."
+            exit 0
+          fi
+          gh api repos/kslabs-apps/kslabs-apps.github.io/dispatches -f event_type=app-released \
+            -f "client_payload[repo]=${GITHUB_REPOSITORY}" -f "client_payload[tag]=${GITHUB_REF_NAME}" \
+            || echo "::warning::Could not notify kslabs-apps/kslabs-apps.github.io; the site refreshes at its next scheduled run."

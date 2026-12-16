@@ -1,0 +1,100 @@
+/* KS Labs theme (the tokens of DESIGN.md in the KS-Suite root): every colour, font, size, space and motion value of the page.
+   Restyle the page here; style.css uses these variables only.
+
+   Direction (unslop pass, 2026-12-08; carried over to the KS Labs site, 2026-12-16): homely, exact, unfussy. A family's living-room
+   shelf: warm paper neutrals, one deep teal accent used only where it means something
+   (the download for this computer, links, focus). Each app keeps its own icon colour.
+
+   Colours are written once as light-dark(LIGHT, DARK). The page follows the system
+   (color-scheme: light dark); the theme switch sets data-theme="light" or "dark" on
+   <html>, which forces one side. Colour pairs are checked for WCAG AA
+   (4.5:1 text, 3:1 large text and focus ring). */
+
+:root {
+  color-scheme: light dark;
+
+  /* Type */
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  --font-size-small: 0.875rem;
+  --font-size-body: 1rem;
+  --font-size-large: 1.25rem;
+  --font-size-lead: 1.125rem;
+  --font-size-hero: clamp(2.25rem, 3vw + 1.25rem, 3.5rem);
+  --font-size-xs: 0.75rem;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-weight-strong: 500;
+  --font-weight-hero: 500;
+  --letter-spacing-hero: -0.02em;
+  --line-height: 1.55;
+  --line-height-tight: 1.1;
+
+  /* Spacing: a 4 px grid */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 5rem;
+  --page-width: 76rem;
+  --card-min: 22rem;
+  --touch: 2.75rem; /* 44 px minimum tap target */
+
+  /* Shape: controls 8, small buttons 6, cards 12 */
+  --radius-small: 0.375rem;
+  --radius: 0.5rem;
+  --radius-large: 0.75rem;
+  --radius-pill: 999px;
+  --border-width: 1px;
+  --focus-width: 2px;
+  --icon-app: 2.5rem;
+  --avatar-size: 4rem;
+  --toggle-width: 2.5rem;
+  --toggle-height: 1.5rem;
+  --toggle-gap: 0.25rem;
+
+  /* Motion (turned off under prefers-reduced-motion in style.css) */
+  --motion: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Colours: one warm neutral ramp, three text roles, one teal accent */
+  --color-bg: light-dark(#f7f4ee, #161513);
+  --color-surface: light-dark(#fdfbf7, #1c1a18);
+  --color-surface-2: light-dark(#efe9df, #262421);
+  --color-header: light-dark(rgb(247 244 238 / 0.9), rgb(22 21 19 / 0.9));
+  --color-border: light-dark(rgb(31 27 22 / 0.1), rgb(239 233 222 / 0.1));
+  --color-border-strong: light-dark(rgb(31 27 22 / 0.22), rgb(239 233 222 / 0.22));
+  --color-text: light-dark(#1f1b16, #efe9de);
+  --color-heading: var(--color-text);
+  --color-subtle: light-dark(#5e554a, #aaa398); /* secondary text */
+  --color-muted: light-dark(#6e655a, #8f897f);  /* meta and captions, 4.5:1 on the page */
+  --color-link: light-dark(#0f6b63, #5fd4c4);
+  --color-focus: light-dark(#0f6b63, #5fd4c4);
+  --color-icon-box: light-dark(#efe9df, #262421);
+
+  --color-accent: light-dark(#0f6b63, #5fd4c4);
+  --color-accent-hover: light-dark(#0b554f, #7fe0d3);
+  --color-on-accent: light-dark(#ffffff, #0d201e);
+  --toggle-off: light-dark(#8a8073, #5e5850);   /* switch track when off, 3:1 on the surface */
+  --toggle-knob: light-dark(#fdfbf7, #efe9de);
+
+  /* One colour per app, given in apps.json order: icon colour and icon backdrop */
+  --hue-0-fg: light-dark(#2563eb, #60a5fa); --hue-0-bg: light-dark(#dbeafe, #14234d);
+  --hue-1-fg: light-dark(#047857, #34d399); --hue-1-bg: light-dark(#d1fae5, #062e22);
+  --hue-2-fg: light-dark(#c2410c, #fb923c); --hue-2-bg: light-dark(#ffedd5, #3a1708);
+  --hue-3-fg: light-dark(#7c3aed, #a78bfa); --hue-3-bg: light-dark(#ede9fe, #2a1563);
+  --hue-4-fg: light-dark(#be185d, #f472b6); --hue-4-bg: light-dark(#fce7f3, #4a0f2e);
+  --hue-5-fg: light-dark(#0e7490, #22d3ee); --hue-5-bg: light-dark(#cffafe, #08333f);
+
+  --shadow-card: light-dark(0 1px 2px rgb(0 0 0 / 0.05), none);
+  --shadow-hover: light-dark(0 8px 24px rgb(0 0 0 / 0.06), none);
+
+  /* Status: a small dot before quiet text */
+  --status-released: light-dark(#16a34a, #4cc38a);
+  --status-beta: light-dark(#b45309, #e0a33a);
+  --status-soon: light-dark(#6e655a, #8f897f);
+  --color-warning-text: light-dark(#92400e, #e0a33a);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

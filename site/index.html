@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>KS Labs: free, private apps</title>
+  <meta name="description" content="KS Labs makes fast, private, offline-first open-source apps for Android, Google TV, macOS and Windows: developer tools, media and home, personal and privacy, offline games. No ads, no tracking.">
+  <link rel="canonical" href="https://kslabs-apps.github.io/">
+  <link rel="alternate" hreflang="en" href="https://kslabs-apps.github.io/">
+  <link rel="alternate" hreflang="hi" href="https://kslabs-apps.github.io/">
+  <link rel="alternate" hreflang="x-default" href="https://kslabs-apps.github.io/">
+  <link rel="sitemap" type="application/xml" href="https://kslabs-apps.github.io/sitemap.xml">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KS Labs">
+  <meta property="og:title" content="KS Labs: free, private apps">
+  <meta property="og:description" content="Free, private, offline-first open-source apps for Android, Google TV, macOS and Windows. No ads, no tracking.">
+  <meta property="og:url" content="https://kslabs-apps.github.io/">
+  <meta property="og:image" content="https://kslabs-apps.github.io/icons/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="KS Labs: free, private open-source apps">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="hi_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="KS Labs: free, private apps">
+  <meta name="twitter:description" content="Free, private, offline-first open-source apps for Android, Google TV, macOS and Windows. No ads, no tracking.">
+  <meta name="twitter:image" content="https://kslabs-apps.github.io/icons/og-card.png">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f4ee">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161513">
+  <link rel="icon" href="icons/kslabs.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="theme.css?v=__VERSION__">
+  <link rel="stylesheet" href="style.css?v=__VERSION__">
+  <script src="theme-init.js?v=__VERSION__"></script>
+  <script src="app.js?v=__VERSION__" defer></script>
+  <!-- json-ld:start --><!-- json-ld:end -->
+</head>
+<body>
+  <a class="skip" href="#apps" data-t="nav.skip">Skip to apps</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="icons/kslabs.svg" alt="">KS Labs</a>
+      <div class="controls">
+        <div class="switch theme-switch" role="group" aria-label="Theme" data-t-label="theme.label">
+          <button type="button" data-theme-choice="system" aria-pressed="true" aria-label="System" data-t-label="theme.system" data-icon="monitor"></button>
+          <button type="button" data-theme-choice="light" aria-pressed="false" aria-label="Light" data-t-label="theme.light" data-icon="sun"></button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark" data-t-label="theme.dark" data-icon="moon"></button>
+        </div>
+        <div class="lang-select">
+          <label for="lang-select" class="visually-hidden" data-t="nav.language">Language</label>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          <select id="lang-select">
+            <option value="system" data-t="lang.system">System</option>
+            <option value="en" lang="en">English</option>
+            <option value="hi" lang="hi">हिंदी</option>
+          </select>
+          <svg class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro wrap">
+      <div class="intro-main">
+        <img class="mark" src="icons/kslabs.svg" width="64" height="64" alt="">
+        <div class="intro-text">
+          <h1>KS Labs</h1>
+          <p class="byline" data-t="hero.byline">by Kumar Sumit</p>
+          <p class="lead" data-t="hero.lead"></p>
+        </div>
+      </div>
+      <div class="intro-actions">
+        <a class="btn" href="#apps"><span data-icon="arrowDown"></span><span data-t="hero.cta">Browse apps</span></a>
+        <a class="btn btn-outline" href="https://github.com/kslabs-apps" rel="me"><span data-icon="github"></span><span data-t="hero.github">KS Labs on GitHub</span></a>
+        <a class="btn btn-outline btn-icon" href="https://www.linkedin.com/in/ks-kumarsumit/" rel="me" aria-label="LinkedIn profile" data-t-label="hero.linkedin" data-icon="linkedin"></a>
+      </div>
+    </section>
+
+    <nav class="pillars wrap" aria-labelledby="pillars-heading">
+      <h2 id="pillars-heading" class="visually-hidden" data-t="pillars.heading">Product pillars</h2>
+      <ul id="pillars"></ul>
+    </nav>
+
+    <section class="apps wrap" id="apps" data-part="apps" tabindex="-1" aria-labelledby="apps-heading">
+      <div class="section-head">
+        <h2 id="apps-heading" data-t="apps.heading">Apps</h2>
+        <p class="muted" data-t="apps.intro">Downloads come straight from each app's GitHub releases</p>
+      </div>
+      <div class="groups" id="groups"><!-- static-apps:start --><!-- static-apps:end --></div>
+      <noscript>
+        <p>The download buttons need JavaScript; the list above links to each app's page. All apps are in <a href="https://github.com/kslabs-apps">KS Labs on GitHub</a>.</p>
+      </noscript>
+    </section>
+
+    <section class="notes wrap" data-part="apps" aria-labelledby="notes-heading">
+      <div class="panel">
+        <h2 id="notes-heading"><span data-icon="download"></span><span data-t="install.heading">Installing</span></h2>
+        <div class="notes-grid">
+          <div>
+            <h3 data-t="install.androidTitle">Google TV and Android</h3>
+            <p data-t="install.androidText"></p>
+          </div>
+          <div>
+            <h3 data-t="install.desktopTitle">Windows and macOS</h3>
+            <p data-t="install.desktopText"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        <span data-t="footer.built">Built and released with GitHub Actions</span>
+        <a href="https://github.com/kslabs-apps/kslabs-apps.github.io/blob/main/LICENSE" data-t="footer.licence">MIT licence</a>
+        <span data-t="footer.privacy">This page has no analytics and sets no cookies.</span>
+        <span data-t="footer.icons">Icons by Lucide</span>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

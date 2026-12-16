@@ -1,0 +1,16 @@
+{
+  "ks-git-identity-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ../scripts/agy-git-guard.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

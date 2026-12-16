@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 2,
+  "github": { "login": "kumasumit", "org": "kslabs-apps" },
+  "hub": { "repo": "kslabs-apps/kslabs-apps.github.io" },
+  "private": { "repo": "kumasumit/ks-suite-private" },
+  "site": { "repo": "kslabs-apps/kslabs-apps.github.io", "dir": "site", "url": "https://kslabs-apps.github.io/" },
+  "platformAgents": {
+    "android": "android-phone",
+    "android-phone": "android-phone",
+    "google-tv": "google-tv",
+    "macos": "macos-desktop",
+    "windows": "windows-desktop",
+    "chrome": "chrome-ext"
+  },
+  "utility": {
+    "id": "ks-utility",
+    "name": "ks-utility",
+    "repo": "kslabs-apps/ks-utility",
+    "kind": "utility",
+    "state": "active",
+    "platforms": ["android", "google-tv", "macos", "windows", "chrome"],
+    "issuePrefix": "KU"
+  },
+  "apps": [
+    {
+      "id": "ks-jaiplayer",
+      "name": "JaiPlayer",
+      "repo": "kslabs-apps/jaiplayer",
+      "kind": "kotlin",
+      "state": "active",
+      "class": "C",
+      "group": "media",
+      "platforms": ["android", "google-tv", "windows", "macos"],
+      "issuePrefix": "JP"
+    },
+    {
+      "id": "ks-streamflix",
+      "name": "Griha Hub",
+      "repo": "kslabs-apps/griha-hub",
+      "kind": "kotlin",
+      "state": "active",
+      "class": "B",
+      "group": "media",
+      "platforms": ["macos", "windows", "android", "google-tv"],
+      "issuePrefix": "SF"
+    },
+    {
+      "id": "ks-download-manager",
+      "name": "Garuda Downloader",
+      "repo": "kslabs-apps/garuda-downloader",
+      "kind": "tauri",
+      "state": "active",
+      "class": "C",
+      "group": "desktop",
+      "platforms": ["macos", "windows", "chrome"],
+      "issuePrefix": "DM"
+    },
+    {
+      "id": "ks-forge",
+      "name": "Agni Forge",
+      "repo": "kslabs-apps/agni-forge",
+      "kind": "tauri",
+      "state": "active",
+      "class": "C",
+      "group": "desktop",
+      "platforms": ["macos", "windows"],
+      "issuePrefix": "FG"
+    },
+    {
+      "id": "ks-zipextractor",
+      "name": "Potli Zip",
+      "repo": "kslabs-apps/potli-zip",
+      "kind": "kotlin",
+      "state": "active",
+      "class": "C",
+      "group": "desktop",
+      "platforms": ["macos", "windows"],
+      "issuePrefix": "ZX"
+    },
+    {
+      "id": "ks-beam",
+      "name": "Kiran Beam",
+      "repo": "kslabs-apps/kiran-beam",
+      "kind": "kotlin",
+      "state": "paused",
+      "class": "C",
+      "group": "media",
+      "platforms": ["android", "windows", "macos", "google-tv"],
+      "issuePrefix": "BM"
+    },
+    {
+      "id": "ks-tv-launcher",
+      "name": "Sushma TV",
+      "repo": "kslabs-apps/sushma-tv",
+      "kind": "kotlin",
+      "state": "paused",
+      "class": "B",
+      "group": "media",
+      "platforms": ["google-tv"],
+      "issuePrefix": "TV"
+    },
+    {
+      "id": "ks-vault",
+      "name": "Kavach Vault",
+      "repo": "kslabs-apps/kavach-vault",
+      "kind": "kotlin",
+      "state": "paused",
+      "class": "A",
+      "group": "mobile",
+      "platforms": ["android"],
+      "issuePrefix": "VL"
+    },
+    {
+      "id": "ks-expense-manager",
+      "name": "Dhan Book",
+      "repo": "kslabs-apps/dhan-book",
+      "kind": "kotlin",
+      "state": "paused",
+      "class": "A",
+      "group": "mobile",
+      "platforms": ["android"],
+      "issuePrefix": "EM"
+    },
+    {
+      "id": "ks-code",
+      "name": "Karya Code",
+      "repo": "kslabs-apps/karya-code",
+      "kind": "rust-native",
+      "state": "planned",
+      "class": "A",
+      "group": "desktop",
+      "platforms": ["macos", "windows"],
+      "issuePrefix": "CD"
+    },
+    {
+      "id": "ks-ludo",
+      "name": "Pachisi Ludo",
+      "repo": "kslabs-apps/pachisi-ludo",
+      "kind": "kotlin",
+      "state": "planned",
+      "class": "C",
+      "group": "games",
+      "platforms": ["android"],
+      "issuePrefix": "LD"
+    }
+  ]
+}

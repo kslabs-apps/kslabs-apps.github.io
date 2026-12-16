@@ -1,0 +1,9 @@
+{
+  "name": "ks-suite-scripts",
+  "private": true,
+  "description": "Local tools for KS-Suite's central docs. Not shipped.",
+  "type": "module",
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "12.2.0"
+  }
+}
