@@ -4,9 +4,10 @@
 // nothing of that may reach the output. No network, no real key, no real workspace root.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join, resolve, sep } from "node:path";
+import path, { delimiter, dirname, join, resolve, sep } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { entries, loadRegistry } from "./registry.mjs";
@@ -49,51 +50,68 @@ const OWNER = { type: "User", reviewer: { id: 7, login: "owner1" } };
 const FULL_POLICY = () => [{ id: 1, name: "main", type: "branch" }, ...TAGS.map((name, i) => ({ id: i + 2, name, type: "tag" }))];
 const readyEnv = (secrets = []) => ({ custom: true, reviewers: [OWNER], wait: 0, patterns: FULL_POLICY(), secrets });
 
+/** The fake gh, one call: { status, stdout, stderr }. Used in this process (fast) and, as text, by the executable `gh` of the end-to-end tests. */
+function fakeGh({ fs, path, args, env: procEnv, input }) {
+  const dir = procEnv.FAKE_GH_DIR, file = path.join(dir, "state.json"), st = JSON.parse(fs.readFileSync(file, "utf8"));
+  const save = () => fs.writeFileSync(file, JSON.stringify(st));
+  const log = (o) => fs.appendFileSync(path.join(dir, "calls.jsonl"), JSON.stringify({ args, env: procEnv, ...o }) + "\n");
+  const json = (o) => ({ status: 0, stdout: JSON.stringify(o), stderr: "" });
+  const http = (n) => ({ status: 1, stdout: "", stderr: "gh: refused (HTTP " + n + ")" });
+  if (args[0] === "auth") { log({}); return { status: 0, stdout: "tok-" + args[3] + "\n", stderr: "" }; }
+  if (args[0] === "secret") {
+    const value = input(), repo = args[args.indexOf("--repo") + 1], env = st.repos[repo].env;
+    log({});
+    if (st.failSecrets) return { status: 1, stdout: "value: " + value, stderr: "cannot store " + value + " (HTTP 403)" };
+    fs.appendFileSync(path.join(dir, "received.jsonl"), JSON.stringify({ repo, name: args[2], value, policyFirst: env.patterns.length }) + "\n");
+    if (!env.secrets.includes(args[2])) env.secrets.push(args[2]);
+    save();
+    return { status: 0, stdout: "", stderr: "" };
+  }
+  const method = args[args.indexOf("-X") + 1], url = args[3];
+  const body = args.includes("--input") ? JSON.parse(input()) : null;
+  log({ method, url, body });
+  if (url === "user") return json({ login: "owner1", id: 7 });
+  const [, slug, rest = ""] = /^repos\/([^/]+\/[^/?]+)\/?([^?]*)/.exec(url);
+  const page = Number(/[?&]page=(\d+)/.exec(url)?.[1] || 1), r = st.repos[slug];
+  const listed = (key, all) => json({ total_count: all.length, [key]: all.slice((page - 1) * 6, page * 6) }); // six a page: the policy needs two
+  const names = (l) => l.map((name) => ({ name }));
+  if (!r) return http(404);
+  if (rest === "") return json({ full_name: slug, permissions: { admin: r.admin !== false } });
+  if (rest === "actions/secrets") return listed("secrets", names(r.repoSecrets || []));
+  if (rest === "actions/organization-secrets") return listed("secrets", names(r.orgSecrets || []));
+  const env = "environments/production";
+  if (rest === env && method === "PUT") {
+    if (st.failPolicy) return http(422);
+    r.env = { patterns: [], secrets: [], ...r.env, custom: body.deployment_branch_policy.custom_branch_policies, wait: body.wait_timer,
+      reviewers: body.reviewers.map((x) => ({ type: x.type, reviewer: { id: x.id, login: "u" + x.id } })) };
+    save();
+    return json({});
+  }
+  if (!r.env) return http(404);
+  if (rest === env) return json({ deployment_branch_policy: r.env.custom ? { protected_branches: false, custom_branch_policies: true } : null,
+    protection_rules: [...(r.env.reviewers.length ? [{ type: "required_reviewers", prevent_self_review: !!r.env.noSelf, reviewers: r.env.reviewers }] : []), ...(r.env.wait ? [{ type: "wait_timer", wait_timer: r.env.wait }] : [])] });
+  if (rest === env + "/secrets") return listed("secrets", names(r.env.secrets));
+  if (rest === env + "/deployment-branch-policies" && method === "GET") return listed("branch_policies", r.env.patterns);
+  if (rest === env + "/deployment-branch-policies" && method === "POST") {
+    if (body.name !== r.losesPattern) r.env.patterns.push({ id: 100 + r.env.patterns.length, ...body }); // accepted, but not kept
+    if (r.gainsPattern) { r.env.patterns.push({ id: 900, name: r.gainsPattern, type: "branch" }); delete r.gainsPattern; } // someone else adds one meanwhile
+    save();
+    return json({});
+  }
+  if (method === "DELETE") { const id = Number(rest.split("/").pop()); r.env.patterns = r.env.patterns.filter((p) => p.id !== id); save(); return { status: 0, stdout: "", stderr: "" }; }
+  return http(500);
+}
 const FAKE_GH = `#!${process.execPath}
 const fs = require("node:fs"), path = require("node:path");
-const dir = process.env.FAKE_GH_DIR, args = process.argv.slice(2);
-const file = path.join(dir, "state.json"), st = JSON.parse(fs.readFileSync(file, "utf8"));
-const save = () => fs.writeFileSync(file, JSON.stringify(st));
-const log = (o) => fs.appendFileSync(path.join(dir, "calls.jsonl"), JSON.stringify({ args, env: process.env, ...o }) + "\\n");
-const json = (o) => { console.log(JSON.stringify(o)); process.exit(0); };
-const http = (n) => { console.error("gh: refused (HTTP " + n + ")"); process.exit(1); };
-if (args[0] === "auth") { log({}); console.log("tok-" + args[3]); process.exit(0); }
-if (args[0] === "secret") {
-  const value = fs.readFileSync(0, "utf8"), repo = args[args.indexOf("--repo") + 1];
-  log({});
-  if (st.failSecrets) { console.log("value: " + value); console.error("cannot store " + value + " (HTTP 403)"); process.exit(1); }
-  fs.appendFileSync(path.join(dir, "received.jsonl"), JSON.stringify({ repo, name: args[2], value, policyFirst: st.repos[repo].env.patterns.length }) + "\\n");
-  if (!st.repos[repo].env.secrets.includes(args[2])) st.repos[repo].env.secrets.push(args[2]);
-  save(); process.exit(0);
-}
-const method = args[args.indexOf("-X") + 1], url = args[3];
-const body = args.includes("--input") ? JSON.parse(fs.readFileSync(0, "utf8")) : null;
-log({ method, url, body });
-if (url === "user") json({ login: "owner1", id: 7 });
-const [, slug, rest = ""] = /^repos\\/([^/]+\\/[^/?]+)\\/?([^?]*)/.exec(url);
-const page = Number(/[?&]page=(\\d+)/.exec(url)?.[1] || 1), r = st.repos[slug];
-const listed = (key, all) => json({ total_count: all.length, [key]: all.slice((page - 1) * 6, page * 6) }); // six a page: the policy needs two
-const names = (l) => l.map((name) => ({ name }));
-if (!r) http(404);
-if (rest === "") json({ full_name: slug, permissions: { admin: r.admin !== false } });
-if (rest === "actions/secrets") listed("secrets", names(r.repoSecrets || []));
-if (rest === "actions/organization-secrets") listed("secrets", names(r.orgSecrets || []));
-const env = "environments/production";
-if (rest === env && method === "PUT") {
-  if (st.failPolicy) http(422);
-  r.env = { patterns: [], secrets: [], ...r.env, custom: body.deployment_branch_policy.custom_branch_policies, wait: body.wait_timer,
-    reviewers: body.reviewers.map((x) => ({ type: x.type, reviewer: { id: x.id, login: "u" + x.id } })) };
-  save(); json({});
-}
-if (!r.env) http(404);
-if (rest === env) json({ deployment_branch_policy: r.env.custom ? { protected_branches: false, custom_branch_policies: true } : null,
-  protection_rules: [...(r.env.reviewers.length ? [{ type: "required_reviewers", prevent_self_review: !!r.env.noSelf, reviewers: r.env.reviewers }] : []), ...(r.env.wait ? [{ type: "wait_timer", wait_timer: r.env.wait }] : [])] });
-if (rest === env + "/secrets") listed("secrets", names(r.env.secrets));
-if (rest === env + "/deployment-branch-policies" && method === "GET") listed("branch_policies", r.env.patterns);
-if (rest === env + "/deployment-branch-policies" && method === "POST") { r.env.patterns.push({ id: 100 + r.env.patterns.length, ...body }); save(); json({}); }
-if (method === "DELETE") { const id = Number(rest.split("/").pop()); r.env.patterns = r.env.patterns.filter((p) => p.id !== id); save(); process.exit(0); }
-http(500);
+${fakeGh}
+const r = fakeGh({ fs, path, args: process.argv.slice(2), env: process.env, input: () => fs.readFileSync(0, "utf8") });
+fs.writeSync(1, r.stdout); fs.writeSync(2, r.stderr); process.exitCode = r.status;
 `;
+/** Stands in for spawnSync("gh", ...): sees exactly the arguments, environment and stdin the real process would. */
+const spawnFake = (cmd, args, { env, input }) => {
+  assert.equal(cmd, "gh");
+  return fakeGh({ fs, path, args, env, input: () => Buffer.from(input).toString("utf8") });
+};
 const BIN = join(TMP, "bin");
 mkdirSync(BIN);
 writeFileSync(join(BIN, "gh"), FAKE_GH, { mode: 0o755 });
@@ -124,7 +142,7 @@ function setup({ repos, values = VALUES, manifest = MANIFEST, ...state } = {}) {
       const out = [];
       const asked = [];
       const code = await run(argv, {
-        env: { ...env, ...more }, root, isTTY, out: (l) => out.push(l),
+        env: { ...env, ...more }, root, isTTY, spawn: spawnFake, out: (l) => out.push(l),
         ask: async (q) => { out.push(q); return answer ?? /Type "([^"]+)"/.exec(q)[1]; },
         askHidden: async (q) => { out.push(q); const n = q.split(":")[0]; asked.push(n); return Buffer.from(hidden[n] ?? ""); },
       });
@@ -192,7 +210,7 @@ test("--apply is refused without a terminal and in CI or an AI session, before a
     assert.equal(r.code, 2);
     assert.match(r.out, new RegExp(`${k} is set`));
   }
-  // The real script, its input a pipe.
+  // The real script, its input a pipe (the gh on PATH is the executable fake).
   const real = spawnSync("bash", [SCRIPT, "--apply", "--from", c.from], { env: c.env, input: "apply 5\n", encoding: "utf8" });
   assert.equal(real.status, 2, real.stdout + real.stderr);
   assert.match(real.stdout, /no terminal/);
@@ -360,6 +378,56 @@ test("a production secret of the repository or the organization is a problem to 
   assert.match(r.out, /KS_UPDATE_KEY\s+also a secret of the organization/);
   assert.ok(!/DEV_KEYSTORE_BASE64\s+also/.test(r.out));
   assert.deepEqual(c.writes(), [], "nothing is deleted");
+});
+
+test("a pattern that would stay keeps every secret out of that repository; the others go on; --prune lets them in", async () => {
+  const leftover = { id: 77, name: "dev", type: "branch" };
+  const c = setup({ repos: { "my-org/phone": { env: { ...readyEnv(["KEY_ALIAS"]), patterns: [...FULL_POLICY().slice(1), leftover] } } } });
+  const dry = await c.go(["--from", c.from, "ks-phone"]);
+  assert.match(dry.out, /KEYSTORE_BASE64\s+NOT SET: --prune removes branch dev first/);
+  assert.match(dry.out, /KEY_ALIAS\s+there already/);
+  for (const more of [[], ["--overwrite"]]) {
+    c.clear();
+    const r = await c.go(["--apply", ...more, "--from", c.from, "ks-phone", "ks-win"]);
+    assert.equal(r.code, 1);
+    assert.match(r.out, /ks-phone\s+secrets\s+KEYSTORE_BASE64, .*NOT SET: --prune removes branch dev first/);
+    assert.match(r.out, /Not finished/);
+    assert.deepEqual(c.received().filter((x) => x.repo === "my-org/phone"), []);
+    if (!more.length) assert.deepEqual(c.received().map((x) => x.repo), ["my-org/win"], "the other repository is finished");
+  }
+  assert.ok(c.state().repos["my-org/phone"].env.patterns.some((p) => p.name === "main"), "the missing pattern was added all the same");
+  const alone = await c.go(["--apply", "ks-phone"], { answer: "must not be asked" });
+  assert.deepEqual([alone.code, alone.asked], [1, []]);
+  assert.match(alone.out, /Nothing was changed: see NOT SET/);
+  c.clear();
+  const pruned = await c.go(["--apply", "--prune", "--from", c.from, "ks-phone"]);
+  assert.equal(pruned.code, 0, pruned.out);
+  assert.deepEqual(c.received().map((x) => [x.name, x.policyFirst]), [["KEYSTORE_BASE64", 7], ["KEYSTORE_PASSWORD", 7], ["KEY_PASSWORD", 7]]);
+});
+
+test("the patterns are read again right before the first secret: one too many or too few stops that repository only", async () => {
+  for (const [change, message] of [[{ gainsPattern: "dev" }, /unexpected: branch dev/], [{ losesPattern: "mac-v*" }, /missing: tag mac-v\*/]]) {
+    const c = setup({ repos: { "my-org/phone": change } });
+    const r = await c.go(["--apply", "--from", c.from, "ks-phone", "ks-win"]);
+    assert.equal(r.code, 1);
+    assert.match(r.out, /FAILED: no secret was set: read again/);
+    assert.match(r.out, message);
+    assert.match(r.out, /failed: ks-phone/);
+    assert.deepEqual(c.received().map((x) => x.repo), ["my-org/win"]);
+    const calls = c.calls().filter((x) => x.args.some((y) => y.includes("my-org/win")));
+    const first = calls.findIndex((x) => x.args[0] === "secret");
+    assert.match(calls[first - 1].url, /deployment-branch-policies\?.*page=2/, "nothing lies between the reading and the first secret");
+  }
+});
+
+test("the kinds kotlin, tauri and rust-native are known, also without an app of that kind", () => {
+  const c = setup({ manifest: { secrets: [s("KS_UPDATE_KEY", ["kotlin", "tauri", "rust-native"], false), s("KS_APPS_DISPATCH_TOKEN", ["ks-utility", "kotlin", "tauri", "rust-native"], false)] } });
+  const { secrets } = readManifest(c.root, { ...REG, apps: [] });
+  const of = (kind, platforms) => secretsFor({ id: "ks-x", kind, platforms }, secrets).map((x) => [x.name, x.required]);
+  for (const kind of ["kotlin", "tauri", "rust-native"]) {
+    assert.deepEqual(of(kind, ["macos"]), [["KS_UPDATE_KEY", true], ["KS_APPS_DISPATCH_TOKEN", false]]);
+    assert.deepEqual(of(kind, ["android"]), [["KS_APPS_DISPATCH_TOKEN", false]]);
+  }
 });
 
 // ---- again, and failures ----------------------------------------------------------------------------------------------

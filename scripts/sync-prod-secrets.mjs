@@ -4,7 +4,8 @@
 // - A secret value lives in a Buffer here and goes to `gh secret set` through stdin, nowhere else: not in an argument,
 //   an environment variable, a file, the screen or an error. What `gh secret set` prints is never shown, only its HTTP status.
 // - Without --apply nothing but reads (GET) is sent. --apply needs a terminal and a typed confirmation.
-// - The environment is limited to main and the release tags BEFORE a secret goes in.
+// - The environment is limited to main and the release tags BEFORE a secret goes in: the patterns are read again right before
+//   a repository's first secret, and unless they are exactly the policy that repository gets none.
 //
 // What goes where: ks-utility/shared/release-secrets.json (`kinds` holds a registry kind such as "kotlin", a kind with a
 // platform such as "kotlin-android", or a suite id such as "ks-utility"), narrowed by LIMITS below.
@@ -18,6 +19,7 @@ import { entries, loadRegistry, loginOf } from "./registry.mjs";
 
 const ENVIRONMENT = "production";
 const MANIFEST = "ks-utility/shared/release-secrets.json";
+const KINDS = ["kotlin", "tauri", "rust-native"]; // known also while the registry has no app of that kind
 const POLICY = { branches: ["main"], tags: ["v*", "android-v*", "google-tv-v*", "mac-v*", "windows-v*", "chrome-v*"] };
 
 // Narrower than the manifest's kinds: a secret goes only to an app that can use it.
@@ -70,7 +72,7 @@ export function readManifest(root, reg) {
   try { m = JSON.parse(readFileSync(file, "utf8")); } catch { throw new Stop(`${MANIFEST} is not valid JSON.`, 2); }
   const bad = (why) => { throw new Stop(`${MANIFEST}: ${why}`, 2); };
   if (!Array.isArray(m.secrets) || !m.secrets.length) bad('no "secrets" list');
-  const known = new Set(entries(reg).flatMap((a) => [...kindsOf(a)]));
+  const known = new Set([...KINDS, ...entries(reg).flatMap((a) => [...kindsOf(a)])]);
   const seen = new Set();
   for (const s of m.secrets) {
     if (!/^[A-Z][A-Z0-9_]*$/.test(s?.name ?? "")) bad(`"${s?.name}" is not a secret name`);
@@ -158,7 +160,7 @@ export function cleanValue(name, raw) {
 // ---- GitHub ---------------------------------------------------------------------------------------------------------
 
 /** gh under the account rule of scripts/gh-ks.sh (registry.mjs loginOf), without switching the active account. */
-function github(reg, env, secretNames) {
+function github(reg, env, secretNames, spawnSync) {
   const clean = { ...env, GH_PROMPT_DISABLED: "1", GH_NO_UPDATE_NOTIFIER: "1", NO_COLOR: "1" };
   // Another host or token, gh's own debug output, an exported `set -x`, or a secret the person has in their shell.
   for (const k of ["GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GH_HOST", "GH_REPO", "GH_DEBUG", "DEBUG", "GH_FORCE_TTY",
@@ -199,6 +201,15 @@ function github(reg, env, secretNames) {
     }
   };
 
+  const readPolicy = (login, base) => {
+    const e = api(login, `${base}/environments/${ENVIRONMENT}`);
+    const env = e.http === 404 ? null : must(e, `reading the environment ${ENVIRONMENT}`);
+    const custom = env?.deployment_branch_policy?.custom_branch_policies === true;
+    const patterns = custom ? list(login, `${base}/environments/${ENVIRONMENT}/deployment-branch-policies`, "branch_policies", "reading the branch and tag patterns")
+      .map((p) => ({ id: p.id, name: p.name, type: p.type ?? "branch" })) : [];
+    return { env, custom, patterns };
+  };
+
   return {
     user: (login) => {
       const u = must(api(login, "user"), `reading the account ${login}`);
@@ -214,23 +225,29 @@ function github(reg, env, secretNames) {
       const r = must(got, "reading the repository");
       if (r.full_name?.toLowerCase() !== repo.toLowerCase()) throw new Stop(`GitHub answers as ${r.full_name}: suite-registry.json is out of date`);
       if (r.permissions?.admin !== true) throw new Stop(`the account ${login} has no admin rights on it`);
-      const e = api(login, `${base}/environments/${ENVIRONMENT}`);
-      const env = e.http === 404 ? null : must(e, `reading the environment ${ENVIRONMENT}`);
-      const custom = env?.deployment_branch_policy?.custom_branch_policies === true;
+      const { env, custom, patterns } = readPolicy(login, base);
       const rule = (type) => env?.protection_rules?.find((x) => x.type === type);
       const names = (l) => l.map((x) => x.name);
       return {
-        exists: Boolean(env), custom,
+        exists: Boolean(env), custom, patterns,
         reviewers: (rule("required_reviewers")?.reviewers ?? []).map((x) => ({ type: x.type, id: x.reviewer.id, name: x.reviewer.login ?? x.reviewer.slug ?? String(x.reviewer.id) })),
         preventSelfReview: rule("required_reviewers")?.prevent_self_review === true,
         waitTimer: rule("wait_timer")?.wait_timer ?? 0,
-        patterns: custom ? list(login, `${base}/environments/${ENVIRONMENT}/deployment-branch-policies`, "branch_policies", "reading the branch and tag patterns")
-          .map((p) => ({ id: p.id, name: p.name, type: p.type ?? "branch" })) : [],
         secrets: env ? names(list(login, `${base}/environments/${ENVIRONMENT}/secrets`, "secrets", "reading the names of the environment's secrets")) : [],
         repoSecrets: names(list(login, `${base}/actions/secrets`, "secrets", "reading the names of the repository's secrets")),
         // 404 or 422: the repository belongs to a person, who has no organization secrets.
         orgSecrets: names(list(login, `${base}/actions/organization-secrets`, "secrets", "reading the names of the organization's secrets", { none: [404, 422] })),
       };
+    },
+    /** Stops unless the environment's patterns are, at this moment, exactly the policy. */
+    requirePolicy: (repo, policy) => {
+      const { custom, patterns } = readPolicy(loginOf(reg, repo), `repos/${repo}`);
+      const extra = patterns.filter((p) => !policy.some((w) => samePattern(p, w)));
+      const missing = policy.filter((w) => !patterns.some((p) => samePattern(p, w)));
+      if (custom && !extra.length && !missing.length) return;
+      throw new Stop(`no secret was set: read again, the environment ${ENVIRONMENT} is not limited to exactly the policy (${[
+        ...(custom ? [] : ["not limited to chosen branches and tags"]), ...(extra.length ? [`unexpected: ${patternNames(extra)}`] : []), ...(missing.length ? [`missing: ${patternNames(missing)}`] : []),
+      ].join("; ")})`);
     },
     putEnvironment: (repo, { reviewers, preventSelfReview, waitTimer }) => must(api(loginOf(reg, repo), `repos/${repo}/environments/${ENVIRONMENT}`, {
       method: "PUT",
@@ -252,6 +269,8 @@ function github(reg, env, secretNames) {
 // ---- plan and result ------------------------------------------------------------------------------------------------
 
 const samePattern = (a, b) => a.type === b.type && a.name === b.name;
+const patternNames = (l) => l.map((p) => `${p.type} ${p.name}`).join(", ");
+const pruneFirst = (patterns) => `--prune removes ${patternNames(patterns)} first`;
 const misplaced = (state, productionNames) => [
   ...state.repoSecrets.filter((n) => productionNames.has(n)).map((name) => ({ name, level: "repository" })),
   ...state.orgSecrets.filter((n) => productionNames.has(n)).map((name) => ({ name, level: "organization" })),
@@ -259,8 +278,10 @@ const misplaced = (state, productionNames) => [
 
 export function makePlan({ app, state, wanted, policy, productionNames, sourceOf, hasFolder, overwrite, prune, account }) {
   const extra = state.patterns.filter((p) => !policy.some((w) => samePattern(p, w)));
+  // A pattern outside the policy that stays would open the secrets to it: none is set.
+  const staying = prune ? [] : extra;
   return {
-    app, state, wanted,
+    app, state, wanted, staying,
     reviewers: state.reviewers.length ? state.reviewers : [{ type: "User", id: account.id, name: account.login }],
     putEnvironment: !state.exists || !state.custom || !state.reviewers.length,
     add: policy.filter((w) => !state.patterns.some((p) => samePattern(p, w))),
@@ -269,8 +290,9 @@ export function makePlan({ app, state, wanted, policy, productionNames, sourceOf
       const there = state.secrets.includes(s.name);
       const file = sourceOf(s.name);
       if (there && (!overwrite || (hasFolder && !file))) return { ...s, action: "keep" };
+      if (!file && hasFolder && !s.required) return { ...s, action: "skip" };
+      if (staying.length) return { ...s, action: "held" };
       if (file) return { ...s, action: "set", there, file };
-      if (hasFolder && !s.required) return { ...s, action: "skip" };
       return { ...s, action: "ask", there };
     }),
     unexpectedSecrets: state.secrets.filter((n) => !wanted.some((s) => s.name === n)),
@@ -300,6 +322,7 @@ function showPlan(p, out, verb) {
       keep: "there already, left as it is",
       set: `${verb} ${s.there ? "set again" : "set"} from the file ${s.file}`,
       ask: `${verb} ${s.there ? "set again" : "set"} from a hidden prompt${when(s)}`,
+      held: `NOT SET: ${pruneFirst(p.staying)}`,
       skip: `no file, left out${when(s)}`,
     }[s.action]]);
   }
@@ -311,7 +334,7 @@ function showPlan(p, out, verb) {
 }
 
 /** The rows of the closing table for one repository, read back from GitHub, and whether all is in order. */
-export function resultRows({ app, state, wanted, policy, productionNames, before }) {
+export function resultRows({ app, state, wanted, policy, productionNames, before, held = [], staying = [] }) {
   const rows = [];
   const add = (item, name, result, bad = false) => rows.push({ cells: [app.id, item, name, result], bad });
   if (!state.exists) add("environment", ENVIRONMENT, "MISSING", true);
@@ -324,6 +347,7 @@ export function resultRows({ app, state, wanted, policy, productionNames, before
     const there = state.secrets.includes(s.name);
     add("secret", s.name, there ? "set" : s.required ? "MISSING" : "missing (optional)", !there && s.required);
   }
+  if (held.length) add("secrets", held.map((s) => s.name).join(", "), `NOT SET: ${pruneFirst(staying)}`, true);
   for (const n of state.secrets.filter((x) => !wanted.some((s) => s.name === x))) add("secret", n, "UNEXPECTED", true);
   for (const m of misplaced(state, productionNames)) add("secret", m.name, `PROBLEM: ${byHand(m)}`, true);
   return rows;
@@ -355,7 +379,7 @@ function selectApps(reg, wanted) {
   return all.filter((a) => picked.includes(a));
 }
 
-/** io: { env, root, isTTY, out(line), ask(question), askHidden(question) -> Buffer }. Answers the exit code. */
+/** io: { env, root, isTTY, out(line), ask(question), askHidden(question) -> Buffer, spawn (the tests' stand-in for spawnSync) }. Answers the exit code. */
 export async function run(argv, io) {
   const { env, root, out } = io;
   const values = new Map();
@@ -381,7 +405,7 @@ export async function run(argv, io) {
       return files.get(name);
     };
 
-    const gh = github(reg, env, manifest.secrets.map((s) => s.name));
+    const gh = github(reg, env, manifest.secrets.map((s) => s.name), io.spawn ?? spawnSync);
     const accounts = new Map();
     const accountOf = (repo) => {
       const login = loginOf(reg, repo);
@@ -451,8 +475,9 @@ export async function run(argv, io) {
           if (p.putEnvironment) { gh.putEnvironment(p.app.repo, { ...p.state, reviewers: p.reviewers }); out(`  environment ${ENVIRONMENT}: limited`); }
           for (const w of p.add) { gh.addPattern(p.app.repo, w); out(`  ${w.type} ${w.name}: allowed`); }
           for (const x of p.remove) { gh.removePattern(p.app.repo, x); out(`  ${x.type} ${x.name}: removed`); }
-          for (const s of p.secrets) {
-            if ((s.action !== "set" && s.action !== "ask") || !values.has(s.name)) continue;
+          const toSet = p.secrets.filter((s) => (s.action === "set" || s.action === "ask") && values.has(s.name));
+          if (toSet.length) gh.requirePolicy(p.app.repo, manifest.policy);
+          for (const s of toSet) {
             gh.setSecret(p.app.repo, s.name, values.get(s.name));
             out(`  secret ${s.name}: set`);
           }
@@ -462,14 +487,14 @@ export async function run(argv, io) {
           out(`  FAILED: ${e.message}. The rest of this repository was left as it is.`);
         }
       }
-    } else out("\nEverything is in place already: nothing to change.");
+    } else out(plans.some((p) => p.secrets.some((s) => s.action === "held")) ? "\nNothing was changed: see NOT SET in the plan." : "\nEverything is in place already: nothing to change.");
 
     // Read back: the table shows what GitHub holds now, not what was sent.
     const rows = [];
     for (const p of plans) {
       try {
         const state = gh.inspect(p.app.repo) ?? (() => { throw new Stop("the repository was not found"); })();
-        rows.push(...resultRows({ app: p.app, state, wanted: p.wanted, policy: manifest.policy, productionNames, before: p.state }));
+        rows.push(...resultRows({ app: p.app, state, wanted: p.wanted, policy: manifest.policy, productionNames, before: p.state, staying: p.staying, held: p.secrets.filter((s) => s.action === "held") }));
       } catch (e) {
         if (!(e instanceof Stop)) throw e;
         rows.push({ cells: [p.app.id, "-", "-", `COULD NOT BE READ BACK: ${e.message}`], bad: true });

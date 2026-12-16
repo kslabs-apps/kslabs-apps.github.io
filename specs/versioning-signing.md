@@ -85,7 +85,7 @@ When a new app repository is created, its signing secrets are set and checked **
 
 ### Production secrets
 
-`scripts/sync-prod-secrets.sh` puts each repository's production secrets into its GitHub environment `production` and limits that environment to the branch `main` and the release tags (`v*`, `android-v*`, `google-tv-v*`, `mac-v*`, `windows-v*`, `chrome-v*`). A workflow on any other branch then cannot read them.
+`scripts/sync-prod-secrets.sh` puts each repository's production secrets into its GitHub environment `production` and limits that environment to the branch `main` and the release tags (`v*`, `android-v*`, `google-tv-v*`, `mac-v*`, `windows-v*`, `chrome-v*`). A workflow on any other branch then cannot read them. The limit comes first: while an environment allows another pattern (a leftover `dev`), that repository gets no secret and the script says `NOT SET`; `--prune` removes the pattern.
 
 - **Which secret goes where:** `ks-utility/shared/release-secrets.json`, narrowed by each app's platforms. The Android keystore goes only to Kotlin apps with an Android or Google TV build, the update key only to apps with a Mac or Windows build.
 - **Only the owner runs `--apply`**, by hand, in their own Terminal. The script refuses it without a terminal, in CI and in an AI session. Sessions never run the script against GitHub and never open the folder of values.
@@ -112,7 +112,7 @@ The owner's steps, once before the first release:
    scripts/sync-prod-secrets.sh --apply --from ~/ks-prod-secrets
    ```
    To start with one app, add its id: `… --from ~/ks-prod-secrets ks-forge`.
-4. Read the closing table, read back from GitHub: `set`, `MISSING`, `UNEXPECTED` or `PROBLEM`. A `PROBLEM` is a production secret that is also a repository or organization secret, where any branch can read it: delete that copy on GitHub by hand.
+4. Read the closing table, read back from GitHub: `set`, `MISSING`, `NOT SET`, `UNEXPECTED` or `PROBLEM`. A `PROBLEM` is a production secret that is also a repository or organization secret, where any branch can read it: delete that copy on GitHub by hand.
 5. Delete the folder: `rm -r ~/ks-prod-secrets`.
 
 A second run changes nothing that is right already. `--overwrite` sets a changed secret again (only those with a file), `--prune` removes branch and tag patterns that do not belong. The `DEV_*` secrets and `TMDB_API_KEY` (ks-streamflix only) are repository secrets, because DEV builds read them; the script only names the missing ones.
