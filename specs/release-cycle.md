@@ -119,7 +119,7 @@ Owner's rule (2026-11-29), for every app with a Windows version; the general rul
 
 ### One approval sitting
 
-Owner's rule (2026-12-05). When a ks-utility change was made for one app's feature, the owner approves ks-utility's release pull request and the app's in one sitting, after the one hand test of the app's DEV build. ks-utility is then tagged on the exact `dev` commit the app tested. If ks-utility's `dev` has moved past that commit, the tag still goes on the tested commit. The app's move from that commit to the tag (and its callers back to `@main`) needs only the automated tests and the DEV build's automated checks, not a second hand test, because the code is the same. The approval still names the exact app commit and platforms, and the `production` click on the tag run stays.
+Owner's rule (2026-12-05). When a ks-utility change was made for one app's feature, the owner approves ks-utility's release pull request and the app's in one sitting, after the one hand test of the app's DEV build. ks-utility is then tagged on the exact `dev` commit the app tested. If ks-utility's `dev` has moved past that commit, the tag still goes on the tested commit. The app's move from that commit to the tag (and its callers back to `@release`) needs only the automated tests and the DEV build's automated checks, not a second hand test, because the code is the same. The approval still names the exact app commit and platforms, and the `production` click on the tag run stays.
 
 ### Approval windows
 
@@ -129,7 +129,7 @@ Owner's rule (2026-12-05). The orchestrator gathers everything waiting on the ow
 
 A new ks-utility tag moves each app's pin on `dev` the same day ([Cross-repository relationships](cross-repo.md#moving-to-a-new-ks-utility-tag)), with the compatibility and regression tests, and a DEV build where the app changes. It never starts a production release by itself: that waits for the owner's manual test and approval like any other change. Every release records the exact ks-utility version it was built on (in the release notes). The one exception was the initial rollout of 2026-11-27, when every app released on ks-utility v0.18.4 without a separate approval.
 
-ks-utility changes go through the same DEV, test and approval steps before they are tagged (owner's rule, 2026-11-28): they land on ks-utility's `dev` untagged, the active app pins that `dev` commit and tries it in its DEV build (callers at `@dev`), the owner tests it, approves ks-utility's release pull request, ks-utility is tagged, and the app moves to the tag and back to `@main` before its own production release. A DEV pin never reaches production: a release needs the newest tag. Details: [Trying ks-utility changes in a DEV build](cross-repo.md#trying-ks-utility-changes-in-a-dev-build).
+ks-utility changes go through the same DEV, test and approval steps before they are tagged (owner's rule, 2026-11-28): they land on ks-utility's `dev` untagged, the active app pins that `dev` commit and tries it in its DEV build (callers at `@dev`), the owner tests it, approves ks-utility's release pull request, ks-utility is tagged, and the app moves to the tag and back to `@release` before its own production release. A DEV pin never reaches production: a release needs the newest tag. Details: [Trying ks-utility changes in a DEV build](cross-repo.md#trying-ks-utility-changes-in-a-dev-build).
 
 ### Draft, verify, publish
 
