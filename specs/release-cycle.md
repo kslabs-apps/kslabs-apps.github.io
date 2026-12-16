@@ -119,7 +119,7 @@ Owner's rule (2026-11-29), for every app with a Windows version; the general rul
 
 ### One approval sitting
 
-Owner's rule (2026-12-05). When a ks-utility change was made for one app's feature, the owner approves ks-utility's release pull request and the app's in one sitting, after the one hand test of the app's DEV build. ks-utility is then tagged on the exact `dev` commit the app tested. If ks-utility's `dev` has moved past that commit, the tag still goes on the tested commit. The app's move from that commit to the tag (and its callers back to `@main`) needs only the automated tests and the DEV build's automated checks, not a second hand test, because the code is the same. The approval still names the exact app commit and platforms, and the `production` click on the tag run stays.
+Owner's rule (2026-12-05). When a ks-utility change was made for one app's feature, the owner approves ks-utility's release pull request and the app's in one sitting, after the one hand test of the app's DEV build. ks-utility is then tagged on the exact `dev` commit the app tested. If ks-utility's `dev` has moved past that commit, the tag still goes on the tested commit. The app's move from that commit to the tag (and its callers back to `@release`) needs only the automated tests and the DEV build's automated checks, not a second hand test, because the code is the same. The approval still names the exact app commit and platforms, and the `production` click on the tag run stays.
 
 ### Approval windows
 
@@ -129,7 +129,7 @@ Owner's rule (2026-12-05). The orchestrator gathers everything waiting on the ow
 
 A new ks-utility tag moves each app's pin on `dev` the same day ([Cross-repository relationships](cross-repo.md#moving-to-a-new-ks-utility-tag)), with the compatibility and regression tests, and a DEV build where the app changes. It never starts a production release by itself: that waits for the owner's manual test and approval like any other change. Every release records the exact ks-utility version it was built on (in the release notes). The one exception was the initial rollout of 2026-11-27, when every app released on ks-utility v0.18.4 without a separate approval.
 
-ks-utility changes go through the same DEV, test and approval steps before they are tagged (owner's rule, 2026-11-28): they land on ks-utility's `dev` untagged, the active app pins that `dev` commit and tries it in its DEV build (callers at `@dev`), the owner tests it, approves ks-utility's release pull request, ks-utility is tagged, and the app moves to the tag and back to `@main` before its own production release. A DEV pin never reaches production: a release needs the newest tag. Details: [Trying ks-utility changes in a DEV build](cross-repo.md#trying-ks-utility-changes-in-a-dev-build).
+ks-utility changes go through the same DEV, test and approval steps before they are tagged (owner's rule, 2026-11-28): they land on ks-utility's `dev` untagged, the active app pins that `dev` commit and tries it in its DEV build (callers at `@dev`), the owner tests it, approves ks-utility's release pull request, ks-utility is tagged, and the app moves to the tag and back to `@release` before its own production release. A DEV pin never reaches production: a release needs the newest tag. Details: [Trying ks-utility changes in a DEV build](cross-repo.md#trying-ks-utility-changes-in-a-dev-build).
 
 ### Draft, verify, publish
 
@@ -146,7 +146,7 @@ Owner's rule (2026-11-29), after JaiPlayer 1.12.0 was published reporting a DEV 
 ### How the gate is enforced
 
 - **By the workflow:** a release runs only from a tag on `main`; a rehearsal never publishes; `ks-suite-check` and the Android signature check stop a release that breaks a rule; pushed tags and published files are never changed.
-- **By GitHub (applied 2026-11-27 with the owner's approval):** every app repository has a `production` environment with the owner (`kumasumit`) as required reviewer, deployable only from release tags (`v*`, `android-v*`, `google-tv-v*`, `mac-v*`, `windows-v*`, `chrome-v*`); every app repository, ks-utility and ks-suite have the rulesets "Protect main" (no deletion, no force-push) and "Protect release tags" (no deletion, no moving).
+- **By GitHub (applied 2026-11-27 with the owner's approval):** every app repository has a `production` environment with the owner (`kumasumit`) as required reviewer, deployable only from `main` and the release tags (set by the owner with `scripts/sync-prod-secrets.sh`, [Versioning and signing](versioning-signing.md#production-secrets); `v*`, `android-v*`, `google-tv-v*`, `mac-v*`, `windows-v*`, `chrome-v*`); every app repository, ks-utility and ks-suite have the rulesets "Protect main" (no deletion, no force-push) and "Protect release tags" (no deletion, no moving).
 - **Limit:** the environment pauses a release only where the app's release runs a ks-utility workflow whose publish job declares `environment: production` (`v0.19.0` and later). Otherwise the gate is a process rule: sessions push a production tag only after the owner's explicit approval.
 
 
@@ -202,7 +202,7 @@ What GitHub does not enforce today (a required `Scripts test` check, linear hist
 - **Checks before anything is built:** the tag is exactly `vMAJOR.MINOR.PATCH` or `<platform>-vMAJOR.MINOR.PATCH` (no suffix), the tagged commit is on `main`, and the version's changelog section is dated (apps with a `CHANGELOG.md`).
 - **Exactly the release files** are attached, chosen by name; nothing else from the run is ever attached.
 - **Build provenance:** each release file gets a GitHub build-provenance attestation on a tag run (`gh attestation verify <file> -R <owner>/<repo>`). A rehearsal makes none: an attestation is a permanent public record, and rehearsal files are never released.
-- **Pinned and named:** runner images are named versions (`ubuntu-24.04`, `macos-15`, `windows-2025`), never `-latest`; every action is pinned to a full commit SHA with its version in a comment. The one exception is ks-utility's own shared workflows, called at `@main` ([Cross-repository relationships](cross-repo.md#moving-to-a-new-ks-utility-tag)). GitHub's own actions only, and the preinstalled `gh` CLI for publishing; a third-party action needs the owner's exception (see [Dependencies](dependencies.md)).
+- **Pinned and named:** runner images are named versions (`ubuntu-24.04`, `macos-15`, `windows-2025`), never `-latest`; every action is pinned to a full commit SHA with its version in a comment. The one exception is ks-utility's own shared workflows, called at `@release` ([Cross-repository relationships](cross-repo.md#moving-to-a-new-ks-utility-tag)). GitHub's own actions only, and the preinstalled `gh` CLI for publishing; a third-party action needs the owner's exception (see [Dependencies](dependencies.md)).
 - **A failure publishes nothing.** A failed upload leaves no public release (publish through a hidden draft that becomes public only when every file is up, as `gh release create` with files does).
 
 ## Rules

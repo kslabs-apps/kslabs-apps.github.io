@@ -9,7 +9,7 @@
  * --strict exits 2 when a Kotlin or Tauri app's ks-utility pin is anything but ok or dev-pin (AST-012); the
  * pin is read in layers (committed submodule link vs checkout, or every manifest and lockfile), see below.
  * --release is the check before a PRODUCTION release: like --strict, but dev-pin fails too (the release workflow must be back at
- * @main on a release tag).
+ * @release on a release tag).
  *
  * Ahead/behind counts are only as fresh as the last `git fetch`. They are `null` when there is nothing to
  * compare with (no upstream, detached HEAD, failed comparison), and the "Remote" column says "verified" only
@@ -91,7 +91,7 @@ function newestUtilityTag() {
 // must agree. Status values:
 //   ok             every declaration and lock agrees and the pin is a ks-utility release tag
 //   dev-pin        like ok, but the repository's release workflow calls ks-utility at @dev: an approved DEV
-//                  exception that must go back to a tag and @main before a production release
+//                  exception that must go back to a tag and @release before a production release
 //   CONFLICT       declarations or lockfiles disagree (Tauri apps: package.json, Cargo.toml, engine crates,
 //                  package-lock.json, Cargo.lock)
 //   DRIFT          (Kotlin apps) the checked-out submodule is not the commit the repository records
@@ -270,6 +270,7 @@ function detectWorkflowRef(repoPath) {
   const text = readFileSync(relPath, 'utf8');
   if (/ks-utility\/\.github\/workflows\/[^@\s]+@dev/.test(text)) return '@dev';
   if (/ks-utility\/\.github\/workflows\/[^@\s]+@main/.test(text)) return '@main';
+  if (/ks-utility\/\.github\/workflows\/[^@\s]+@release\b/.test(text)) return '@release';
   return 'other';
 }
 
@@ -451,8 +452,8 @@ export function main(argv) {
       console.log(`adb devices: ${report.devices.adb.length ? report.devices.adb.join(' ; ') : 'none'}`);
     }
     console.log('');
-    console.log('Repo                   State   Branch  Remote vs upstream                         Dirty/Untr  Pin         Pin status     WF     suite-check');
-    console.log('---------------------  ------  ------  -----------------------------------------  ----------  ----------  -------------  -----  -----------');
+    console.log('Repo                   State   Branch  Remote vs upstream                         Dirty/Untr  Pin         Pin status     WF        suite-check');
+    console.log('---------------------  ------  ------  -----------------------------------------  ----------  ----------  -------------  --------  -----------');
     for (const r of repos) {
       if (!r.present) {
         console.log(`${r.name.padEnd(21)}  ${r.state.padEnd(6)}  (missing)`);
@@ -462,7 +463,7 @@ export function main(argv) {
       const du = `${r.modified}/${r.untracked}`.padEnd(10);
       const pin = (r.utilityPin || '-').padEnd(10);
       const pinStatus = (r.pin ? r.pin.status : '-').padEnd(13);
-      const wf = (r.workflowRef || '-').padEnd(5);
+      const wf = (r.workflowRef || '-').padEnd(8);
       console.log(
         `${r.name.padEnd(21)}  ${r.state.padEnd(6)}  ${r.branch.slice(0, 6).padEnd(6)}  ${ab}  ${du}  ${pin}  ${pinStatus}  ${wf}  ${r.suiteCheck}`,
       );

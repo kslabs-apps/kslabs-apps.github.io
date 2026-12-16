@@ -58,7 +58,7 @@ Cloning `KS-Suite` + `ks-suite-private` on any fresh computer reproduces the ent
 2. Migrate apps from `dev`/`main` to short-lived feature branches PR'd into `main`:
    - `pr-check.yml` blocks merge unless `ks-suite-check` + Tier 1 unit/lint/Clippy pass.
    - `merge-to-prod.yml` runs on `push` to `main`, skips docs/bot/`ks-utility-bump`-only commits, deduplicates existing tags at `HEAD`, computes monotonic SemVer (`max(platform-v*, plain v*)` over `before..after`), and pushes either one plain `vX.Y.Z` tag (when all targets or `shared/` changed) or `<platform>-vX.Y.Z` tag(s).
-   - Tag pushes invoke `ks-utility` shared release workflows (`@main`, pinned `ubuntu-24.04`/`macos-15`/`windows-2025`, 40-char SHA actions, `ks-release`, `KS_UPDATE_KEY`, D52 Mac self-signing) and publish **100% hands-free** (no manual GitHub `production` click), then dispatch `app-released` to `kumasumit/ks-suite` `.github/workflows/pages.yml`.
+   - Tag pushes invoke `ks-utility` shared release workflows (`@main`, pinned `ubuntu-24.04`/`macos-15`/`windows-2025`, 40-char SHA actions, `ks-release`, `KS_UPDATE_KEY`, D52 Mac self-signing) and publish **100% hands-free** (no manual GitHub `production` click), and the shared publish job's last step dispatches `app-released` to the root's `.github/workflows/pages.yml` (the site's 4-hour schedule is the fallback).
 
 ## 6. Extensible App Onboarding (`ks-code` & `ks-ludo`)
 

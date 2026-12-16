@@ -265,14 +265,13 @@ test("new-app helpers: title-case names and the registry's addresses", () => {
   assert.equal(run("ks-x", "--kind", "kotlin", "--platforms", "android", "--prefix", "XX", "--slug", "Bad Slug", "--dry-run").status, 2);
 });
 
-test("templates call ks-utility, and the site refresh goes to the site, at the registry's addresses", () => {
+test("templates call ks-utility at the registry's address", () => {
   const reg = loadRegistry(ROOT);
   for (const f of ["pr-check.yml", "merge-to-prod.yml", "release-bridge.yml"]) {
     const y = readFileSync(join(ROOT, "templates/workflows", f), "utf8");
     for (const m of y.matchAll(/(?:github\.com\/|uses:\s+)([\w.-]+\/ks-utility)(?=[/.\s"'])/g)) assert.equal(m[1], reg.utility.repo, `${f}: ${m[0]}`);
     assert.doesNotMatch(y, /kumasumit\//, `${f} names no repository of the old account`);
   }
-  assert.match(readFileSync(join(ROOT, "templates/workflows/release-bridge.yml"), "utf8"), new RegExp(`repos/${reg.site.repo.replace(/[.]/g, "\\.")}/dispatches`));
 });
 
 test("no root script builds a GitHub name from an id by hand: only the registry and the root's own name appear", () => {

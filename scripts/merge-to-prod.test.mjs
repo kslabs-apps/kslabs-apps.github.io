@@ -16,7 +16,7 @@ const TEMPLATE = process.env.MERGE_TO_PROD_TEMPLATE || join(TEMPLATES, "merge-to
 const ROOT = mkdtempSync(join(tmpdir(), "m2p-test-"));
 after(() => { if (ROOT.startsWith(tmpdir() + sep) && ROOT.includes("m2p-test-")) rmSync(ROOT, { recursive: true, force: true }); });
 
-// The heredoc body of the "Compute & push release tag(s)" step, dedented like YAML dedents a block scalar.
+// The heredoc body of the "Compute the release tag(s)" step, dedented like YAML dedents a block scalar.
 function extractScript(file) {
   const lines = readFileSync(file, "utf8").split("\n");
   const start = lines.findIndex((l) => /node - <<'NODE'/.test(l));
@@ -28,6 +28,20 @@ function extractScript(file) {
 }
 const SCRIPT = join(ROOT, "merge-to-prod.cjs");
 writeFileSync(SCRIPT, extractScript(TEMPLATE));
+
+// The `run: |` body of the step "Push the release tag(s)" (job push-tags).
+function extractPush(file) {
+  const lines = readFileSync(file, "utf8").split("\n");
+  const step = lines.findIndex((l) => /- name: Push the release tag\(s\)/.test(l));
+  const start = lines.findIndex((l, i) => i > step && /^\s+run: \|$/.test(l));
+  assert.ok(step >= 0 && start > step, "no step that pushes the tags");
+  const indent = lines[start + 1].match(/^ */)[0].length;
+  const body = [];
+  for (let i = start + 1; i < lines.length && (lines[i].trim() === "" || lines[i].match(/^ */)[0].length >= indent); i++) body.push(lines[i].slice(indent));
+  return body.join("\n");
+}
+const PUSH = join(ROOT, "push-tags.sh");
+writeFileSync(PUSH, extractPush(TEMPLATE));
 writeFileSync(join(ROOT, "gitconfig"), "");
 
 const ENV = {
@@ -72,10 +86,20 @@ function setup({ targets = ["android-phone"], initMessage = "chore: init", tag =
     run(opts = {}) {
       const env = { BEFORE_SHA: opts.before ?? "0".repeat(40), AFTER_SHA: sh(work, "git", ["rev-parse", "HEAD"]).stdout.trim() };
       if (opts.live !== false) env.HANDS_FREE = opts.handsFree ?? "true";
-      if (opts.token !== false) env.HAS_TOKEN = "true"; else env.HAS_TOKEN = "false";
       env.GITHUB_STEP_SUMMARY = join(dir, "summary.md");
+      env.GITHUB_OUTPUT = join(dir, "output.txt");
+      writeFileSync(env.GITHUB_OUTPUT, "");
       const r = spawnSync("node", [SCRIPT], { cwd: opts.cwd || work, encoding: "utf8", env: { ...ENV, ...env } });
-      return { status: r.status, out: r.stdout + r.stderr, tags: ctx.remoteTags(), summary: existsSync(env.GITHUB_STEP_SUMMARY) ? readFileSync(env.GITHUB_STEP_SUMMARY, "utf8") : "", planned: [...r.stdout.matchAll(/^TAG (\S+)$/gm)].map((m) => m[1]) };
+      // The job push-tags starts only when `plan` succeeded and gave tags (its `if:` is checked below).
+      const tags = /^tags=(.+)$/m.exec(readFileSync(env.GITHUB_OUTPUT, "utf8"))?.[1];
+      let out = r.stdout + r.stderr;
+      let status = r.status;
+      if (status === 0 && tags) {
+        const p = spawnSync("bash", [PUSH], { cwd: opts.cwd || work, encoding: "utf8", env: { ...ENV, GITHUB_STEP_SUMMARY: env.GITHUB_STEP_SUMMARY, TAGS: tags, HAS_TOKEN: String(opts.token !== false) } });
+        out += p.stdout + p.stderr;
+        status = p.status;
+      }
+      return { status, pushJob: Boolean(tags), out, tags: ctx.remoteTags(), summary: existsSync(env.GITHUB_STEP_SUMMARY) ? readFileSync(env.GITHUB_STEP_SUMMARY, "utf8") : "", planned: [...r.stdout.matchAll(/^TAG (\S+)$/gm)].map((m) => m[1]) };
     },
   };
   ctx.write({ ".claude/targets.json": JSON.stringify({ app: "x", targets }), "README.md": "x", ...CODE });
@@ -204,12 +228,12 @@ test("d: dry run by default: prints and summarises the tags, pushes nothing", ()
   }
 });
 
-test("d: dry run without the token only warns", () => {
+test("d: a dry run needs no token and never starts the job that holds it", () => {
   const c = setup();
   c.commit("fix: real", { "mobile/android/src/main/A.kt": "x" });
   const r = c.run({ live: false, token: false });
   assert.equal(r.status, 0, r.out);
-  assert.match(r.out, /::warning::.*KS_APPS_DISPATCH_TOKEN/);
+  assert.equal(r.pushJob, false);
   assert.deepEqual(r.planned, ["v1.0.1"]);
   assert.deepEqual(newTags(r), []);
 });
@@ -396,7 +420,7 @@ test("j: no ${{ }} inside a run: script, every action pinned to a 40-character S
         for (let j = i + 1; j < lines.length && (lines[j].trim() === "" || lines[j].match(/^ */)[0].length > indent); j++) assert.ok(!lines[j].includes("${{"), `${name}:${j + 1} has an expression in run: ${lines[j]}`);
       } else if (/^\s*(?:- )?run:\s*\S/.test(l)) assert.ok(!l.includes("${{"), `${name}:${i + 1} has an expression in a one-line run`);
       const u = l.match(/^\s*(?:- )?uses:\s*(\S+)/);
-      if (u && !u[1].startsWith("./") && !(u[1].startsWith(`${UTILITY_REPO}/.github/workflows/`) && u[1].endsWith("@main"))) assert.match(u[1], /@[0-9a-f]{40}$/, `${name}:${i + 1} not SHA-pinned`);
+      if (u && !u[1].startsWith("./") && !(u[1].startsWith(`${UTILITY_REPO}/.github/workflows/`) && u[1].endsWith("@release"))) assert.match(u[1], /@[0-9a-f]{40}$/, `${name}:${i + 1} not SHA-pinned`);
     });
   }
 });
@@ -409,6 +433,12 @@ test("merge-to-prod.yml keeps its concurrency queue, skip rules and least permis
   assert.match(y, /^permissions:\n  contents: read$/m);
   assert.match(y, /KS_HANDS_FREE_RELEASE/);
   assert.doesNotMatch(y, /secrets\.KS_APPS_DISPATCH_TOKEN \|\| github\.token\s*\n\s*run/);
+  const plan = y.slice(y.indexOf("  plan:\n"), y.indexOf("  push-tags:\n"));
+  const push = y.slice(y.indexOf("  push-tags:\n"));
+  assert.doesNotMatch(plan, /secrets\.|environment:/, "the dry run holds no secret and waits for nobody");
+  assert.match(push, /\n    needs: plan\n/);
+  assert.match(push, /\n    if: vars\.KS_HANDS_FREE_RELEASE == 'true' && needs\.plan\.outputs\.tags != ''\n/);
+  assert.match(push, /\n    environment: production\n/);
 });
 
 test("pr-check.yml: no paths-ignore (a required check must always report), a gate job, ks-suite-check for every stack", () => {
@@ -435,10 +465,12 @@ test("release-bridge.yml: every `with:` name is an input of kotlin-app-release.y
     if (n) { cur = n[1]; inputs[cur] = { required: false }; }
     else if (cur && /^        required: true/.test(l)) inputs[cur].required = true;
   }
-  const job = y.slice(y.indexOf("  release:"), y.indexOf("  notify-site:"));
+  const job = y.slice(y.indexOf("  release:"));
   const given = [...job.slice(job.indexOf("    with:")).matchAll(/^      ([a-z-]+):/gm)].map((m) => m[1]);
   for (const g of given) assert.ok(g in inputs, `${g} is not an input of kotlin-app-release.yml`);
   for (const [n, v] of Object.entries(inputs)) if (v.required) assert.ok(given.includes(n), `required input ${n} is missing`);
   for (const p of ["contents: write", "id-token: write", "attestations: write"]) assert.ok(job.includes(p), p);
-  assert.match(y, /notify-site:\n    needs: release\n    if: startsWith\(github\.ref, 'refs\/tags\/'\)/);
+  // ks-utility's publish job tells the site: a job of its own here would cost the owner a second approval.
+  assert.deepEqual([...y.slice(y.indexOf("\njobs:\n")).matchAll(/^  ([a-z-]+):$/gm)].map((m) => m[1]), ["release"]);
+  assert.doesNotMatch(y, /\/dispatches|\$\{\{[^}]*secrets\./);
 });
