@@ -81,7 +81,7 @@ When a new app repository is created, its signing secrets are set and checked **
 2. The owner runs `scripts/sync-prod-secrets.sh` for it ([Production secrets](#production-secrets)). Claude never types or handles the passwords.
 3. Check: the script's closing table says `set` for each secret. Once the repository has its release workflow, a rehearsal (manual run) must pass the **Decode and check keystore** step and verify the APK's signing certificate before the first tag.
 4. Never change a secret while a release or rehearsal run is in progress: each job reads the secrets when it starts.
-5. **The ks-utility dispatch token covers the new repository** (AST-018, 2026-12-14): `KS_APPS_DISPATCH_TOKEN` in ks-utility must be able to write to it, or ks-utility's tag notice gets a 403 for the new app and its pin does not move the same day (this happened to ks-zipextractor for v0.29.0). The token's repository access is "All repositories" since 2026-12-14, so nothing is needed while it stays so; if the owner ever narrows it, add the new repository first. Check: the next ks-utility tag's notification run (Actions, ks-utility) has a green job for the new repository, and the new app has its own `ks-utility-bump.yml` ([Cross-repository relationships](cross-repo.md#moving-to-a-new-ks-utility-tag)).
+5. **The ks-utility dispatch token covers the new repository** (AST-018, 2026-12-14): `KS_APPS_DISPATCH_TOKEN` must be able to write to it, or ks-utility's tag notice gets a 403 for the new app and its pin does not move the same day (this happened to ks-zipextractor for v0.29.0). The token covers all repositories of `kslabs-apps`, a new one too; if the owner ever limits it to chosen ones, add the new repository first. Check: the next ks-utility tag's notification run (Actions, ks-utility) has a green job for the new repository, and the new app has its own `ks-utility-bump.yml` ([Cross-repository relationships](cross-repo.md#moving-to-a-new-ks-utility-tag)).
 
 ### Production secrets
 
@@ -90,6 +90,7 @@ When a new app repository is created, its signing secrets are set and checked **
 - **Which secret goes where:** `ks-utility/shared/release-secrets.json`, narrowed by each app's platforms. The Android keystore goes only to Kotlin apps with an Android or Google TV build, the update key only to apps with a Mac or Windows build.
 - **Only the owner runs `--apply`**, by hand, in their own Terminal. The script refuses it without a terminal, in CI and in an AI session. Sessions never run the script against GitHub and never open the folder of values.
 - **Reviewer:** an existing required reviewer stays. An environment without one gets the owner.
+- **`KS_APPS_DISPATCH_TOKEN`** (optional) is a fine-grained token limited to the `kslabs-apps` repositories with "Contents: read and write" and nothing else. It tells the apps about a new ks-utility tag, tells the site about a release (the last step of ks-utility's publish job; without the token the site's 4-hour schedule is the fallback) and pushes the tags of hands-free releases.
 - A value goes to `gh` through its standard input only, never into an argument, a file, the screen or a log.
 
 The owner's steps, once before the first release:

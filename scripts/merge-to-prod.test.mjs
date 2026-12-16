@@ -465,10 +465,12 @@ test("release-bridge.yml: every `with:` name is an input of kotlin-app-release.y
     if (n) { cur = n[1]; inputs[cur] = { required: false }; }
     else if (cur && /^        required: true/.test(l)) inputs[cur].required = true;
   }
-  const job = y.slice(y.indexOf("  release:"), y.indexOf("  notify-site:"));
+  const job = y.slice(y.indexOf("  release:"));
   const given = [...job.slice(job.indexOf("    with:")).matchAll(/^      ([a-z-]+):/gm)].map((m) => m[1]);
   for (const g of given) assert.ok(g in inputs, `${g} is not an input of kotlin-app-release.yml`);
   for (const [n, v] of Object.entries(inputs)) if (v.required) assert.ok(given.includes(n), `required input ${n} is missing`);
   for (const p of ["contents: write", "id-token: write", "attestations: write"]) assert.ok(job.includes(p), p);
-  assert.match(y, /notify-site:\n    needs: release\n    if: startsWith\(github\.ref, 'refs\/tags\/'\)\n/);
+  // ks-utility's publish job tells the site: a job of its own here would cost the owner a second approval.
+  assert.deepEqual([...y.slice(y.indexOf("\njobs:\n")).matchAll(/^  ([a-z-]+):$/gm)].map((m) => m[1]), ["release"]);
+  assert.doesNotMatch(y, /\/dispatches|\$\{\{[^}]*secrets\./);
 });

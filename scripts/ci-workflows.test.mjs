@@ -68,7 +68,7 @@ test("templates and root workflows: a production secret only in a job with envir
       if (/secrets: inherit/.test(text)) assert.match(text, /^    uses: kslabs-apps\/ks-utility\/\.github\/workflows\//m, `${f} ${name}: inherit only for ks-utility's shared workflows`);
     }
   }
-  assert.ok(holders >= 2, "push-tags and notify-site were looked at");
+  assert.ok(holders >= 1, "push-tags was looked at");
 });
 
 test("templates: ks-utility's workflows and actions are called at @release", () => {

@@ -11,7 +11,7 @@ name: Pages
 #     paths: ["site/**", ".github/workflows/pages.yml", ".github/scripts/collect-apps.mjs", ".github/scripts/render-static.mjs"]
 #   schedule:                    # every 4 hours: picks up a new app (a repository with a ks-suite.json card) or an
 #     - cron: "17 */4 * * *"     # app's first release; the compare step then deploys only a changed app list
-#   repository_dispatch:         # sent by an app's release workflow (templates/workflows/release-bridge.yml)
+#   repository_dispatch:         # sent by the publish job of ks-utility's shared release workflows, its last step
 #     types: [app-released]
 on:
   workflow_dispatch:
