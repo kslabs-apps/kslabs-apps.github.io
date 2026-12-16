@@ -17,21 +17,21 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 
 | Repository | Writer: provider and session | Since (IST) | Base / head SHA | Checkpoint |
 |---|---|---|---|---|
-| root (`kslabs-apps/kslabs-apps.github.io`) | claude (Claude Code): workspace root & site, branch `main` (pushed only on explicit owner approval) | 2026-12-16 21:24 | `298342f` / local `main` ahead of `origin/main` | `ks-suite-private/architect-queue.md` (Handover 21:24 IST) |
-| `ks-suite-private` | claude (Claude Code): queue status & handover | 2026-12-16 21:24 | see `origin/main` | `ks-suite-private/architect-queue.md` (Handover 21:24 IST) |
-| `ks-utility` | claude (Claude Code): `kslabs-apps/ks-utility` (`v0.32.0` + `release` pushed & protected; `c0870a7`) | 2026-12-16 21:24 | `c0870a7` / `origin/main` | `CHANGELOG.md` (`0.32.0`), `ks-suite-private/architect-queue.md` |
-| `ks-streamflix` | claude (Claude Code): `kslabs-apps/griha-hub` (`dev` `1062f59` with `v0.32.0`; owner approved history flatten incl. `dev`, `fix/device-details`, PR #1 ref) | 2026-12-16 21:24 | `origin/main` / `1062f59` local | `ks-suite-private/architect-queue.md` |
-| `ks-zipextractor` | claude (Claude Code): `kslabs-apps/potli-zip` (`dev` `ea6418b`, PR #1 `feat/ks-labs-revamp` open) | 2026-12-16 21:24 | `origin/main` / `ea6418b` | `specs/progress.md` |
-| `ks-download-manager` | claude (Claude Code): `kslabs-apps/garuda-downloader` (`dev` `ad0d01d` 5.3 pilot done; needs `v0.32.0` bump, Latin HI, `self-test` gate, PR) | 2026-12-16 21:24 | `origin/main` / `ad0d01d` | `specs/progress.md` |
-| `ks-forge` | claude (Claude Code): `kslabs-apps/agni-forge` (`dev` `054c8cb`, PR #1 `feat/ks-labs-revamp` open) | 2026-12-16 21:24 | `origin/main` / `054c8cb` | `specs/progress.md` |
-| `ks-jaiplayer` | claude (Claude Code): `kslabs-apps/jaiplayer` (`dev` `wip` Android self-test checkpoint) | 2026-12-16 21:24 | `origin/main` / `dev` `wip` | `specs/progress.md` |
-| `ks-vault` | claude (Claude Code): `kslabs-apps/kavach-vault` (`dev` `979bfd1` app lock only, owner 2026-12-16) | 2026-12-16 21:24 | `origin/main` / `979bfd1` | `specs/progress.md` |
-| `ks-expense-manager` | claude (Claude Code): `kslabs-apps/dhan-khata` (`dev` `3f39386` 1st half + Dhan Khata rename verified; needs `v0.32.0` + v2 UI) | 2026-12-16 21:24 | `origin/main` / `3f39386` | `specs/progress.md`, `ks-suite-private/architect-queue.md` |
-| `ks-ludo` | claude (Claude Code): `kslabs-apps/pachisi-ludo` (`dev` `wip` self-test checkpoint, local only) | 2026-12-16 21:24 | local `dev` | `specs/progress.md` |
-| `ks-code` | claude (Claude Code): `kslabs-apps/karya-code` (`dev` `fa0ba6f` `gpui` spike GO, local only) | 2026-12-16 21:24 | local `dev` | `specs/spike-gpui-devanagari.md` |
+| root (`kslabs-apps/kslabs-apps.github.io`) | claude (Claude Code): workspace root & site, branch `main` (pushed only on explicit owner approval) | 2026-12-17 02:55 | `ede5779` / local `main` | this file |
+| `ks-suite-private` | claude (Claude Code): queue, handover, morning list | 2026-12-17 02:55 | see `origin/main` | `ks-suite-private/handover-ks-labs.md` |
+| `ks-utility` | claude (Claude Code): `KU-079` merged; waits for the tag `v0.32.1` (owner) | 2026-12-17 02:55 | `0f89dc9` / `origin/main` | `CHANGELOG.md` |
+| `ks-zipextractor` | claude (Claude Code): `kslabs-apps/potli-zip`; merged, CI green | 2026-12-17 02:55 | `6d26705` / `origin/main` | `specs/progress.md` |
+| `ks-jaiplayer` | claude (Claude Code): `kslabs-apps/jaiplayer`; merged, CI green; Google TV and Windows laptop self-tests left | 2026-12-17 02:55 | `b2c88a5` / `origin/main` | `specs/progress.md` |
+| `ks-forge` | claude (Claude Code): `kslabs-apps/agni-forge`; merged, CI green; `FG-031` and `KS_TEST_REAL_OPEN=1` on the Windows laptop left | 2026-12-17 02:55 | `65d2034` / `origin/main` | `specs/progress.md` |
+| `ks-download-manager` | claude (Claude Code): `kslabs-apps/garuda-downloader`; merged, CI green; its release needs `ks-utility` `v0.32.1` | 2026-12-17 02:55 | `70b299f` / `origin/main` | `specs/progress.md` |
+| `ks-streamflix` | claude (Claude Code): `kslabs-apps/griha-hub`; merged, CI green; Google TV self-test left | 2026-12-17 02:55 | `e8e7aa8` / `origin/main` | `specs/progress.md` |
+| `ks-expense-manager` | claude (Claude Code): `kslabs-apps/dhan-khata`; version 2 merged, CI green; a real phone left | 2026-12-17 02:55 | `5f842f7` / `origin/main` | `specs/progress.md` |
+| `ks-ludo` | claude (Claude Code): `kslabs-apps/pachisi-ludo`; version 1 merged, CI green; a real phone left | 2026-12-17 02:55 | `75d35b4` / `origin/main` | `specs/progress.md` |
+| `ks-code` | claude (Claude Code): `kslabs-apps/karya-code`; first window merged (registry: `planned`); no release before `CD-001` | 2026-12-17 02:55 | `59a29ba` / `origin/main` | `specs/progress.md` |
+| `ks-vault` | claude (Claude Code): `kslabs-apps/kavach-vault`; app lock only (owner, 2026-12-16), finished on local `dev`; not pushed, waits for the owner | 2026-12-17 02:55 | `origin/main` / `be7a066` local | `specs/progress.md` |
 | `ks-beam`, `ks-tv-launcher` | none: paused (D40); snapshots are `kslabs-apps/kiran-beam` and `kslabs-apps/sushma-tv` | 2026-12-16 | first snapshot commit | D60 |
 
-neon (Antigravity) completed `ks-utility v0.32.0` + `Dhan Khata` rename + root privacy scrub + pilot lanes and released all writer locks cleanly back to claude (Claude Code) at 2026-12-16 21:24 IST (Neon keeps zero writer locks; Architect/review only). claude edits each repo once the handover prompt arrives.
+Claude (Claude Code) holds every writer row since 2026-12-16 21:24 IST; the overnight run of 2026-12-17 merged the eight app lanes above. No tag and no release was made. Waiting for the owner: see the checkpoint of `ks-suite-private`.
 
 Local clones moved by the owner at 07:24 on 2026-12-15 to `Projects/KS Project/` (KS-Suite with the apps and ks-utility inside, ks-suite-private beside it); recloned from GitHub at 07:30.
 
