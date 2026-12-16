@@ -213,8 +213,8 @@
       "status": "coming-soon"
     },
     {
-      "id": "dhan-book",
-      "name": "Dhan Book",
+      "id": "dhan-khata",
+      "name": "Dhan Khata",
       "group": "personal-privacy",
       "icon": "wallet",
       "platforms": [
@@ -225,7 +225,7 @@
         "en": "Minimal, private tracker for your personal expenses.",
         "hi": "निजी खर्चों का आसान और प्राइवेट ट्रैकर।"
       },
-      "repo": "kslabs-apps/dhan-book",
+      "repo": "kslabs-apps/dhan-khata",
       "status": "coming-soon"
     },
     {

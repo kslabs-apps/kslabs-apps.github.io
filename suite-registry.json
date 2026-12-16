@@ -112,8 +112,8 @@
     },
     {
       "id": "ks-expense-manager",
-      "name": "Dhan Book",
-      "repo": "kslabs-apps/dhan-book",
+      "name": "Dhan Khata",
+      "repo": "kslabs-apps/dhan-khata",
       "kind": "kotlin",
       "state": "paused",
       "class": "A",

@@ -23,7 +23,7 @@ const PILLARS = ["devtools", "media-home", "personal-privacy", "offline-games"];
 const APPS = {
   "agni-forge": "Agni Forge", "garuda-downloader": "Garuda Downloader", "potli-zip": "Potli Zip", "karya-code": "Karya Code",
   jaiplayer: "JaiPlayer", "griha-hub": "Griha Hub", "kiran-beam": "Kiran Beam", "sushma-tv": "Sushma TV",
-  "kavach-vault": "Kavach Vault", "dhan-book": "Dhan Book", "pachisi-ludo": "Pachisi Ludo",
+  "kavach-vault": "Kavach Vault", "dhan-khata": "Dhan Khata", "pachisi-ludo": "Pachisi Ludo",
 };
 
 test("apps.json: four pillars, the eleven KS Labs apps with their repositories, English and Hindi text", () => {

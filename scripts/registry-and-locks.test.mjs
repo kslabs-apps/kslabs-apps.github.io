@@ -192,7 +192,7 @@ const NEW_NAMES = {
   "ks-beam": ["Kiran Beam", "kslabs-apps/kiran-beam"],
   "ks-tv-launcher": ["Sushma TV", "kslabs-apps/sushma-tv"],
   "ks-vault": ["Kavach Vault", "kslabs-apps/kavach-vault"],
-  "ks-expense-manager": ["Dhan Book", "kslabs-apps/dhan-book"],
+  "ks-expense-manager": ["Dhan Khata", "kslabs-apps/dhan-khata"],
   "ks-code": ["Karya Code", "kslabs-apps/karya-code"],
   "ks-ludo": ["Pachisi Ludo", "kslabs-apps/pachisi-ludo"],
   "ks-utility": ["ks-utility", "kslabs-apps/ks-utility"],

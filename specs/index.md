@@ -51,7 +51,7 @@ Each app is its own git repository with its own bundle; these links point to eac
 * [ks-jaiplayer](https://github.com/kslabs-apps/jaiplayer/blob/main/specs/index.md) - The specs of `ks-jaiplayer`.
 * [ks-streamflix](https://github.com/kslabs-apps/griha-hub/blob/main/specs/index.md) - The specs of `ks-streamflix`.
 * [ks-vault](https://github.com/kslabs-apps/kavach-vault/blob/main/specs/index.md) - The specs of `ks-vault`.
-* [ks-expense-manager](https://github.com/kslabs-apps/dhan-book/blob/main/specs/index.md) - The specs of `ks-expense-manager`.
+* [ks-expense-manager](https://github.com/kslabs-apps/dhan-khata/blob/main/specs/index.md) - The specs of `ks-expense-manager`.
 * [ks-download-manager](https://github.com/kslabs-apps/garuda-downloader/blob/main/specs/index.md) - The specs of `ks-download-manager`.
 * [ks-beam](https://github.com/kslabs-apps/kiran-beam/blob/main/specs/index.md) - The specs of `ks-beam`, which casts from Android, Windows and macOS to TVs and projectors.
 * [ks-forge](https://github.com/kslabs-apps/agni-forge/blob/main/specs/index.md) - The specs of `ks-forge`, a fast, private terminal for macOS and Windows.

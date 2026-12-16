@@ -26,7 +26,7 @@ Owner's rules (2026-11-27, group and sessions 2026-11-28), for every Claude sess
 
 ### Antigravity orchestrator & repo-scoped subagents (owner, 2026-12-13)
 
-- **Pinned main orchestrator (`KS Suite Orchestrator Session`):** serves as the single permanent hub for coordinating all active and future work across the suite, relaying cross-repository changes, driving real-device verification (Mac, Pixel, test Google TV, and Windows the Windows test laptop via `ssh win-test` / Session 1 screenshots / Remote Desktop), and writing suite checkpoints.
+- **Pinned main orchestrator (`KS Suite Orchestrator Session`):** serves as the single permanent hub for coordinating all active and future work across the suite, relaying cross-repository changes, driving real-device verification (Mac, Pixel, test Google TV, and the Windows test laptop via the Windows SSH harness / Session 1 screenshots / Remote Desktop), and writing suite checkpoints.
 - **Repo-scoped subagents (default for implementation & relay):** the orchestrator spawns dedicated repo-scoped subagents — one for `ks-utility` and one per active app — so they report back automatically and receive direct relay messages without cluttering the sidebar. Strict **one-writer-per-repo** lock: never run two writers against the same repository simultaneously.
 - **Standalone sidebar sessions (rare):** used only when the owner explicitly wants to chat directly inside a feature's planning thread.
 - **Session cleanup & checkpoint rule:**

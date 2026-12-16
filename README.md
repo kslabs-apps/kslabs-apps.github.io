@@ -35,7 +35,7 @@ The new repositories have no release yet; the home page says "Coming soon" for a
 | App | Description | Platforms | Links |
 |---|---|---|---|
 | **Kavach Vault** | Fully offline vault for notes, IDs and tickets, behind a pattern or password. | Android | [Repository](https://github.com/kslabs-apps/kavach-vault) · [Releases](https://github.com/kslabs-apps/kavach-vault/releases) |
-| **Dhan Book** | Minimal, private tracker for your personal expenses. | Android | [Repository](https://github.com/kslabs-apps/dhan-book) · [Releases](https://github.com/kslabs-apps/dhan-book/releases) |
+| **Dhan Khata** | Minimal, private tracker for your personal expenses. | Android | [Repository](https://github.com/kslabs-apps/dhan-khata) · [Releases](https://github.com/kslabs-apps/dhan-khata/releases) |
 
 ### Offline Games
 
