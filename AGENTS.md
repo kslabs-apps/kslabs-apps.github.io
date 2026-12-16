@@ -53,6 +53,8 @@ Fast builds/tests **never** skip tests, weaken R8/ProGuard or Clippy, or bypass 
 - **Tier 1 (Host JVM / Native first):** `./scripts/quiet-build.sh ./gradlew testDebugUnitTest` (incl. `runComposeUiTest`) or `./scripts/quiet-build.sh cargo test --workspace` + `cargo clippy --all-targets -- -D warnings`.
 - **Tier 2 (Background AVD / Headless):** `scripts/test-android-bg.sh`, headless `scripts/emulators.sh start tv --headless`, `scripts/test-macos-bg.sh`, and `windows-2025` CI / `node scripts/win-test.mjs`.
 - **Tier 3 (Physical Hardware Gate):** Only for release candidates or media/codec/mDNS/OS-TCC changes.
+- **Android CLI (`android`, Claude Code + Antigravity compatible):** When `command -v android` exists (`/opt/homebrew/bin/android`), prefer `quiet-build.sh android preview render --component-tree` (with `--no-image` for JSON bounds/a11y checks) on Compose `@Preview` screens before booting an emulator; prefer `android layout --device <serial> --pretty` (fallback `uiautomator dump`), `android screen capture --annotate` on custom Canvas/failures, `android docs search/fetch` for current Android/Compose APIs, and `android install` for incremental deploys. Never use `android create` (use `scripts/new-app.mjs`). Antigravity sidecar panes (`Compose Preview`, `Device Hub`) are optional viewers; all CLI subcommands work identically in Claude Code.
+- **Lock order & timeout (no deadlock):** NEVER wrap `scripts/quiet-build.sh` inside `scripts/ks-lock.sh --device emulator`; build APKs first under `quiet-build.sh`, then acquire the emulator lock only for device steps with a hard `240s` instrumentation timeout.
 - **Root scripts rule (`AST-014`):** All edits under `scripts/` or `.github/scripts/` require `node --test scripts/*.test.mjs` green.
 
 ## 5. Suite App Rules & `ks-utility` Conformance (`specs/rule-architecture.md`)
@@ -81,4 +83,5 @@ Machine-checkable rules live in `ks-utility` and are enforced by `ks-utility/typ
 - `scripts/adb-devices.sh` & `scripts/emulators.sh <start|stop|serial|list|prune>`
 - `node scripts/new-app.mjs <id> --kind <kotlin|tauri|rust-native> --platforms <...> --prefix <XX>`
 - `node scripts/architecture.mjs <render|check|save|drift|snapshot|restore>`
+- `android <preview|layout|screen|docs|install>` (optional CLI; works in Claude Code & Antigravity; wrap preview render with `scripts/quiet-build.sh` and device ops with `scripts/ks-lock.sh`)
 - `scripts/sync-prod-secrets.sh [--from <dir>] [app ...]`: **owner only**, by hand (production secrets and the limits of each repository's environment `production`, `specs/versioning-signing.md`). A session never runs it and never opens the folder of values.
