@@ -35,6 +35,8 @@ Local clones moved by the owner at 07:24 on 2026-12-15 to `Projects/KS Project/`
 
 **Cutover, 2026-12-16 (D60):** the folders `ks-*/` here are clones of one-commit snapshots in `kslabs-apps`; `dev` goes away as each app's Phase 2 work is merged to `main` (D53). This root moved too: its old `.git` is `../KS-Suite-old/ks-suite.git`. The old clones are in `../KS-Suite-old/` (read-only, keep). Never push to the old `kumasumit/ks-*` app repositories. Actions is off in each new app repository until its Mac jobs on push are gone.
 
+**Takeover (owner, 2026-12-16):** when the Claude session reaches its usage limit, Neon High continues from its last commits. The owner named Neon for this in chat, so it is the explicit transfer the rules below ask for; no row needs to change first. Start with `ks-suite-private/handover-ks-labs.md`. While the Claude session works, it stays the only writer.
+
 ## Devices (exclusive use)
 
 A device used by a test round has one holder at a time. A session takes a device only when its row says `free` or the holder hands it over, and records what it leaves on it (its `aiDevTest` files, installed DEV apps) when it gives it back. Addresses, host names and installed versions are private: `ks-suite-private/devices.md`.
