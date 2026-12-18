@@ -17,21 +17,21 @@ Times are IST from `date`. A row is `none` when nobody holds the repository; the
 
 | Repository | Writer: provider and session | Since (IST) | Base / head SHA | Checkpoint |
 |---|---|---|---|---|
-| root (`kslabs-apps/kslabs-apps.github.io`) | claude (Claude Code): workspace root & site, branch `main` (pushed only on explicit owner approval) | 2026-12-17 02:55 | `ede5779` / local `main` | this file |
-| `ks-suite-private` | claude (Claude Code): queue, handover, morning list | 2026-12-17 02:55 | see `origin/main` | `ks-suite-private/handover-ks-labs.md` |
-| `ks-utility` | claude (Claude Code): `KU-079` merged; waits for the tag `v0.32.1` (owner) | 2026-12-17 02:55 | `0f89dc9` / `origin/main` | `CHANGELOG.md` |
-| `ks-zipextractor` | claude (Claude Code): `kslabs-apps/potli-zip`; merged, CI green | 2026-12-17 02:55 | `6d26705` / `origin/main` | `specs/progress.md` |
-| `ks-jaiplayer` | claude (Claude Code): `kslabs-apps/jaiplayer`; merged, CI green; Google TV and Windows laptop self-tests left | 2026-12-17 02:55 | `b2c88a5` / `origin/main` | `specs/progress.md` |
-| `ks-forge` | claude (Claude Code): `kslabs-apps/agni-forge`; merged, CI green; `FG-031` and `KS_TEST_REAL_OPEN=1` on the Windows laptop left | 2026-12-17 02:55 | `65d2034` / `origin/main` | `specs/progress.md` |
-| `ks-download-manager` | claude (Claude Code): `kslabs-apps/garuda-downloader`; merged, CI green; its release needs `ks-utility` `v0.32.1` | 2026-12-17 02:55 | `70b299f` / `origin/main` | `specs/progress.md` |
-| `ks-streamflix` | claude (Claude Code): `kslabs-apps/griha-hub`; merged, CI green; Google TV self-test left | 2026-12-17 02:55 | `e8e7aa8` / `origin/main` | `specs/progress.md` |
-| `ks-expense-manager` | claude (Claude Code): `kslabs-apps/dhan-khata`; version 2 merged, CI green; a real phone left | 2026-12-17 02:55 | `5f842f7` / `origin/main` | `specs/progress.md` |
-| `ks-ludo` | claude (Claude Code): `kslabs-apps/pachisi-ludo`; version 1 merged, CI green; a real phone left | 2026-12-17 02:55 | `75d35b4` / `origin/main` | `specs/progress.md` |
-| `ks-code` | claude (Claude Code): `kslabs-apps/karya-code`; first window merged (registry: `planned`); no release before `CD-001` | 2026-12-17 02:55 | `59a29ba` / `origin/main` | `specs/progress.md` |
-| `ks-vault` | claude (Claude Code): `kslabs-apps/kavach-vault`; app lock only (owner, 2026-12-16), finished on local `dev`; not pushed, waits for the owner | 2026-12-17 02:55 | `origin/main` / `be7a066` local | `specs/progress.md` |
+| root (`kslabs-apps/kslabs-apps.github.io`) | claude (Claude Code): workspace root; `site/` is Neon's (Hydrogen worker, `c242e42` pushed with the owner's approval) until the D67 manifest hook | 2026-12-18 07:55 | `c242e42` / `origin/main` | this file |
+| `ks-suite-private` | claude (Claude Code): decisions D64–D67, handover | 2026-12-18 07:55 | see `origin/main` | `handover/evening-20261218.md` |
+| `ks-utility` | claude (Claude Code): `v0.32.2`; next: D67 shared in-app updater (after Griha Hub and Karya Code) | 2026-12-18 07:55 | `713bf0e` / `origin/main` | `CHANGELOG.md` |
+| `ks-zipextractor` | claude (Claude Code): Potli Zip 1.2.1 released | 2026-12-18 07:55 | `4b7ddb6` / `origin/main` | `specs/progress.md` |
+| `ks-jaiplayer` | claude (Claude Code): JaiPlayer 1.17.1 released (all four platforms) | 2026-12-18 07:55 | `f6d99e5` / `origin/main` | `specs/progress.md` |
+| `ks-forge` | claude (Claude Code): Agni Forge 0.6.1 released (FG-038 settings echo fixed) | 2026-12-18 07:55 | `6897531` / `origin/main` | `specs/progress.md` |
+| `ks-download-manager` | claude (Claude Code): Garuda Downloader 0.7.0 released (DM-031 self-test retry) | 2026-12-18 07:55 | `0c451ab` / `origin/main` | `specs/progress.md` |
+| `ks-streamflix` | claude (Claude Code): Griha Hub 1.12.0 NOT released: Windows server self-test froze 4/32 at `u3.window` (Direct3DRedrawer exception); Pixel/TV rounds under the new names open. Fix tonight, target Saturday morning | 2026-12-18 07:55 | `c114ae5` / `origin/main` | `specs/progress.md` |
+| `ks-expense-manager` | claude (Claude Code): Dhan Khata 0.6.0 released | 2026-12-18 07:55 | `26990de` / `origin/main` | `specs/progress.md` |
+| `ks-ludo` | claude (Claude Code): Pachisi Ludo 1.1.0 released (sounds, hiss, celebrations); 1.2.0 gets the D67 updater | 2026-12-18 07:55 | `fe7e915` / `origin/main` | `specs/progress.md` |
+| `ks-code` | claude (Claude Code): Karya Code, top weekend priority (plan-v1 Phase 1 from tonight); `feat/encrypted-ledger` local only | 2026-12-18 07:55 | `59a29ba` / `origin/main` | `specs/progress.md` |
+| `ks-vault` | claude (Claude Code): Kavach Vault 1.5.0 released (`android-v1.5.0`) | 2026-12-18 07:55 | `978571b` / `origin/main` | `specs/progress.md` |
 | `ks-beam`, `ks-tv-launcher` | none: paused (D40); snapshots are `kslabs-apps/kiran-beam` and `kslabs-apps/sushma-tv` | 2026-12-16 | first snapshot commit | D60 |
 
-Claude (Claude Code) holds every writer row since 2026-12-16 21:24 IST; the overnight run of 2026-12-17 merged the eight app lanes above. No tag and no release was made. Waiting for the owner: see the checkpoint of `ks-suite-private`.
+**2026-12-18 morning:** seven of the eight active apps are public (Pachisi Ludo 1.1.0, Dhan Khata 0.6.0, Potli Zip 1.2.1, JaiPlayer 1.17.1, Kavach Vault 1.5.0, Agni Forge 0.6.1, Garuda Downloader 0.7.0) and installed as production apps on the Mac, Windows laptop, Pixel and Google TV; Griha Hub 1.12.0 is the eighth. Every later release goes to the devices through the app's own in-app update.
 
 Local clones moved by the owner at 07:24 on 2026-12-15 to `Projects/KS Project/` (KS-Suite with the apps and ks-utility inside, ks-suite-private beside it); recloned from GitHub at 07:30.
 
@@ -45,10 +45,10 @@ A device used by a test round has one holder at a time. A session takes a device
 
 | Device | Holder: provider and session | Since (IST) | Until (IST) | Left on it |
 |---|---|---|---|---|
-| Windows laptop | free | 2026-12-16 03:09 | n/a | KS JaiPlayer DEV 1.16.3-dev+e9a2084; KS Forge DEV 0.5.0-dev+6b7cf59 (per-user); test files in `C:\ks-windows-test\` |
-| Google TV | free; sleep settings restored (600000 / 1200000 / 14400000) | 2026-12-15 08:50 | n/a | StreamFlix DEV and test clips in `aiDevTest`; KS JaiPlayer DEV on system language; `/sdcard/Movies/aiDevTest/jp-test-clip.mp4` |
-| Pixel | free; stay-awake-while-charging off again; owner may turn wireless debugging off (turn it on before evening tests) | 2026-12-15 08:50 | n/a | StreamFlix PROD; StreamFlix DEV `cfecc47` (English, auto-rotate off); KS JaiPlayer DEV; test files in `/sdcard/aiDevTest` |
-| Mac | shared; no exclusive holder; owner restarts it after 18:00 2026-12-15. DEV apps install only to `~/Applications/aiDevTest` | n/a | n/a | `~/Applications/aiDevTest/KS ZipExtractor DEV.app` (`1.1.0-dev+dd8da36`) + `~/aiDevTest/zipextractor-v11` | KS Forge DEV 0.5.0-dev+6b7cf59 (signed, Full Disk Access on) in `~/Applications/aiDevTest`; `~/aiDevTest/forge`.
+| Windows laptop | free | 2026-12-18 07:55 | n/a | Production: JaiPlayer 1.17.1, Potli Zip 1.2.1, Agni Forge 0.6.1, Garuda Downloader 0.7.0. Old KS apps uninstalled (their shared data kept); `%APPDATA%\KS StreamFlix` kept until Griha Hub migrates. Scripts/logs in `C:\ks-windows-test\` |
+| Google TV | free | 2026-12-18 07:55 | n/a | Production: JaiPlayer 1.17.1. Old `com.ks.streamflix` 1.10.0 and `com.ks.tvlauncher` 0.8.1 kept (owner) until Griha Hub / Sushma TV replace them. `/sdcard/aiDevTest` removed |
+| Pixel | free | 2026-12-18 07:55 | n/a | Production: JaiPlayer 1.17.1, Pachisi Ludo 1.1.0, Dhan Khata 0.6.0, Kavach Vault 1.5.0. No DEV apps; `/sdcard/aiDevTest` removed |
+| Mac | shared; DEV apps only in `~/Applications/aiDevTest` | n/a | n/a | Production in `/Applications`: JaiPlayer 1.17.1, Potli Zip 1.2.1, Agni Forge 0.6.1, Garuda Downloader 0.7.0. Old StreamFlix login item and old caches in the Bin (`ks-old-leftovers-20261218`); `KS StreamFlix` data kept until Griha Hub migrates |
 
 ## Transfer of the writer role (owner, 2026-12-14)
 
