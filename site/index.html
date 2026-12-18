@@ -38,80 +38,121 @@
   <!-- json-ld:start --><!-- json-ld:end -->
 </head>
 <body>
-  <a class="skip" href="#apps" data-t="nav.skip">Skip to apps</a>
+  <a class="skip" href="#store" data-t="nav.skip">Skip to apps</a>
 
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="./"><img src="icons/kslabs.svg" alt="">KS Labs</a>
+      <a class="brand" href="#"><img src="icons/kslabs.svg" alt="">KS Labs</a>
       <div class="controls">
-        <div class="switch theme-switch" role="group" aria-label="Theme" data-t-label="theme.label">
-          <button type="button" data-theme-choice="system" aria-pressed="true" aria-label="System" data-t-label="theme.system" data-icon="monitor"></button>
-          <button type="button" data-theme-choice="light" aria-pressed="false" aria-label="Light" data-t-label="theme.light" data-icon="sun"></button>
-          <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark" data-t-label="theme.dark" data-icon="moon"></button>
+        <a class="btn btn-plain header-store" href="#store"><span data-icon="store"></span><span data-t="store.title">KS Labs Store</span></a>
+        <div class="lang-select theme-select">
+          <label for="theme-select" class="lang-label" data-t="theme.label">Theme</label>
+          <span class="lang-field">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg>
+            <select id="theme-select">
+              <option value="system" data-t="theme.system">System</option>
+              <option value="light" data-t="theme.light">Light</option>
+              <option value="dark" data-t="theme.dark">Dark</option>
+            </select>
+            <svg class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
         </div>
         <div class="lang-select">
-          <label for="lang-select" class="visually-hidden" data-t="nav.language">Language</label>
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-          <select id="lang-select">
-            <option value="system" data-t="lang.system">System</option>
-            <option value="en" lang="en">English</option>
-            <option value="hi" lang="hi">हिंदी</option>
-          </select>
-          <svg class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+          <label for="lang-select" class="lang-label" data-t="nav.language">Language</label>
+          <span class="lang-field">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            <select id="lang-select">
+              <option value="en" lang="en">English</option>
+              <option value="hi" lang="hi">हिंदी</option>
+            </select>
+            <svg class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
         </div>
       </div>
     </div>
   </header>
 
   <main>
-    <section class="intro wrap">
-      <div class="intro-main">
-        <img class="mark" src="icons/kslabs.svg" width="64" height="64" alt="">
-        <div class="intro-text">
-          <h1>KS Labs</h1>
-          <p class="byline" data-t="hero.byline">by Kumar Sumit</p>
-          <p class="lead" data-t="hero.lead"></p>
-        </div>
-      </div>
-      <div class="intro-actions">
-        <a class="btn" href="#apps"><span data-icon="arrowDown"></span><span data-t="hero.cta">Browse apps</span></a>
-        <a class="btn btn-outline" href="https://github.com/kslabs-apps" rel="me"><span data-icon="github"></span><span data-t="hero.github">KS Labs on GitHub</span></a>
-        <a class="btn btn-outline btn-icon" href="https://www.linkedin.com/in/ks-kumarsumit/" rel="me" aria-label="LinkedIn profile" data-t-label="hero.linkedin" data-icon="linkedin"></a>
-      </div>
-    </section>
-
-    <nav class="pillars wrap" aria-labelledby="pillars-heading">
-      <h2 id="pillars-heading" class="visually-hidden" data-t="pillars.heading">Product pillars</h2>
-      <ul id="pillars"></ul>
-    </nav>
-
-    <section class="apps wrap" id="apps" data-part="apps" tabindex="-1" aria-labelledby="apps-heading">
-      <div class="section-head">
-        <h2 id="apps-heading" data-t="apps.heading">Apps</h2>
-        <p class="muted" data-t="apps.intro">Downloads come straight from each app's GitHub releases</p>
-      </div>
-      <div class="groups" id="groups"><!-- static-apps:start --><!-- static-apps:end --></div>
-      <noscript>
-        <p>The download buttons need JavaScript; the list above links to each app's page. All apps are in <a href="https://github.com/kslabs-apps">KS Labs on GitHub</a>.</p>
-      </noscript>
-    </section>
-
-    <section class="notes wrap" data-part="apps" aria-labelledby="notes-heading">
-      <div class="panel">
-        <h2 id="notes-heading"><span data-icon="download"></span><span data-t="install.heading">Installing</span></h2>
-        <div class="notes-grid">
-          <div>
-            <h3 data-t="install.androidTitle">Google TV and Android</h3>
-            <p data-t="install.androidText"></p>
-          </div>
-          <div>
-            <h3 data-t="install.desktopTitle">Windows and macOS</h3>
-            <p data-t="install.desktopText"></p>
+    <div class="view view-home" id="home-view" data-view="home">
+      <section class="intro wrap">
+        <div class="intro-main">
+          <img class="mark" src="icons/kslabs.svg" width="64" height="64" alt="">
+          <div class="intro-text">
+            <h1>KS Labs</h1>
+            <p class="byline" data-t="hero.byline">by Kumar Sumit</p>
+            <p class="lead" data-t="hero.lead"></p>
           </div>
         </div>
+        <div class="intro-actions">
+          <a class="btn" href="#store"><span data-icon="store"></span><span data-t="hero.cta">Browse apps</span></a>
+          <a class="btn btn-outline" href="https://github.com/kslabs-apps" rel="me"><span data-icon="github"></span><span data-t="hero.github">KS Labs on GitHub</span></a>
+          <a class="btn btn-outline btn-icon" href="https://www.linkedin.com/in/ks-kumarsumit/" rel="me" aria-label="LinkedIn profile" data-t-label="hero.linkedin" data-icon="linkedin"></a>
+        </div>
+      </section>
+
+      <nav class="pillars wrap" aria-labelledby="pillars-heading">
+        <h2 id="pillars-heading" class="visually-hidden" data-t="pillars.heading">Product pillars</h2>
+        <ul id="pillars"></ul>
+      </nav>
+
+      <section class="apps wrap" id="home-apps-section" aria-labelledby="home-apps-heading" hidden>
+        <div class="section-head">
+          <h2 id="home-apps-heading" data-t="store.available">Available now</h2>
+          <a class="section-link" href="#store"><span data-t="fresh.all">Browse every app in the KS Labs Store</span><span data-icon="chevronRight"></span></a>
+        </div>
+        <div class="groups" id="home-apps"></div>
+      </section>
+    </div>
+
+    <div class="view view-store" id="store-view" data-view="store">
+      <section class="store-head wrap">
+        <a class="back" href="#"><span data-icon="arrowLeft"></span><span data-t="store.back">KS Labs home</span></a>
+        <h1 id="store-heading" tabindex="-1" data-t="store.title">KS Labs Store</h1>
+        <p class="lead" data-t="store.lead">Free, open-source apps. Downloads come straight from each app's GitHub releases.</p>
+      </section>
+
+      <div class="toolbar" role="search">
+        <div class="wrap toolbar-inner">
+          <div class="search">
+            <span data-icon="search"></span>
+            <label for="store-search" class="visually-hidden" data-t="store.searchLabel">Search the store</label>
+            <input id="store-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search apps, platforms, pillars" data-t-placeholder="store.search">
+            <kbd class="search-key" aria-hidden="true">/</kbd>
+          </div>
+          <div class="filters">
+            <div class="chips" id="pillar-filter" role="group" aria-label="Pillar" data-t-label="store.pillars"></div>
+            <div class="chips chips-platform" id="platform-filter" role="group" aria-label="Platform" data-t-label="store.platforms"></div>
+          </div>
+        </div>
       </div>
-    </section>
+
+      <section class="apps wrap" id="store-apps" aria-labelledby="store-heading">
+        <p class="visually-hidden" id="result-count" aria-live="polite"></p>
+        <div class="groups" id="groups"><!-- static-apps:start --><!-- static-apps:end --></div>
+        <noscript>
+          <p>The store's search and filters need JavaScript; the list above links to each app's downloads and source. All apps are in <a href="https://github.com/kslabs-apps">KS Labs on GitHub</a>.</p>
+        </noscript>
+      </section>
+
+      <section class="notes wrap" aria-labelledby="notes-heading">
+        <div class="panel">
+          <h2 id="notes-heading"><span data-icon="download"></span><span data-t="install.heading">Installing</span></h2>
+          <div class="notes-grid">
+            <div>
+              <h3 data-t="install.androidTitle">Google TV and Android</h3>
+              <p data-t="install.androidText"></p>
+            </div>
+            <div>
+              <h3 data-t="install.desktopTitle">Windows and macOS</h3>
+              <p data-t="install.desktopText"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <dialog id="app-dialog" class="sheet" aria-labelledby="sheet-title"></dialog>
 
   <footer class="site-footer">
     <div class="wrap">
@@ -120,6 +161,7 @@
         <a href="https://github.com/kslabs-apps/kslabs-apps.github.io/blob/main/LICENSE" data-t="footer.licence">MIT licence</a>
         <span data-t="footer.privacy">This page has no analytics and sets no cookies.</span>
         <span data-t="footer.icons">Icons by Lucide</span>
+        <span id="updated"></span>
       </p>
     </div>
   </footer>

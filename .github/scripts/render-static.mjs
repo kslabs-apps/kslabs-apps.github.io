@@ -1,7 +1,7 @@
 // Writes the app list into index.html as plain HTML, adds structured data (JSON-LD), language
 // alternates and share-preview tags for search engines, and writes sitemap.xml and robots.txt.
 // Search engines and AI assistants that do not run JavaScript then still see every app; app.js
-// replaces the static list when it runs. An app without a release gets its source link and
+// replaces the static list with the store when it runs. An app without a release gets its source link and
 // "No release yet", never a download link.
 //
 //   node .github/scripts/render-static.mjs [site dir]   (default: site)
@@ -43,12 +43,24 @@ export function platformList(app) {
   return app.platforms.map((p) => platformLabel(app, p)).join(", ");
 }
 
-/** The links line of one app: a download link only once a release exists. */
+/** The links line of one app: a download link only once a release exists; each platform's exact file when known. */
 export function appLinks(app) {
   const repo = `https://github.com/${app.repo}`;
   if (app.planned) return `In development · <a href="${ORG}">KS Labs on GitHub</a>`;
   if (app.status === "coming-soon") return `No release yet · <a href="${repo}">Source code</a>`;
-  return `<a href="${repo}/releases">Download ${esc(app.name)}</a> · <a href="${repo}">Source code</a>`;
+  const builds = Object.entries(app.builds || {}).filter(([, b]) => b?.url?.startsWith("https://github.com/"));
+  if (!builds.length) return `<a href="${repo}/releases">Download ${esc(app.name)}</a> · <a href="${repo}">Source code</a>`;
+  const downloads = builds.map(([p, b]) => `<a href="${esc(b.url)}">Download ${esc(app.name)} ${esc(b.version)} for ${esc(PLATFORM[p] || p)}</a>`);
+  const notes = [...new Set(builds.map(([, b]) => b.notes).filter(Boolean))].map((u) => `<a href="${esc(u)}">Release notes</a>`);
+  const sums = [...new Set(builds.map(([, b]) => b.sums).filter(Boolean))].map((u) => `<a href="${esc(u)}">SHA256SUMS</a>`);
+  return [...downloads, ...notes, ...sums, `<a href="${repo}">Source code</a>`].join(" · ");
+}
+
+/** The newest version an app has on any platform, or "". */
+export function newestVersion(app) {
+  const versions = Object.values(app.builds || {}).map((b) => String(b.version || "")).filter(Boolean);
+  const key = (v) => v.split(".").map((n) => n.padStart(6, "0")).join(".");
+  return versions.sort((a, b) => key(b).localeCompare(key(a)))[0] || "";
 }
 
 async function main() {
@@ -56,26 +68,23 @@ async function main() {
   const en = JSON.parse(await readFile(`${SITE}/lang/en.json`, "utf8"));
   const apps = data.apps.filter((a) => !a.restricted);
 
-  // 1. The static list, grouped like the page (one section per product pillar).
-  const groups = data.groups.map((g) => {
-    const list = apps.filter((a) => a.group === g.id);
-    if (!list.length) return "";
-    const items = list.map((a) => {
-      const platforms = platformList(a);
-      return `
-            <article class="static-app">
+  // 1. The static list, as the store shows it: released apps first, then the ones coming soon, each with its pillar.
+  const pillar = Object.fromEntries(data.groups.map((g) => [g.id, g.title.en]));
+  const shelf = (title, list) => !list.length ? "" : `
+          <section class="static-group">
+            <h3>${esc(title)}</h3>${list.map((a) => {
+              const version = newestVersion(a);
+              return `
+            <article class="static-app" id="${esc(a.id)}">
               <h4>${esc(a.name)}</h4>
               <p>${esc(a.tagline.en)}</p>
-              <p>Platforms: ${esc(platforms)}. ${esc(STATUS[a.status] || a.status)}.${a.stack ? ` Built with ${esc(a.stack)}.` : ""}</p>
+              <p>Platforms: ${esc(platformList(a))}. ${esc(STATUS[a.status] || a.status)}.${version ? ` Version ${esc(version)}.` : ""}${pillar[a.group] ? ` ${esc(pillar[a.group])}.` : ""}${a.stack ? ` Built with ${esc(a.stack)}.` : ""}</p>
               <p>${appLinks(a)}</p>
             </article>`;
-    }).join("");
-    return `
-          <section class="static-group">
-            <h3>${esc(g.title.en)}</h3>${items}
+            }).join("")}
           </section>`;
-  }).join("");
-  const staticHtml = `${groups}
+  const order = (list) => data.groups.flatMap((g) => list.filter((a) => a.group === g.id));
+  const staticHtml = `${shelf("Available now", order(apps.filter((a) => a.status !== "coming-soon")))}${shelf("Coming soon", order(apps.filter((a) => a.status === "coming-soon")))}
           `;
 
   // 2. Structured data: the organization, the site, and one SoftwareApplication per app.
@@ -113,7 +122,9 @@ async function main() {
             operatingSystem: [...new Set(a.platforms.map((p) => OS[p] || p))].join(", "),
             url: a.planned ? `${PAGE}#${a.id}` : `https://github.com/${a.repo}`,
             // no download address until a release exists
-            downloadUrl: a.planned || a.status === "coming-soon" ? undefined : `https://github.com/${a.repo}/releases`,
+            downloadUrl: a.planned || a.status === "coming-soon" ? undefined
+              : Object.values(a.builds || {}).length ? Object.values(a.builds).map((b) => b.url) : `https://github.com/${a.repo}/releases`,
+            softwareVersion: newestVersion(a) || undefined,
             codeRepository: a.planned ? ORG : `https://github.com/${a.repo}`,
             license: "https://opensource.org/licenses/MIT",
             isAccessibleForFree: true,

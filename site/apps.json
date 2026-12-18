@@ -4,43 +4,43 @@
       "id": "devtools",
       "icon": "terminal",
       "title": {
-        "en": "DevTools",
-        "hi": "डेवलपर टूल"
+        "en": "Developer & desktop tools",
+        "hi": "डेवलपर और डेस्कटॉप टूल"
       },
       "note": {
-        "en": "Fast native tools for developers and power users on macOS and Windows.",
-        "hi": "macOS और Windows पर डेवलपर और पावर यूज़र के लिए तेज़ नेटिव टूल।"
+        "en": "Fast native tools for macOS and Windows.",
+        "hi": "macOS और Windows के लिए तेज़ नेटिव टूल।"
       }
     },
     {
       "id": "media-home",
       "icon": "tv",
       "title": {
-        "en": "Media & Home",
-        "hi": "मीडिया और घर"
+        "en": "Google TV and media",
+        "hi": "Google TV और मीडिया"
       },
       "note": {
-        "en": "Players, servers and TV apps for the living room. Pin TV apps to Favourites after installing.",
-        "hi": "लिविंग रूम के लिए प्लेयर, सर्वर और TV ऐप। इंस्टॉल के बाद TV ऐप को Favourites में पिन करें।"
+        "en": "Pin TV apps to Favourites after installing.",
+        "hi": "इंस्टॉल करने के बाद TV ऐप को Favourites में पिन करें।"
       }
     },
     {
       "id": "personal-privacy",
       "icon": "shieldCheck",
       "title": {
-        "en": "Personal & Privacy",
-        "hi": "निजी और प्राइवेसी"
+        "en": "Personal and local tools",
+        "hi": "निजी और लोकल टूल"
       },
       "note": {
-        "en": "Offline first: your notes, IDs and money stay on your device.",
-        "hi": "पहले ऑफ़लाइन: आपके नोट्स, ID और पैसों का हिसाब आपके डिवाइस पर ही रहता है।"
+        "en": "Offline first: your data stays on the device.",
+        "hi": "पहले ऑफ़लाइन: आपका डेटा डिवाइस पर ही रहता है।"
       }
     },
     {
       "id": "offline-games",
       "icon": "gamepad2",
       "title": {
-        "en": "Offline Games",
+        "en": "Offline games",
         "hi": "ऑफ़लाइन गेम"
       },
       "note": {
@@ -94,13 +94,49 @@
         "macos",
         "windows"
       ],
+      "platformStatus": {},
       "stack": "Kotlin Multiplatform",
       "tagline": {
         "en": "Fast, local-first archive extractor and creator for macOS and Windows.",
         "hi": "macOS और Windows के लिए तेज़, लोकल-फ़र्स्ट आर्काइव एक्सट्रैक्टर और क्रिएटर।"
       },
       "repo": "kslabs-apps/potli-zip",
-      "status": "coming-soon"
+      "builds": {
+        "macos": {
+          "version": "1.2.1",
+          "tag": "v1.2.1",
+          "date": "2026-12-17T03:42:52Z",
+          "file": "ks-zipextractor-v1.2.1-macos-arm64.dmg",
+          "url": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.2.1/ks-zipextractor-v1.2.1-macos-arm64.dmg",
+          "size": 60546147,
+          "notes": "https://github.com/kslabs-apps/potli-zip/releases/tag/v1.2.1",
+          "sums": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.2.1/SHA256SUMS"
+        },
+        "windows": {
+          "version": "1.2.1",
+          "tag": "v1.2.1",
+          "date": "2026-12-17T03:42:52Z",
+          "file": "ks-zipextractor-v1.2.1-windows-x64.msi",
+          "url": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.2.1/ks-zipextractor-v1.2.1-windows-x64.msi",
+          "size": 50685097,
+          "notes": "https://github.com/kslabs-apps/potli-zip/releases/tag/v1.2.1",
+          "sums": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.2.1/SHA256SUMS"
+        }
+      },
+      "history": [
+        {
+          "version": "1.2.1",
+          "tag": "v1.2.1",
+          "date": "2026-12-17T03:42:52Z",
+          "notes": "https://github.com/kslabs-apps/potli-zip/releases/tag/v1.2.1",
+          "sums": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.2.1/SHA256SUMS",
+          "platforms": [
+            "macos",
+            "windows"
+          ]
+        }
+      ],
+      "status": "released"
     },
     {
       "id": "karya-code",
@@ -111,14 +147,14 @@
         "macos",
         "windows"
       ],
-      "stack": "Rust · GPUI",
+      "stack": "Rust · gpui",
       "tagline": {
         "en": "Lightweight native AI code editor in Rust (zero Electron) where Claude, Codex, Gemini and open models share one thread.",
         "hi": "Rust में बना हल्का नेटिव AI कोड एडिटर (बिना Electron), जहाँ Claude, Codex, Gemini और ओपन मॉडल एक ही कॉन्टेक्स्ट शेयर करते हैं।"
       },
       "repo": "kslabs-apps/karya-code",
-      "status": "coming-soon",
-      "planned": true
+      "planned": true,
+      "status": "coming-soon"
     },
     {
       "id": "jaiplayer",
@@ -137,7 +173,64 @@
         "hi": "फ़ोन, TV और डेस्कटॉप के लिए मीडिया प्लेयर, हर प्लेटफ़ॉर्म पर नेटिव प्लेबैक इंजन के साथ।"
       },
       "repo": "kslabs-apps/jaiplayer",
-      "status": "coming-soon"
+      "builds": {
+        "android": {
+          "version": "1.17.1",
+          "tag": "v1.17.1",
+          "date": "2026-12-18T00:53:20Z",
+          "file": "ks-jaiplayer-v1.17.1.apk",
+          "url": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/ks-jaiplayer-v1.17.1.apk",
+          "size": 3404265,
+          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1",
+          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/SHA256SUMS"
+        },
+        "google-tv": {
+          "version": "1.17.1",
+          "tag": "v1.17.1",
+          "date": "2026-12-18T00:53:20Z",
+          "file": "ks-jaiplayer-v1.17.1-google-tv.apk",
+          "url": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/ks-jaiplayer-v1.17.1-google-tv.apk",
+          "size": 3408065,
+          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1",
+          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/SHA256SUMS"
+        },
+        "windows": {
+          "version": "1.17.1",
+          "tag": "v1.17.1",
+          "date": "2026-12-18T00:53:20Z",
+          "file": "ks-jaiplayer-v1.17.1-windows-x64.msi",
+          "url": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/ks-jaiplayer-v1.17.1-windows-x64.msi",
+          "size": 83367622,
+          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1",
+          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/SHA256SUMS"
+        },
+        "macos": {
+          "version": "1.17.1",
+          "tag": "v1.17.1",
+          "date": "2026-12-18T00:53:20Z",
+          "file": "ks-jaiplayer-v1.17.1-macos-arm64.dmg",
+          "url": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/ks-jaiplayer-v1.17.1-macos-arm64.dmg",
+          "size": 86900590,
+          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1",
+          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/SHA256SUMS"
+        }
+      },
+      "history": [
+        {
+          "version": "1.17.1",
+          "tag": "v1.17.1",
+          "date": "2026-12-18T00:53:20Z",
+          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1",
+          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/SHA256SUMS",
+          "platforms": [
+            "google-tv",
+            "macos",
+            "windows",
+            "android"
+          ]
+        }
+      ],
+      "status": "released"
     },
     {
       "id": "griha-hub",
@@ -150,6 +243,8 @@
         "android",
         "google-tv"
       ],
+      "platformStatus": {},
+      "tray": true,
       "stack": "Kotlin Multiplatform",
       "tagline": {
         "en": "Free, open-source home media server: run it on your Mac or Windows PC, then browse and stream your library on phone and TV.",
@@ -210,7 +305,31 @@
         "hi": "नोट्स, ID और टिकट के लिए पूरी तरह ऑफ़लाइन वॉल्ट, पैटर्न या पासवर्ड से सुरक्षित।"
       },
       "repo": "kslabs-apps/kavach-vault",
-      "status": "coming-soon"
+      "builds": {
+        "android": {
+          "version": "1.5.0",
+          "tag": "android-v1.5.0",
+          "date": "2026-12-18T00:50:08Z",
+          "file": "ks-vault-v1.5.0.apk",
+          "url": "https://github.com/kslabs-apps/kavach-vault/releases/download/android-v1.5.0/ks-vault-v1.5.0.apk",
+          "size": 8069268,
+          "notes": "https://github.com/kslabs-apps/kavach-vault/releases/tag/android-v1.5.0",
+          "sums": "https://github.com/kslabs-apps/kavach-vault/releases/download/android-v1.5.0/SHA256SUMS"
+        }
+      },
+      "history": [
+        {
+          "version": "1.5.0",
+          "tag": "android-v1.5.0",
+          "date": "2026-12-18T00:50:08Z",
+          "notes": "https://github.com/kslabs-apps/kavach-vault/releases/tag/android-v1.5.0",
+          "sums": "https://github.com/kslabs-apps/kavach-vault/releases/download/android-v1.5.0/SHA256SUMS",
+          "platforms": [
+            "android"
+          ]
+        }
+      ],
+      "status": "released"
     },
     {
       "id": "dhan-khata",
@@ -226,7 +345,31 @@
         "hi": "निजी खर्चों का आसान और प्राइवेट ट्रैकर।"
       },
       "repo": "kslabs-apps/dhan-khata",
-      "status": "coming-soon"
+      "builds": {
+        "android": {
+          "version": "0.6.0",
+          "tag": "v0.6.0",
+          "date": "2026-12-17T03:02:12Z",
+          "file": "ks-expense-manager-v0.6.0.apk",
+          "url": "https://github.com/kslabs-apps/dhan-khata/releases/download/v0.6.0/ks-expense-manager-v0.6.0.apk",
+          "size": 9963498,
+          "notes": "https://github.com/kslabs-apps/dhan-khata/releases/tag/v0.6.0",
+          "sums": "https://github.com/kslabs-apps/dhan-khata/releases/download/v0.6.0/SHA256SUMS"
+        }
+      },
+      "history": [
+        {
+          "version": "0.6.0",
+          "tag": "v0.6.0",
+          "date": "2026-12-17T03:02:12Z",
+          "notes": "https://github.com/kslabs-apps/dhan-khata/releases/tag/v0.6.0",
+          "sums": "https://github.com/kslabs-apps/dhan-khata/releases/download/v0.6.0/SHA256SUMS",
+          "platforms": [
+            "android"
+          ]
+        }
+      ],
+      "status": "released"
     },
     {
       "id": "pachisi-ludo",
@@ -238,12 +381,36 @@
       ],
       "stack": "Kotlin · Compose",
       "tagline": {
-        "en": "Offline Ludo for 2–4 players and 2v2 teams with 1-Token-Out mode. Zero ads, zero internet permission.",
-        "hi": "2 से 4 खिलाड़ियों और 2v2 टीमों के लिए 1-टोकन-आउट मोड वाला ऑफ़लाइन लूडो। न विज्ञापन, न इंटरनेट अनुमति।"
+        "en": "Offline Ludo for two to four players and the computer, with no ads and no internet permission.",
+        "hi": "दो से चार खिलाड़ियों और कंप्यूटर के साथ ऑफ़लाइन लूडो, बिना विज्ञापन और बिना इंटरनेट की इजाज़त के।"
       },
       "repo": "kslabs-apps/pachisi-ludo",
-      "status": "coming-soon",
-      "planned": true
+      "builds": {
+        "android": {
+          "version": "1.0.0",
+          "tag": "v1.0.0",
+          "date": "2026-12-17T02:45:50Z",
+          "file": "ks-ludo-v1.0.0.apk",
+          "url": "https://github.com/kslabs-apps/pachisi-ludo/releases/download/v1.0.0/ks-ludo-v1.0.0.apk",
+          "size": 1671979,
+          "notes": "https://github.com/kslabs-apps/pachisi-ludo/releases/tag/v1.0.0",
+          "sums": "https://github.com/kslabs-apps/pachisi-ludo/releases/download/v1.0.0/SHA256SUMS"
+        }
+      },
+      "history": [
+        {
+          "version": "1.0.0",
+          "tag": "v1.0.0",
+          "date": "2026-12-17T02:45:50Z",
+          "notes": "https://github.com/kslabs-apps/pachisi-ludo/releases/tag/v1.0.0",
+          "sums": "https://github.com/kslabs-apps/pachisi-ludo/releases/download/v1.0.0/SHA256SUMS",
+          "platforms": [
+            "android"
+          ]
+        }
+      ],
+      "status": "released"
     }
-  ]
+  ],
+  "updated": "2026-12-18T01:16:11.336Z"
 }

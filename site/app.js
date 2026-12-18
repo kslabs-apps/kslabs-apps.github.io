@@ -1,15 +1,15 @@
-// KS Labs site. Draws the four product pillars and every app card from apps.json and fills the download
-// buttons from the GitHub releases API. An app without a release shows a calm "coming soon" note, never a
-// download link. Plain JavaScript, no build step, no libraries.
+// KS Labs site: the landing page and the KS Labs Store. Draws the product pillars, the latest releases and the
+// store (search, pillar and platform filters, app cards with per-platform version pills, an app detail sheet)
+// from apps.json, which the Pages workflow rebuilds from GitHub (.github/scripts/collect-apps.mjs): every app,
+// each platform's newest build, its release notes, SHA256SUMS and version history. An app without a release
+// shows a calm "coming soon", never a download link. Plain JavaScript, no build step, no libraries, no requests
+// to any other site.
 "use strict";
 
 (() => {
   const STORAGE_LANGUAGE = "kslabs.language";
   const STORAGE_THEME = "kslabs.theme"; // also read by theme-init.js
   const THEMES = ["light", "dark"];
-  const CACHE_PREFIX = "kslabs.release.v1.";
-  const CACHE_MS = 10 * 60 * 1000;
-  const FETCH_TIMEOUT_MS = 8000;
   const LANGUAGES = ["en", "hi"];
   const STATUSES = ["released", "beta", "coming-soon"];
 
@@ -42,42 +42,43 @@
     folderGit: '<path d="M9 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v5"/><circle cx="13" cy="12" r="2"/><path d="M18 19c-2.8 0-5-2.2-5-5v8"/><circle cx="20" cy="19" r="2"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
     moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    arrowLeft: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    chevronRight: '<path d="m9 18 6-6-6-6"/>',
+    store: '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
+    fileCheck: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/>',
+    fileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
   };
 
-  // Platform ids allowed in apps.json: their language key and icon.
+  // Platform ids allowed in apps.json, in the store's order: their language key and icon.
   const PLATFORMS = {
-    "google-tv": { key: "platform.googleTv", icon: "tv" },
     android: { key: "platform.android", icon: "smartphone" },
-    ios: { key: "platform.ios", icon: "smartphone" },
-    windows: { key: "platform.windows", icon: "monitor" },
+    "google-tv": { key: "platform.googleTv", icon: "tv" },
     macos: { key: "platform.macos", icon: "laptop" },
+    windows: { key: "platform.windows", icon: "monitor" },
     chrome: { key: "platform.chrome", icon: "plug" },
+    ios: { key: "platform.ios", icon: "smartphone" },
   };
-
-  // Download kinds found in release file names, in button order.
-  const KINDS = [
-    { id: "macArm", key: "download.macArm", platform: "macos" },
-    { id: "macIntel", key: "download.macIntel", platform: "macos" },
-    { id: "mac", key: "download.mac", platform: "macos" },
-    { id: "windows", key: "download.windows", platform: "windows" },
-    { id: "chrome", key: "download.chrome", platform: "chrome" },
-    { id: "android", key: "download.android", platform: "android" },
-    { id: "googleTv", key: "download.googleTv", platform: "google-tv" },
-  ];
+  // The platform chips of the store (iOS has no app yet, so no chip).
+  const FILTER_PLATFORMS = ["android", "google-tv", "macos", "windows", "chrome"];
 
   // Statuses one platform of a released or beta app can have (apps.json "platformStatus").
   const PLATFORM_STATUSES = ["released", "beta"];
 
-  const state = { groups: [], apps: [], text: {}, language: "en", releases: new Map() };
+  const state = {
+    groups: [], apps: [], text: {}, language: "en", updated: "",
+    filter: { q: "", pillar: "all", platform: "all" },
+    view: "home", openApp: null, cardSeq: 0,
+  };
 
   // ---------- Language (ks-utility's language rule) ----------
 
-  function parseChoice(saved) {
-    return LANGUAGES.includes(saved) ? saved : "system";
-  }
-
-  function resolveLanguage(choice, preferred) {
-    if (choice !== "system") return choice;
+  // Only real languages are offered (English, Hindi; new ones are appended). On the very first visit the browser's
+  // language picks one silently (Hindi when the browser prefers it, else English), and that choice is remembered.
+  function firstLanguage(preferred) {
     for (const tag of preferred || []) {
       const primary = String(tag).toLowerCase().split("-")[0];
       if (LANGUAGES.includes(primary)) return primary;
@@ -85,15 +86,17 @@
     return "en";
   }
 
-  function savedChoice() {
-    try { return parseChoice(localStorage.getItem(STORAGE_LANGUAGE)); } catch { return "system"; }
+  function savedLanguage() {
+    let saved = null;
+    try { saved = localStorage.getItem(STORAGE_LANGUAGE); } catch { /* storage blocked */ }
+    if (LANGUAGES.includes(saved)) return saved;
+    const chosen = firstLanguage(navigator.languages || [navigator.language]);
+    saveLanguage(chosen);
+    return chosen;
   }
 
-  function saveChoice(choice) {
-    try {
-      if (choice === "system") localStorage.removeItem(STORAGE_LANGUAGE);
-      else localStorage.setItem(STORAGE_LANGUAGE, choice);
-    } catch { /* storage blocked: the choice lasts for this visit only */ }
+  function saveLanguage(language) {
+    try { localStorage.setItem(STORAGE_LANGUAGE, language); } catch { /* storage blocked: the choice lasts for this visit only */ }
   }
 
   // ---------- Theme (same shape as the language rule: system, or a remembered choice) ----------
@@ -122,13 +125,18 @@
     return text;
   }
 
+  function count(prefix, n) {
+    return t(n === 1 ? `${prefix}.one` : `${prefix}.other`, { n });
+  }
+
   function formatDate(iso) {
     const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return "";
+    if (!iso || Number.isNaN(d.getTime())) return "";
     return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", year: "numeric" }).format(d);
   }
 
   function formatSize(bytes) {
+    if (!(bytes > 0)) return "";
     const mb = bytes / (1024 * 1024);
     const nf = (digits) => new Intl.NumberFormat(locale(), { maximumFractionDigits: digits });
     if (mb >= 1) return `${nf(mb >= 100 ? 0 : 1).format(mb)} MB`;
@@ -144,21 +152,29 @@
       if (k === "class") node.className = v;
       else node.setAttribute(k, v);
     }
-    for (const c of children) if (c != null) node.append(c);
+    for (const c of children.flat()) if (c != null && c !== false) node.append(c);
     return node;
   }
 
   function icon(name) {
     const span = document.createElement("span");
-    span.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${LUCIDE[name]}</svg>`;
+    span.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${LUCIDE[name in LUCIDE ? name : "layers"]}</svg>`;
     return span.firstChild;
   }
+
+  const isGitHub = (url) => typeof url === "string" && url.startsWith("https://github.com/");
 
   // ---------- apps.json ----------
 
   function validGroup(g) {
     return g && typeof g.id === "string" && /^[a-z0-9-]+$/.test(g.id) && (g.icon == null || typeof g.icon === "string") &&
       LANGUAGES.every((l) => typeof g.title?.[l] === "string" && g.title[l] && (g.note == null || typeof g.note[l] === "string"));
+  }
+
+  // A build the page will link: a GitHub address and a version. Anything else is dropped, never linked.
+  function validBuild(b) {
+    return b && typeof b === "object" && isGitHub(b.url) && typeof b.version === "string" &&
+      (b.notes == null || isGitHub(b.notes)) && (b.sums == null || isGitHub(b.sums));
   }
 
   function validApp(a) {
@@ -170,8 +186,8 @@
     if (typeof a.icon !== "string") problems.push("icon");
     else if (!(a.icon in LUCIDE)) {
       // A new app's card may name an icon this page does not have yet: draw a generic one.
-      console.warn(`apps.json entry ${a.id}: unknown icon "${a.icon}", using "layers".`);
-      a.icon = "layers";
+      console.warn(`apps.json entry ${a.id}: unknown icon "${a.icon}", using "box".`);
+      a.icon = "box";
     }
     if (a.restricted != null && typeof a.restricted !== "boolean") problems.push("restricted");
     if (a.planned != null && typeof a.planned !== "boolean") problems.push("planned");
@@ -182,313 +198,378 @@
     if (a.stack != null && typeof a.stack !== "string") problems.push("stack");
     if (!state.groups.some((g) => g.id === a.group)) problems.push("group");
     if (!a.tagline || !LANGUAGES.every((l) => typeof a.tagline[l] === "string" && a.tagline[l])) problems.push("tagline");
+    if (!problems.length) {
+      a.builds = Object.fromEntries(Object.entries(a.builds && typeof a.builds === "object" ? a.builds : {})
+        .filter(([p, b]) => p in PLATFORMS && validBuild(b)));
+      a.history = (Array.isArray(a.history) ? a.history : []).filter((h) => h && typeof h.tag === "string" && (h.notes == null || isGitHub(h.notes)));
+    }
     return problems;
   }
 
-  // ---------- Releases ----------
+  // ---------- App facts ----------
 
-  function kindOf(fileName, repoName) {
-    const n = fileName.toLowerCase();
-    if (/\.(sig|asc|sha256|sha512|blockmap|txt|json|yml)$/.test(n) || /sha256sums|checksums/.test(n)) return null;
-    if (/\.dmg$|\.app\.tar\.gz$/.test(n)) {
-      if (/aarch64|arm64|apple-silicon/.test(n)) return "macArm";
-      if (/x86_64|x64|intel/.test(n)) return "macIntel";
-      return "mac";
-    }
-    if (/\.msi$/.test(n)) return "windows";
-    // An .exe counts only as an installer or the app itself, not a bundled tool (ffmpeg.exe).
-    if (/\.exe$/.test(n)) return /setup|install/.test(n) || n.startsWith(repoName) ? "windows" : null;
-    if (/\.(zip|crx)$/.test(n) && /chrome|extension/.test(n)) return "chrome";
-    // A TV-only build names itself (app-google-tv.apk, app-tv.apk); any other APK is the phone one.
-    if (/\.apk$/.test(n)) return /google-?tv|android-?tv|[-_.]tv[-_.]/.test(n) ? "googleTv" : "android";
+  const groupOf = (app) => state.groups.find((g) => g.id === app.group);
+  const hueOf = (app) => `hue-${state.apps.indexOf(app) % 6}`;
+  const repoUrl = (app) => `https://github.com/${app.repo}`;
+  const releasesUrl = (app) => `${repoUrl(app)}/releases`;
+  const platformName = (p) => t(PLATFORMS[p].key);
+
+  // A released app is "released" only once a build is known; a fresh release before the collector's next run
+  // still reads as released in apps.json.
+  function statusOf(app) {
+    return app.restricted ? "coming-soon" : app.status;
+  }
+
+  function newestBuild(app) {
+    return Object.values(app.builds).sort((a, b) => cmpVersion(b.version, a.version) || String(b.date).localeCompare(String(a.date)))[0] || null;
+  }
+
+  function cmpVersion(a, b) {
+    const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
+    for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+    return 0;
+  }
+
+  function newestDate(app) {
+    return Object.values(app.builds).reduce((d, b) => (String(b.date) > d ? String(b.date) : d), "");
+  }
+
+  // A platform's label, with "(Beta)" when that platform is in beta but the app is not.
+  function withPlatformStatus(app, platform) {
+    const label = platformName(platform);
+    return app.platformStatus?.[platform] === "beta" && app.status !== "beta"
+      ? t("platform.withStatus", { platform: label, status: t("status.beta") }) : label;
+  }
+
+  // The platform this page is open on gets the accent on its pill; anything unknown gets none.
+  function ownPlatform() {
+    const ua = navigator.userAgent || "";
+    if (/Android/i.test(ua)) return /\b(TV|AFT|BRAVIA|GoogleTV)\b/i.test(ua) ? "google-tv" : "android";
+    if (/iPhone|iPad|iPod/i.test(ua)) return null;
+    if (/Macintosh|Mac OS X/i.test(ua)) return "macos";
+    if (/Windows/i.test(ua)) return "windows";
     return null;
-  }
-
-  // Apps release each platform on its own tag (mac-v1.6.0, android-v1.5.2; specs/versioning-signing.md),
-  // so one release may hold one platform only. Releases are taken highest version first (the
-  // part after any platform prefix; GitHub's list order is not version order), and each
-  // download comes from the first release that has that platform's file. Each download keeps
-  // its release's tag and date, so the card names exactly the versions it shows.
-  function versionOf(tag) {
-    const m = /^(?:[a-z-]+-)?v?(\d+)\.(\d+)\.(\d+)$/.exec(String(tag || ""));
-    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [-1, -1, -1];
-  }
-  function newerFirst(a, b) {
-    const x = versionOf(a.tag_name), y = versionOf(b.tag_name);
-    for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return y[i] - x[i];
-    return String(b.published_at || b.created_at || "").localeCompare(String(a.published_at || a.created_at || ""));
-  }
-  function pickRelease(list, repo) {
-    const releases = (Array.isArray(list) ? list : []).filter((r) => r && !r.draft).sort(newerFirst);
-    const repoName = repo.split("/")[1].toLowerCase();
-    const best = {};
-    for (const release of releases) {
-      const here = {};
-      for (const a of release.assets || []) {
-        if (typeof a.name !== "string" || typeof a.browser_download_url !== "string") continue;
-        if (!a.browser_download_url.startsWith("https://github.com/")) continue;
-        if (!(a.size > 0)) continue;
-        const kind = kindOf(a.name, repoName);
-        if (kind && !best[kind] && (!here[kind] || a.size > here[kind].size)) here[kind] = { url: a.browser_download_url, size: a.size };
-      }
-      const tag = String(release.tag_name || release.name || "");
-      const date = release.published_at || release.created_at || "";
-      for (const [kind, d] of Object.entries(here)) best[kind] = { ...d, tag, date, prerelease: Boolean(release.prerelease) };
-    }
-    const downloads = KINDS.filter((k) => best[k.id]).map((k) => ({ kind: k.id, ...best[k.id] }));
-    return downloads.length ? { downloads } : null;
-  }
-
-  // The versions a card shows (only those of its shown downloads), newest first, with the newest date.
-  function shownRelease(app, release) {
-    const shown = downloadsFor(app, release);
-    const tags = [];
-    let date = "", prerelease = false;
-    for (const d of shown) {
-      if (!tags.includes(d.tag)) tags.push(d.tag);
-      if (d.date > date) { date = d.date; prerelease = d.prerelease; }
-    }
-    tags.sort((a, b) => newerFirst({ tag_name: a }, { tag_name: b }));
-    return { version: tags.join(", "), date, prerelease };
-  }
-
-  async function fetchRelease(repo) {
-    const cacheKey = CACHE_PREFIX + repo;
-    try {
-      const cached = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
-      if (cached && Date.now() - cached.at < CACHE_MS) return cached.release;
-    } catch { /* ignore a broken cache entry */ }
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-    try {
-      const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=20`, {
-        headers: { Accept: "application/vnd.github+json" },
-        signal: controller.signal,
-        referrerPolicy: "no-referrer",
-        credentials: "omit",
-      });
-      if (!res.ok) return null; // includes 403 and 429 rate limits: the card falls back
-      const release = pickRelease(await res.json(), repo);
-      try { sessionStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), release })); } catch { /* full or blocked */ }
-      return release;
-    } catch {
-      return null;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  // ---------- Drawing ----------
-
-  function badge(kind, key) {
-    return el("span", { class: `badge badge-${kind}` }, t(key));
   }
 
   function statusKey(status) {
     return { released: "status.released", beta: "status.beta", "coming-soon": "status.comingSoon" }[status];
   }
 
-  // A platform's label, with "(Beta)" when that platform is in beta but the app is not.
-  function withPlatformStatus(app, platform, label) {
-    const status = app.platformStatus?.[platform];
-    return status === "beta" && app.status !== "beta" ? t("platform.withStatus", { platform: label, status: t("status.beta") }) : label;
-  }
-
-  function releasesUrl(app) {
-    return `https://github.com/${app.repo}/releases`;
-  }
-
-  // A button only for an APK the release really has. A TV build names itself
-  // (…-google-tv.apk) and gets "Google TV"; any other APK is the phone build and gets
-  // "Android", except in a TV-only app (no "android" platform), where it is the TV build.
-  // A phone APK never doubles as a Google TV button: a phone interface is unusable with a remote.
-  function downloadsFor(app, release) {
-    const tvOnly = app.platforms.includes("google-tv") && !app.platforms.includes("android");
-    const list = release.downloads.map((d) =>
-      d.kind === "android" && tvOnly && !release.downloads.some((x) => x.kind === "googleTv") ? { ...d, kind: "googleTv" } : d);
-    const order = (d) => KINDS.findIndex((k) => k.id === d.kind);
-    return list.filter((d) => d.kind !== "android" || !tvOnly).sort((a, b) => order(a) - order(b));
-  }
-
-  // The card lists its platforms; once its release is known, Android and Google TV are
-  // listed only when the release has their APK, so the card never promises a missing build.
-  function shownPlatforms(app) {
-    const release = state.releases.get(app.id);
-    if (!release) return app.platforms;
-    const kinds = new Set(downloadsFor(app, release).map((d) => d.kind));
-    return app.platforms.filter((p) => (p !== "android" || kinds.has("android")) && (p !== "google-tv" || kinds.has("googleTv")));
-  }
-
-  // The download for the computer or phone this page is open on gets the accent; the rest
-  // stay plain, so each card has at most one coloured button. A Mac is taken as Apple
-  // silicon (browsers do not say which chip); anything unknown gets no accent.
-  function ownKinds() {
-    const ua = navigator.userAgent || "";
-    if (/Android/i.test(ua)) return /\b(TV|AFT|BRAVIA|GoogleTV)\b/i.test(ua) ? ["googleTv", "android"] : ["android"];
-    if (/iPhone|iPad|iPod/i.test(ua)) return [];
-    if (/Macintosh|Mac OS X/i.test(ua)) return ["macArm", "mac"];
-    if (/Windows/i.test(ua)) return ["windows"];
-    return [];
-  }
-
-  // The right side of the card's footer: download buttons, or a link when there are none.
-  function actions(app) {
-    const box = el("div", { class: "actions", "aria-live": "polite" });
-    const source = () => el("a", { class: "btn btn-outline btn-small", href: `https://github.com/${app.repo}` }, icon("code"), el("span", null, t("link.source")));
-    if (app.restricted) {
-      box.append(el("span", { class: "lock-note" }, icon("lock"), el("span", null, t("access.private"))));
-      return box;
-    }
-    if (app.planned) {
-      box.append(el("span", { class: "muted" }, t("status.plannedNote")));
-      return box;
-    }
-    // No release yet: a quiet note and the source, never a download or "all releases" link (the page would be empty).
-    if (statusOf(app) === "coming-soon") {
-      box.append(el("span", { class: "muted soon-note" }, t("status.comingSoonNote")), source());
-      return box;
-    }
-    if (!state.releases.has(app.id)) { box.append(el("span", { class: "muted" }, t("release.checking"))); return box; }
-    const release = state.releases.get(app.id);
-    if (!release) {
-      box.append(el("a", { class: "btn btn-outline btn-small", href: releasesUrl(app) }, el("span", null, t("release.fallback")), icon("arrowUpRight")));
-      return box;
-    }
-    const list = downloadsFor(app, release);
-    const own = ownKinds().map((k) => list.find((d) => d.kind === k)).find(Boolean);
-    for (const d of list) {
-      const kind = KINDS.find((k) => k.id === d.kind);
-      const platform = withPlatformStatus(app, kind.platform, t(kind.key));
-      const size = formatSize(d.size);
-      box.append(el("a", { class: d === own ? "btn btn-small" : "btn btn-outline btn-small", href: d.url, "aria-label": t("download.button", { platform, size }) },
-        icon("download"), el("span", null, platform), el("span", { class: "size" }, size)));
-    }
-    // Platform releases are not marked latest, so the link opens the full list.
-    box.append(el("a", { class: "btn btn-outline btn-small", href: releasesUrl(app) }, el("span", null, t("release.all")), icon("arrowUpRight")));
-    return box;
-  }
-
-  // apps.json says "coming-soon" until the scheduled collector sees a release; a release
-  // found here in the meantime shows the app as released straight away.
-  function statusOf(app) {
-    return app.status === "coming-soon" && state.releases.get(app.id) ? "released" : app.status;
-  }
-
-  function card(app) {
-    const release = state.releases.get(app.id);
+  function statusBadge(app) {
     const status = statusOf(app);
-    const badges = el("span", { class: "badges" },
-      app.restricted ? badge("beta", "access.privateBadge") : badge(status, statusKey(status)));
-    if (!app.restricted && release && shownRelease(app, release).prerelease && status !== "beta") badges.append(badge("prerelease", "status.prerelease"));
-
-    const platforms = el("span", { class: "platform-pill" },
-      el("span", { class: "visually-hidden" }, `${t("platforms.label")}: `),
-      shownPlatforms(app).map((p) => withPlatformStatus(app, p, t(PLATFORMS[p].key))).join(" · "));
-
-    const titleId = `app-${app.id}`;
-    const head = el("div", { class: "card-head" },
-      el("div", { class: "card-title" },
-        el("span", { class: "icon-box" }, icon(app.icon)),
-        el("div", null,
-          el("div", { class: "name-row" }, el("h4", { id: titleId }, app.name), badges),
-          app.planned ? el("span", { class: "repo-id" }, app.id) : el("a", { class: "repo-id", href: `https://github.com/${app.repo}` }, app.id))),
-      platforms);
-
-    const meta = el("p", { class: "card-meta" });
-    if (app.stack) meta.append(el("span", null, app.stack));
-    if (release) {
-      const shown = shownRelease(app, release);
-      const date = formatDate(shown.date);
-      meta.append(el("span", null, date ? t("release.info", { version: shown.version, date }) : shown.version));
-    }
-
-    const hue = `hue-${state.apps.indexOf(app) % 6}`; // one colour per app, in apps.json order
-    const isTarget = location.hash === `#${app.id}`;
-    return el("li", { id: app.id, "data-app": app.id, class: isTarget ? `${hue} is-target` : hue },
-      el("article", { class: "card", "aria-labelledby": titleId },
-        head,
-        el("p", { class: "tagline", lang: state.language }, app.tagline[state.language]),
-        el("div", { class: "card-foot" }, meta, actions(app))));
+    return el("span", { class: "badges" }, el("span", { class: `badge badge-${status}` }, t(statusKey(status))));
   }
+
+  // ---------- Search and filters ----------
+
+  function haystack(app) {
+    const g = groupOf(app);
+    const words = [app.name, app.id, app.stack || "", ...LANGUAGES.map((l) => app.tagline[l]), ...LANGUAGES.map((l) => g?.title[l] || "")];
+    for (const p of app.platforms) {
+      words.push(p, state.text.en?.[PLATFORMS[p].key] || "", state.text.hi?.[PLATFORMS[p].key] || "");
+    }
+    for (const b of Object.values(app.builds)) words.push(b.version);
+    return words.join(" ").toLowerCase();
+  }
+
+  function matches(app) {
+    const { q, pillar, platform } = state.filter;
+    if (pillar !== "all" && app.group !== pillar) return false;
+    if (platform !== "all" && !app.platforms.includes(platform)) return false;
+    if (!q.trim()) return true;
+    const text = haystack(app);
+    return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => text.includes(w));
+  }
+
+  // ---------- Drawing: the landing page ----------
 
   function drawStatic() {
     const root = document.documentElement;
     root.lang = state.language;
-    document.title = t("page.title");
+    document.title = state.view === "store" ? `${t("store.title")} · KS Labs` : t("page.title");
     document.querySelector('meta[name="description"]')?.setAttribute("content", t("page.description"));
     for (const node of document.querySelectorAll("[data-t]")) node.textContent = t(node.dataset.t);
     for (const node of document.querySelectorAll("[data-t-alt]")) node.setAttribute("alt", t(node.dataset.tAlt));
     for (const node of document.querySelectorAll("[data-t-label]")) node.setAttribute("aria-label", t(node.dataset.tLabel));
-    const choice = savedChoice();
+    for (const node of document.querySelectorAll("[data-t-placeholder]")) node.setAttribute("placeholder", t(node.dataset.tPlaceholder));
     const langSelect = document.getElementById("lang-select");
-    if (langSelect) langSelect.value = choice;
-    const theme = savedTheme();
-    for (const b of document.querySelectorAll("[data-theme-choice]")) b.setAttribute("aria-pressed", String(b.dataset.themeChoice === theme));
+    if (langSelect) langSelect.value = state.language;
+    const themeSelect = document.getElementById("theme-select");
+    if (themeSelect) themeSelect.value = savedTheme();
+    const updated = document.getElementById("updated");
+    if (updated) updated.textContent = state.updated && formatDate(state.updated) ? t("footer.updated", { date: formatDate(state.updated) }) : "";
   }
 
-  // The four product pillars as anchors to their sections: icon, title, a one-line note and the app count.
+  // The four product pillars: each opens the store with that pillar chosen.
   function drawPillars() {
     const items = state.groups.map((g) => {
-      const count = state.apps.filter((a) => a.group === g.id).length;
-      if (!count) return null;
+      const n = state.apps.filter((a) => a.group === g.id).length;
+      if (!n) return null;
       const link = el("a", { class: "pillar", href: `#pillar-${g.id}` },
         el("span", { class: "pillar-icon" }, icon(g.icon in LUCIDE ? g.icon : "layers")),
         el("span", { class: "pillar-text" },
           el("span", { class: "pillar-title" }, g.title[state.language]),
-          el("span", { class: "pillar-count" }, t(count === 1 ? "pillars.count.one" : "pillars.count.other", { n: count }))));
+          el("span", { class: "pillar-count" }, count("pillars.count", n))),
+        el("span", { class: "pillar-go" }, icon("chevronRight")));
       return el("li", null, link);
     }).filter(Boolean);
     document.getElementById("pillars")?.replaceChildren(...items);
   }
 
-  // One section per group, in the order of "groups" in apps.json; empty groups are skipped.
-  function drawApps() {
-    const sections = state.groups.map((g) => {
-      const apps = state.apps.filter((a) => a.group === g.id);
-      if (!apps.length) return null;
-      const headingId = `group-${g.id}`;
-      return el("section", { class: "group", id: `pillar-${g.id}`, "data-group": g.id, "aria-labelledby": headingId },
+  // The landing page shows the apps that can be downloaded now, in the store's sections and cards.
+  function drawHomeApps() {
+    const box = document.getElementById("home-apps");
+    if (!box) return;
+    const ready = state.apps.filter((a) => statusOf(a) !== "coming-soon");
+    box.closest("section")?.toggleAttribute("hidden", !ready.length);
+    box.replaceChildren(...groupSections(ready, "home"));
+  }
+
+  // ---------- Drawing: the store ----------
+
+  function chip(group, value, label, pressed, iconName) {
+    return el("button", { type: "button", class: "chip", "data-filter": group, "data-value": value, "aria-pressed": String(pressed) },
+      iconName ? icon(iconName) : null, el("span", null, label));
+  }
+
+  function drawFilters() {
+    const { pillar, platform } = state.filter;
+    document.getElementById("pillar-filter")?.replaceChildren(
+      chip("pillar", "all", t("store.allPillars"), pillar === "all"),
+      ...state.groups.filter((g) => state.apps.some((a) => a.group === g.id))
+        .map((g) => chip("pillar", g.id, g.title[state.language], pillar === g.id, g.icon)));
+    document.getElementById("platform-filter")?.replaceChildren(
+      chip("platform", "all", t("store.allPlatforms"), platform === "all"),
+      ...FILTER_PLATFORMS.filter((p) => state.apps.some((a) => a.platforms.includes(p)))
+        .map((p) => chip("platform", p, platformName(p), platform === p, PLATFORMS[p].icon)));
+    const search = document.getElementById("store-search");
+    if (search && search.value !== state.filter.q) search.value = state.filter.q;
+  }
+
+  // One pill per platform: a released build downloads its exact file; a platform without one is a quiet label.
+  function versionPills(app) {
+    const own = ownPlatform();
+    const items = app.platforms.map((p) => {
+      const b = app.builds[p];
+      const label = withPlatformStatus(app, p);
+      if (!b) {
+        return el("li", null, el("span", { class: "vpill is-soon", title: t("pill.soon", { platform: label }) },
+          icon(PLATFORMS[p].icon), el("span", { class: "vpill-name" }, label),
+          el("span", { class: "visually-hidden" }, `: ${t("sheet.notYet")}`)));
+      }
+      const size = formatSize(b.size);
+      return el("li", null, el("a", {
+        class: p === own ? "vpill is-own" : "vpill", href: b.url, download: "",
+        "aria-label": t("pill.download", { app: app.name, platform: label, version: b.version, size }),
+      }, icon("download"), el("span", { class: "vpill-name" }, label), el("span", { class: "vpill-version" }, `v${b.version}`)));
+    });
+    return el("ul", { class: "vpills", "aria-label": t("platforms.label") }, ...items);
+  }
+
+  // The KS Labs card: icon, name, status, repository, platforms, tagline; below, the stack and version, the
+  // per-platform version pills (each downloads that platform's file), release notes, SHA256SUMS and details.
+  function card(app) {
+    const titleId = `app-${app.id}-${state.cardSeq++}`;
+    const newest = newestBuild(app);
+    const platforms = el("span", { class: "platform-pill" },
+      el("span", { class: "visually-hidden" }, `${t("platforms.label")}: `),
+      app.platforms.map((p) => withPlatformStatus(app, p)).join(" · "));
+    const head = el("div", { class: "card-head" },
+      el("div", { class: "card-title" },
+        el("span", { class: "icon-box" }, icon(app.icon)),
+        el("div", null,
+          el("div", { class: "name-row" }, el("h4", { id: titleId }, el("a", { href: `#${app.id}`, class: "app-link" }, app.name)), statusBadge(app)),
+          app.planned ? el("span", { class: "repo-id" }, app.id) : el("a", { class: "repo-id", href: repoUrl(app) }, app.id))),
+      platforms);
+
+    const meta = el("p", { class: "card-meta" });
+    if (app.stack) meta.append(el("span", null, app.stack));
+    if (newest) {
+      const date = formatDate(newestDate(app));
+      meta.append(el("span", null, date ? t("release.info", { version: newest.version, date }) : newest.version));
+    }
+
+    const actions = el("div", { class: "actions" });
+    if (newest) {
+      actions.append(versionPills(app));
+      const links = el("div", { class: "card-links" });
+      if (newest.notes) links.append(el("a", { href: newest.notes }, icon("fileText"), el("span", null, t("card.notes"))));
+      if (newest.sums) links.append(el("a", { href: newest.sums }, icon("fileCheck"), el("span", null, t("card.sums"))));
+      links.append(el("a", { class: "card-details", href: `#${app.id}`, "aria-label": t("card.detailsFor", { app: app.name }) },
+        el("span", null, t("card.details")), icon("chevronRight")));
+      actions.append(links);
+    } else {
+      actions.append(el("span", { class: "muted soon-note" }, t(app.planned ? "status.plannedNote" : "status.comingSoonNote")));
+      const links = el("div", { class: "card-links" });
+      if (!app.planned) links.append(el("a", { href: repoUrl(app) }, icon("code"), el("span", null, t("sheet.source"))));
+      links.append(el("a", { class: "card-details", href: `#${app.id}`, "aria-label": t("card.detailsFor", { app: app.name }) },
+        el("span", null, t("card.details")), icon("chevronRight")));
+      actions.append(links);
+    }
+
+    return el("li", { "data-app": app.id, class: hueOf(app) },
+      el("article", { class: "card", "aria-labelledby": titleId },
+        head,
+        el("p", { class: "tagline", lang: state.language }, app.tagline[state.language]),
+        el("div", { class: "card-foot" }, meta, actions)));
+  }
+
+  const STATUS_ORDER = { released: 0, beta: 1, "coming-soon": 2 };
+
+  // One section per pillar, in the order of "groups" in apps.json (the KS Labs sections); released apps first.
+  function groupSections(apps, prefix) {
+    return state.groups.map((g) => {
+      const list = apps.filter((a) => a.group === g.id)
+        .sort((a, b) => STATUS_ORDER[statusOf(a)] - STATUS_ORDER[statusOf(b)] || state.apps.indexOf(a) - state.apps.indexOf(b));
+      if (!list.length) return null;
+      const headingId = `${prefix}-group-${g.id}`;
+      return el("section", { class: "group", "data-group": g.id, "aria-labelledby": headingId },
         el("div", { class: "group-head" },
           el("h3", { id: headingId }, el("span", null, g.title[state.language])),
           g.note ? el("p", null, g.note[state.language]) : null),
-        el("ul", { class: "grid" }, ...apps.map(card)));
+        el("ul", { class: "grid" }, ...list.map(card)));
     }).filter(Boolean);
-    document.getElementById("groups").replaceChildren(...sections);
+  }
+
+  function drawStore() {
+    drawFilters();
+    const shown = state.apps.filter(matches);
+    const parts = groupSections(shown, "store");
+    if (!shown.length) {
+      parts.push(el("div", { class: "empty" },
+        el("p", null, t("store.empty")),
+        el("button", { type: "button", class: "btn btn-outline", "data-clear": "" }, t("store.clear"))));
+    }
+    document.getElementById("groups").replaceChildren(...parts);
+    const status = document.getElementById("result-count");
+    if (status) status.textContent = count("store.count", shown.length);
+  }
+
+  // ---------- The app sheet (a native <dialog>: focus stays inside, Esc closes) ----------
+
+  function sheetSection(titleKey, iconName, ...children) {
+    return el("section", { class: "sheet-section" }, el("h3", null, icon(iconName), el("span", null, t(titleKey))), ...children);
+  }
+
+  function sheet(app) {
+    const g = groupOf(app);
+    const head = el("header", { class: `sheet-head ${hueOf(app)}` },
+      el("span", { class: "icon-box icon-box-large" }, icon(app.icon)),
+      el("div", { class: "sheet-title" },
+        el("h2", { id: "sheet-title" }, app.name),
+        el("p", { class: "card-sub" }, el("span", null, g.title[state.language]), statusBadge(app))),
+      el("button", { type: "button", class: "btn btn-outline btn-icon sheet-close", "data-close": "", "aria-label": t("sheet.close") }, icon("x")));
+
+    const rows = app.platforms.map((p) => {
+      const b = app.builds[p];
+      const name = el("span", { class: "build-name" }, icon(PLATFORMS[p].icon), el("span", null, withPlatformStatus(app, p)));
+      if (!b) return el("li", { class: "build is-soon" }, name, el("span", { class: "build-meta" }, t("sheet.notYet")));
+      const size = formatSize(b.size);
+      return el("li", { class: "build" }, name,
+        el("span", { class: "build-meta" }, [`v${b.version}`, formatDate(b.date), size].filter(Boolean).join(" · ")),
+        el("a", { class: p === ownPlatform() ? "btn btn-small" : "btn btn-outline btn-small", href: b.url, download: "",
+          "aria-label": t("pill.download", { app: app.name, platform: platformName(p), version: b.version, size }) },
+          icon("download"), el("span", null, t("sheet.download"))));
+    });
+
+    const sums = [...new Map(Object.values(app.builds).filter((b) => b.sums).map((b) => [b.sums, b.tag])).entries()];
+    const verify = sums.length ? sheetSection("sheet.verify", "fileCheck",
+      el("p", { class: "muted" }, t("sheet.verifyText")),
+      el("ul", { class: "link-list" }, ...sums.map(([url, tag]) => el("li", null, el("a", { href: url }, t("sheet.sumsFor", { tag })))))) : null;
+
+    const history = app.history.length ? sheetSection("sheet.history", "history",
+      el("ol", { class: "history" }, ...app.history.map((h) => el("li", null,
+        el("span", { class: "history-tag" }, h.tag),
+        el("span", { class: "history-meta" }, [formatDate(h.date), (h.platforms || []).filter((p) => p in PLATFORMS).map(platformName).join(", ")].filter(Boolean).join(" · ")),
+        h.notes ? el("a", { href: h.notes }, t("card.notes")) : null)))) : null;
+
+    const androidLike = app.platforms.some((p) => p === "android" || p === "google-tv");
+    const desktop = app.platforms.some((p) => p === "macos" || p === "windows");
+    const install = Object.keys(app.builds).length ? sheetSection("install.heading", "download",
+      androidLike ? el("p", { class: "muted" }, t("install.androidText")) : null,
+      desktop ? el("p", { class: "muted" }, t("install.desktopText")) : null) : null;
+
+    return el("div", { class: "sheet-body" }, head,
+      el("p", { class: "sheet-tagline", lang: state.language }, app.tagline[state.language]),
+      app.stack ? el("p", { class: "sheet-stack" }, t("sheet.stack", { stack: app.stack })) : null,
+      sheetSection("sheet.downloads", "download",
+        Object.keys(app.builds).length ? null : el("p", { class: "muted" }, t(app.planned ? "status.plannedNote" : "status.comingSoonNote")),
+        el("ul", { class: "builds" }, ...rows)),
+      verify, history, install,
+      el("div", { class: "sheet-links" },
+        app.planned ? null : el("a", { class: "btn btn-outline", href: repoUrl(app) }, icon("github"), el("span", null, t("sheet.source"))),
+        app.history.length ? el("a", { class: "btn btn-outline", href: releasesUrl(app) }, el("span", null, t("release.all")), icon("arrowUpRight")) : null));
+  }
+
+  function openSheet(app) {
+    const dialog = document.getElementById("app-dialog");
+    if (!dialog) return;
+    state.openApp = app.id;
+    dialog.replaceChildren(sheet(app));
+    if (!dialog.open) {
+      if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", "");
+    }
+    dialog.querySelector("[data-close]")?.focus();
+  }
+
+  function closeSheet() {
+    const dialog = document.getElementById("app-dialog");
+    state.openApp = null;
+    if (dialog?.open) dialog.close();
+  }
+
+  // ---------- Views and links ----------
+  //   ""                 the landing page
+  //   #store, #apps      the store
+  //   #pillar-<id>       the store, with that pillar chosen
+  //   #<app id>          the store, with that app's sheet open (old per-app links keep working)
+
+  function showView(view) {
+    state.view = view;
+    // theme-init.js sets the same class before the first paint, so a #store link never flashes the landing page.
+    document.documentElement.classList.toggle("at-store", view === "store");
+    document.title = view === "store" ? `${t("store.title")} · KS Labs` : t("page.title");
+  }
+
+  function route(fromNavigation) {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const before = state.view;
+    if (!id || id === "home" || id === "top") {
+      closeSheet();
+      showView("home");
+      if (fromNavigation && before !== "home") window.scrollTo(0, 0);
+      return;
+    }
+    if (id === "store" || id === "apps") {
+      closeSheet();
+      showView("store");
+    } else if (id.startsWith("pillar-") && state.groups.some((g) => g.id === id.slice(7))) {
+      closeSheet();
+      state.filter.pillar = id.slice(7);
+      showView("store");
+      drawStore();
+    } else {
+      const app = state.apps.find((a) => a.id === id);
+      if (!app) { showView("home"); return; }
+      showView("store");
+      openSheet(app);
+      return;
+    }
+    if (fromNavigation && before !== "store") {
+      window.scrollTo(0, 0);
+      document.getElementById("store-heading")?.focus({ preventScroll: true });
+    }
   }
 
   function draw() {
     drawStatic();
     drawPillars();
-    drawApps();
-    observeReleases();
-  }
-
-  // ---------- Hash navigation & per-app deep links ----------
-
-  function applyHash(shouldScroll) {
-    for (const node of document.querySelectorAll("[data-app].is-target")) node.classList.remove("is-target");
-    const id = location.hash.slice(1);
-    if (!id) return;
-    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-    if (id === "apps") {
-      if (shouldScroll) {
-        const section = document.getElementById("apps");
-        section?.focus({ preventScroll: true });
-        section?.scrollIntoView({ block: "start", behavior });
-      }
-      return;
+    drawHomeApps();
+    drawStore();
+    if (state.openApp) {
+      const app = state.apps.find((a) => a.id === state.openApp);
+      if (app) document.getElementById("app-dialog")?.replaceChildren(sheet(app));
     }
-    if (id.startsWith("pillar-")) {
-      if (shouldScroll) document.getElementById(id)?.scrollIntoView({ block: "start", behavior });
-      return;
-    }
-    const app = state.apps.find((a) => a.id === id);
-    if (!app) return;
-    const target = document.querySelector(`[data-app="${app.id}"]`);
-    if (!target) return;
-    target.classList.add("is-target");
-    if (shouldScroll) target.scrollIntoView({ block: "center", behavior });
   }
 
   // ---------- Start ----------
@@ -503,28 +584,73 @@
     return res.json();
   }
 
-  async function start() {
-    window.addEventListener("hashchange", () => applyHash(true));
-    state.language = resolveLanguage(savedChoice(), navigator.languages);
+  function wire() {
+    window.addEventListener("hashchange", () => route(true));
 
     document.getElementById("lang-select")?.addEventListener("change", (e) => {
-      const choice = parseChoice(e.target.value);
-      saveChoice(choice);
-      state.language = resolveLanguage(choice, navigator.languages);
+      if (!LANGUAGES.includes(e.target.value)) return;
+      state.language = e.target.value;
+      saveLanguage(state.language);
       draw();
     });
+
+    // Theme: System (follows the OS, the default), Light or Dark; the choice is remembered (theme-init.js applies it
+    // before the first paint).
+    document.getElementById("theme-select")?.addEventListener("change", (e) => {
+      applyTheme(THEMES.includes(e.target.value) ? e.target.value : "system");
+      drawStatic();
+    });
+
+    const search = document.getElementById("store-search");
+    search?.addEventListener("input", () => { state.filter.q = search.value; drawStore(); });
+
+    // "/" (or Ctrl/Cmd+K) jumps to the search box in the store.
+    document.addEventListener("keydown", (e) => {
+      const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || "");
+      if ((e.key === "/" && !typing) || (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey))) {
+        if (state.view !== "store" || document.getElementById("app-dialog")?.open) return;
+        e.preventDefault();
+        search?.focus();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      const filter = e.target.closest?.("[data-filter]");
+      if (filter) {
+        state.filter[filter.dataset.filter] = filter.dataset.value;
+        drawStore();
+        document.querySelector(`[data-filter="${filter.dataset.filter}"][data-value="${filter.dataset.value}"]`)?.focus();
+        return;
+      }
+      if (e.target.closest?.("[data-clear]")) {
+        state.filter = { q: "", pillar: "all", platform: "all" };
+        drawStore();
+        search?.focus();
+      }
+    });
+
+    const dialog = document.getElementById("app-dialog");
+    dialog?.addEventListener("click", (e) => {
+      // A click on the backdrop (the dialog itself, outside its body) or the close button closes it.
+      if (e.target === dialog || e.target.closest("[data-close]")) dialog.close();
+    });
+    dialog?.addEventListener("close", () => {
+      const id = state.openApp;
+      state.openApp = null;
+      if (location.hash === `#${id}`) history.replaceState(null, "", "#store");
+      const view = state.view === "store" ? "#store-view" : "#home-view";
+      if (id) document.querySelector(`${view} [data-app="${id}"] .app-link`)?.focus({ preventScroll: true });
+    });
+  }
+
+  async function start() {
+    state.language = savedLanguage();
 
     // Static icons in the HTML: <span data-icon="name"> gets the Lucide icon of that name.
     for (const node of document.querySelectorAll("[data-icon]")) {
       if (LUCIDE[node.dataset.icon]) node.replaceChildren(icon(node.dataset.icon));
     }
-
-    for (const b of document.querySelectorAll("[data-theme-choice]")) {
-      b.addEventListener("click", () => {
-        applyTheme(THEMES.includes(b.dataset.themeChoice) ? b.dataset.themeChoice : "system");
-        drawStatic();
-      });
-    }
+    wire();
 
     let data;
     try {
@@ -533,9 +659,7 @@
       state.text = { en, hi };
     } catch (err) {
       console.error("KS Labs page: could not load its data files.", err);
-      document.getElementById("groups").replaceChildren(
-        el("p", null, el("a", { href: "https://github.com/kslabs-apps" }, "KS Labs on GitHub")));
-      return;
+      return; // the static list written by render-static.mjs stays on the page
     }
 
     state.groups = (Array.isArray(data?.groups) ? data.groups : []).filter((g, i) => {
@@ -547,51 +671,10 @@
       if (problems.length) console.warn(`apps.json entry ${i} (${a?.id ?? "?"}) left out, check: ${problems.join(", ")}`);
       return !problems.length;
     });
+    state.updated = typeof data?.updated === "string" ? data.updated : "";
+    document.documentElement.classList.add("store-ready");
     draw();
-    applyHash(Boolean(location.hash));
-  }
-
-  // Lazy release loading: fetch GitHub release assets only as cards enter or near the viewport, skip
-  // restricted and planned apps (no repository yet), and request each app at most once. An app that is
-  // "coming-soon" in apps.json is checked too: its first release turns the card into a download card at once,
-  // before the scheduled collector has rewritten apps.json. No release, or a failed call, leaves the calm note.
-  const releaseRequested = new Set();
-  let releaseObserver = null;
-
-  function requestRelease(app) {
-    if (!app || app.restricted || app.planned) return;
-    if (releaseRequested.has(app.id)) return;
-    releaseRequested.add(app.id);
-    fetchRelease(app.repo).then((release) => {
-      state.releases.set(app.id, release);
-      const existing = document.querySelector(`[data-app="${app.id}"]`);
-      if (!existing) return;
-      const updated = card(app);
-      if (location.hash === `#${app.id}`) updated.classList.add("is-target");
-      existing.replaceWith(updated);
-    });
-  }
-
-  function observeReleases() {
-    if (releaseObserver) releaseObserver.disconnect();
-    const eligible = state.apps.filter((a) => !a.restricted && !a.planned && !releaseRequested.has(a.id));
-    if (!eligible.length) return;
-    if (typeof IntersectionObserver !== "function") {
-      for (const app of eligible) requestRelease(app);
-      return;
-    }
-    releaseObserver = new IntersectionObserver((entries, observer) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
-        const app = state.apps.find((a) => a.id === entry.target.dataset.app);
-        if (app) requestRelease(app);
-      }
-    }, { rootMargin: "200px 0px" });
-    for (const app of eligible) {
-      const node = document.querySelector(`[data-app="${app.id}"]`);
-      if (node) releaseObserver.observe(node);
-    }
+    route(Boolean(location.hash));
   }
 
   start();

@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { mergeCard } from "../.github/scripts/collect-apps.mjs";
+import { mergeCard, platformOfAsset, summarizeReleases, tagPlatform } from "../.github/scripts/collect-apps.mjs";
 import { appLinks, platformLabel, platformList } from "../.github/scripts/render-static.mjs";
 
 const COLLECT = fileURLToPath(new URL("../.github/scripts/collect-apps.mjs", import.meta.url));
@@ -26,10 +26,10 @@ const APPS = {
   "kavach-vault": "Kavach Vault", "dhan-khata": "Dhan Khata", "pachisi-ludo": "Pachisi Ludo",
 };
 
-test("apps.json: four pillars, the eleven KS Labs apps with their repositories, English and Hindi text", () => {
+test("apps.json: the four KS Labs sections, the eleven KS Labs apps with their repositories, English and Hindi text", () => {
   const data = json("site/apps.json");
   assert.deepEqual(data.groups.map((g) => g.id), PILLARS);
-  assert.deepEqual(data.groups.map((g) => g.title.en), ["DevTools", "Media & Home", "Personal & Privacy", "Offline Games"]);
+  assert.deepEqual(data.groups.map((g) => g.title.en), ["Developer & desktop tools", "Google TV and media", "Personal and local tools", "Offline games"]);
   for (const g of data.groups) for (const l of ["en", "hi"]) assert.ok(g.title[l] && g.note[l], `${g.id} ${l}`);
   assert.deepEqual(Object.fromEntries(data.apps.map((a) => [a.id, a.name])), APPS);
   for (const a of data.apps) {
@@ -39,7 +39,30 @@ test("apps.json: four pillars, the eleven KS Labs apps with their repositories, 
     assert.match(a.status, /^(released|beta|coming-soon)$/);
     assert.doesNotMatch(JSON.stringify(a), /\bKS (Forge|Vault|Beam|Code|Ludo|Download|Expense|Zip|Jai|Stream|TV)|kumasumit/i, `${a.id}: no old name or repository`);
   }
-  assert.deepEqual(data.apps.filter((a) => a.planned).map((a) => a.id), ["karya-code", "pachisi-ludo"], "no repository yet");
+  assert.deepEqual(data.apps.filter((a) => a.planned).map((a) => a.id), ["karya-code"], "in development until its first release");
+  assert.equal(data.apps.find((a) => a.id === "kiran-beam").name, "Kiran Beam");
+  assert.equal(data.apps.find((a) => a.id === "sushma-tv").name, "Sushma TV");
+});
+
+test("apps.json (collected from GitHub): the released apps with each platform's version and exact download", () => {
+  const apps = Object.fromEntries(json("site/apps.json").apps.map((a) => [a.id, a]));
+  const versions = (id) => Object.fromEntries(Object.entries(apps[id].builds || {}).map(([p, b]) => [p, b.version]));
+  // At least these versions (a later collection may only raise them).
+  const atLeast = { "pachisi-ludo": { android: "1.0.0" }, "dhan-khata": { android: "0.6.0" }, "potli-zip": { macos: "1.2.1", windows: "1.2.1" },
+    jaiplayer: { android: "1.17.1", "google-tv": "1.17.1", macos: "1.17.1", windows: "1.17.1" }, "kavach-vault": { android: "1.5.0" } };
+  const num = (v) => v.split(".").map(Number).reduce((n, x) => n * 1000 + x, 0);
+  for (const [id, want] of Object.entries(atLeast)) {
+    assert.equal(apps[id].status, "released", id);
+    assert.deepEqual(Object.keys(versions(id)).sort(), Object.keys(want).sort(), `${id} platforms`);
+    for (const [p, v] of Object.entries(want)) assert.ok(num(versions(id)[p]) >= num(v), `${id} ${p} ${versions(id)[p]} >= ${v}`);
+    for (const b of Object.values(apps[id].builds)) {
+      assert.match(b.url, new RegExp(`^https://github\\.com/kslabs-apps/${id}/releases/download/`));
+      assert.match(b.sums, /\/SHA256SUMS$/);
+      assert.match(b.notes, new RegExp(`^https://github\\.com/kslabs-apps/${id}/releases/tag/`));
+    }
+    assert.ok(apps[id].history.length >= 1, `${id} history`);
+  }
+  for (const a of Object.values(apps)) if (a.status === "coming-soon") assert.equal(a.builds, undefined, `${a.id}: no download before a release`);
 });
 
 test("the language files have the same keys, and every key the page uses exists", () => {
@@ -76,11 +99,45 @@ test("the page loads nothing from another site, and every address in it is the o
   for (const h of hosts) assert.ok(["kslabs-apps.github.io", "github.com", "api.github.com", "www.linkedin.com"].includes(h), `unexpected host ${h}`);
 });
 
-test("the workflow publishes only when started by hand", () => {
+test("the workflow publishes on a push to main (site paths), every 4 hours, on app-released, and by hand", () => {
   const y = read(".github/workflows/pages.yml").split("\n").filter((l) => !/^\s*#/.test(l)).join("\n");
-  const on = y.slice(y.indexOf("\non:") + 4, y.indexOf("\npermissions:")).trim().split("\n").map((l) => l.trim()).filter(Boolean);
-  assert.deepEqual(on, ["workflow_dispatch:"]);
-  assert.doesNotMatch(y, /\b(push|schedule|repository_dispatch|pull_request):/);
+  const on = y.slice(y.indexOf("\non:") + 4, y.indexOf("\npermissions:"));
+  assert.match(on, /\n  push:\n    branches: \[main\]\n    paths: \["site\/\*\*", "\.github\/workflows\/pages\.yml", "\.github\/scripts\/collect-apps\.mjs", "\.github\/scripts\/render-static\.mjs"\]/);
+  assert.match(on, /\n  schedule:\n    - cron: "17 \*\/4 \* \* \*"/);
+  assert.match(on, /\n  repository_dispatch:\n    types: \[app-released\]/);
+  assert.match(on, /\n  workflow_dispatch:/);
+  assert.doesNotMatch(on, /pull_request/);
+  assert.match(y, /delete d\.updated/, "a scheduled run compares the list without its time stamp");
+});
+
+test("the top bar has two labelled dropdowns: Theme (System, Light, Dark) and Language (real languages only)", () => {
+  const html = read("site/index.html"), js = read("site/app.js");
+  const options = (id) => [...html.slice(html.indexOf(`<select id="${id}">`), html.indexOf("</select>", html.indexOf(`<select id="${id}">`))).matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(options("lang-select"), ["en", "hi"], "no 'same as system' language");
+  assert.deepEqual(options("theme-select"), ["system", "light", "dark"]);
+  assert.match(html, /<label for="lang-select" class="lang-label" data-t="nav.language">Language<\/label>/);
+  assert.match(html, /<label for="theme-select" class="lang-label" data-t="theme.label">Theme<\/label>/);
+  assert.doesNotMatch(html, /data-theme-choice|lang\.system/);
+  const en = json("site/lang/en.json"), hi = json("site/lang/hi.json");
+  assert.equal(hi["nav.language"], "भाषा");
+  assert.equal(hi["theme.label"], "थीम");
+  assert.deepEqual(["theme.system", "theme.light", "theme.dark"].map((k) => hi[k]), ["सिस्टम", "लाइट", "डार्क"]);
+  assert.deepEqual(["theme.system", "theme.light", "theme.dark"].map((k) => en[k]), ["System", "Light", "Dark"]);
+  assert.ok(!("lang.system" in en) && !("lang.system" in hi));
+  // First visit: the browser's language decides once, then the choice is remembered.
+  assert.match(js, /function savedLanguage\(\)[^]*?saveLanguage\(chosen\)/);
+});
+
+test("the store: Browse apps opens it, deep links work, search and filters exist, the app sheet is a dialog", () => {
+  const html = read("site/index.html"), js = read("site/app.js");
+  assert.match(html, /<a class="btn" href="#store"><span data-icon="store"><\/span><span data-t="hero.cta">Browse apps<\/span><\/a>/);
+  assert.match(html, /<input id="store-search" type="search"/);
+  assert.match(html, /id="pillar-filter"/);
+  assert.match(html, /id="platform-filter"/);
+  assert.match(html, /<dialog id="app-dialog"/);
+  assert.match(html, /id="home-apps"/, "the landing page shows the apps");
+  for (const route of ['id === "store"', 'id.startsWith("pillar-")', "openSheet(app)"]) assert.ok(js.includes(route), route);
+  assert.match(read("site/theme-init.js"), /classList\.add\("at-store"\)/, "a store link shows the store from the first paint");
 });
 
 // ---- collect-apps.mjs and render-static.mjs ----------------------------------------------------------------------------------
@@ -162,8 +219,8 @@ function stubApi(repos, org = "kslabs-apps") {
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve({ url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() })));
 }
 
-const runCollect = (file, api) => new Promise((resolve) => {
-  const child = spawn(process.execPath, [COLLECT, file], { env: { ...process.env, KS_GITHUB_API: api }, stdio: ["ignore", "pipe", "pipe"] });
+const runCollect = (file, api, env = {}) => new Promise((resolve) => {
+  const child = spawn(process.execPath, [COLLECT, file], { env: { ...process.env, KS_GITHUB_API: api, ...env }, stdio: ["ignore", "pipe", "pipe"] });
   let out = "";
   child.stdout.on("data", (d) => { out += d; });
   child.stderr.on("data", (d) => { out += d; });
@@ -214,4 +271,114 @@ test("collect-apps: a failing GitHub call never empties the list", async () => {
     assert.equal(code, 0, out);
     assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), before);
   } finally { server.close(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+// ---- the store's data: per-platform builds from plain and platform tags -------------------------------------------------------
+const asset = (repo, tag, name, size = 1000) => ({ name, size, browser_download_url: `https://github.com/kslabs-apps/${repo}/releases/download/${tag}/${name}` });
+const release = (repo, tag, names, extra = {}) => ({ tag_name: tag, draft: false, prerelease: false, published_at: extra.date || "2026-12-18T00:00:00Z",
+  html_url: `https://github.com/kslabs-apps/${repo}/releases/tag/${tag}`, assets: [...names.map((n) => asset(repo, tag, n)), asset(repo, tag, "SHA256SUMS", 10)], ...extra });
+
+test("platform tags and asset names map to the right platform", () => {
+  assert.equal(tagPlatform("android-v1.5.0"), "android");
+  assert.equal(tagPlatform("google-tv-v1.2.0"), "google-tv");
+  assert.equal(tagPlatform("mac-v1.6.0"), "macos");
+  assert.equal(tagPlatform("windows-v1.6.0"), "windows");
+  assert.equal(tagPlatform("chrome-v0.1.0"), "chrome");
+  assert.equal(tagPlatform("v1.17.1"), null);
+  assert.equal(platformOfAsset("ks-jaiplayer-v1.17.1-google-tv.apk", "jaiplayer"), "google-tv");
+  assert.equal(platformOfAsset("ks-jaiplayer-v1.17.1.apk", "jaiplayer"), "android");
+  assert.equal(platformOfAsset("app.apk", "sushma-tv", ["google-tv"]), "google-tv", "a TV-only app's APK is its TV build");
+  assert.equal(platformOfAsset("x-macos-arm64.dmg", "x"), "macos");
+  assert.equal(platformOfAsset("x-macos-x64.dmg", "x"), null, "Apple silicon only");
+  assert.equal(platformOfAsset("x-windows-x64.msi", "x"), "windows");
+  assert.equal(platformOfAsset("SHA256SUMS", "x"), null);
+  assert.equal(platformOfAsset("download-baseline.json", "x"), null);
+});
+
+test("each platform gets its newest build: a platform tag updates only its platform, a plain tag every platform it holds", () => {
+  const app = { repo: "kslabs-apps/jaiplayer", platforms: ["android", "google-tv", "windows", "macos"] };
+  const { builds, history } = summarizeReleases([
+    release("jaiplayer", "v1.17.1", ["j-v1.17.1.apk", "j-v1.17.1-google-tv.apk", "j-v1.17.1-macos-arm64.dmg", "j-v1.17.1-windows-x64.msi"], { date: "2026-12-17T00:00:00Z" }),
+    release("jaiplayer", "android-v1.18.0", ["j-v1.18.0.apk", "j-v1.18.0-macos-arm64.dmg"], { date: "2026-12-18T00:00:00Z" }), // the .dmg is not Android's: ignored
+    { ...release("jaiplayer", "v2.0.0", ["j-v2.0.0.apk"]), draft: true },
+  ], app);
+  assert.deepEqual(Object.fromEntries(Object.entries(builds).map(([p, b]) => [p, b.tag])),
+    { android: "android-v1.18.0", "google-tv": "v1.17.1", windows: "v1.17.1", macos: "v1.17.1" });
+  assert.equal(builds.android.version, "1.18.0");
+  assert.equal(builds.android.url, "https://github.com/kslabs-apps/jaiplayer/releases/download/android-v1.18.0/j-v1.18.0.apk");
+  assert.equal(builds.android.sums, "https://github.com/kslabs-apps/jaiplayer/releases/download/android-v1.18.0/SHA256SUMS");
+  assert.equal(builds.macos.notes, "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1");
+  assert.deepEqual(history.map((h) => h.tag), ["android-v1.18.0", "v1.17.1"]);
+  assert.deepEqual(history[0].platforms, ["android"]);
+});
+
+test("collect-apps: a new repository with a card joins the store with its builds; registry names and pillars win over old cards", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "kslabs-collect-store-"));
+  const card = (name, extra = {}) => ({ name, group: "devtools", icon: "x", platforms: ["android"], tagline: { en: "t", hi: "t" }, ...extra });
+  const api = await stubApi([
+    { name: "kiran-beam", card: card("KS Beam", { group: "media" }), releases: [] },
+    { name: "sushma-tv", card: card("KS TV Launcher", { group: "media", platforms: ["google-tv"] }), releases: [] },
+    { name: "kavach-vault", card: card("Kavach Vault", { group: "personal" }), releases: [release("kavach-vault", "android-v1.5.0", ["ks-vault-v1.5.0.apk"])] },
+    { name: "karya-code", card: card("Karya Code", { tagline: { en: "Karya Code (offline, privacy-first).", hi: "Karya Code (ऑफ़लाइन और प्राइवेसी-प्रथम)।" } }), releases: [] },
+    { name: "naya-app", card: card("Naya App", { group: "games" }), releases: [release("naya-app", "v0.1.0", ["naya-v0.1.0.apk"])] },
+    { name: "ks-utility", releases: [release("ks-utility", "v9.9.9", ["x.apk"])] }, // no card: not an app
+  ]);
+  try {
+    const file = join(dir, "apps.json");
+    const registry = join(dir, "suite-registry.json");
+    writeFileSync(registry, JSON.stringify({ apps: [
+      { repo: "kslabs-apps/kiran-beam", name: "Kiran Beam" }, { repo: "kslabs-apps/sushma-tv", name: "Sushma TV" },
+      { repo: "kslabs-apps/karya-code", name: "Karya Code", state: "planned" }, { repo: "kslabs-apps/naya-app", name: "Naya App", state: "planned" } ] }));
+    writeFileSync(file, JSON.stringify({
+      groups: ["devtools", "media-home", "personal-privacy", "offline-games"].map((id) => ({ id, title: { en: id, hi: id } })),
+      apps: [entry("kiran-beam", { name: "Kiran Beam", group: "media-home", status: "coming-soon" }),
+        entry("karya-code", { name: "Karya Code", status: "coming-soon", planned: true, tagline: { en: "Real tagline", hi: "असली" } })],
+    }));
+    const { code, out } = await runCollect(file, api.url, { KS_REGISTRY: registry });
+    assert.equal(code, 0, out);
+    const data = JSON.parse(readFileSync(file, "utf8"));
+    const apps = Object.fromEntries(data.apps.map((a) => [a.id, a]));
+    assert.deepEqual(Object.keys(apps), ["kiran-beam", "karya-code", "sushma-tv", "kavach-vault", "naya-app"], "new apps join after the known ones; ks-utility has no card");
+    assert.equal(apps["kiran-beam"].name, "Kiran Beam");
+    assert.equal(apps["sushma-tv"].name, "Sushma TV");
+    assert.doesNotMatch(JSON.stringify(data), /KS Beam|KS TV Launcher/);
+    assert.equal(apps["kiran-beam"].group, "media-home");
+    assert.equal(apps["kavach-vault"].group, "personal-privacy");
+    assert.equal(apps["naya-app"].group, "offline-games");
+    assert.equal(apps["karya-code"].tagline.en, "Real tagline", "a placeholder card tagline keeps the entry's");
+    assert.equal(apps["karya-code"].planned, true, "planned in the registry, no release: in development");
+    assert.equal(apps["naya-app"].planned, undefined, "planned in the registry, but released: no longer in development");
+    assert.equal(apps["naya-app"].status, "released");
+    assert.equal(apps["naya-app"].builds.android.version, "0.1.0");
+    assert.equal(apps["kavach-vault"].builds.android.tag, "android-v1.5.0");
+    assert.match(apps["kavach-vault"].builds.android.url, /\/android-v1\.5\.0\/ks-vault-v1\.5\.0\.apk$/);
+    assert.equal(apps["kiran-beam"].builds, undefined);
+    assert.ok(data.updated, "a changed list carries the time it changed");
+  } finally { api.close(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("render-static lists released apps first, with each platform's exact download, release notes and SHA256SUMS", () => {
+  const dir = mkdtempSync(join(tmpdir(), "kslabs-render-store-"));
+  try {
+    mkdirSync(join(dir, "lang"));
+    const builds = { android: { version: "1.17.1", tag: "v1.17.1", url: "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/j.apk",
+      notes: "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1", sums: "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/SHA256SUMS" } };
+    writeFileSync(join(dir, "apps.json"), JSON.stringify({
+      groups: [{ id: "media-home", title: { en: "Google TV and media", hi: "m" } }],
+      apps: [entry("kiran-beam", { name: "Kiran Beam", group: "media-home", status: "coming-soon" }), entry("jaiplayer", { name: "JaiPlayer", group: "media-home", platforms: ["android"], builds })],
+    }));
+    writeFileSync(join(dir, "lang/en.json"), "{}");
+    writeFileSync(join(dir, "index.html"), read("site/index.html"));
+    const res = spawnSync(process.execPath, [RENDER, dir], { encoding: "utf8" });
+    assert.equal(res.status, 0, res.stderr);
+    const html = readFileSync(join(dir, "index.html"), "utf8");
+    assert.ok(html.indexOf("<h4>JaiPlayer</h4>") < html.indexOf("<h4>Kiran Beam</h4>"), "released first");
+    assert.match(html, /<a href="https:\/\/github\.com\/kslabs-apps\/jaiplayer\/releases\/download\/v1\.17\.1\/j\.apk">Download JaiPlayer 1\.17\.1 for Android<\/a>/);
+    assert.match(html, />Release notes<\/a>[^]*?>SHA256SUMS<\/a>/);
+    assert.match(html, /Version 1\.17\.1\. Google TV and media\./);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+    const jai = ld["@graph"].find((n) => n["@type"] === "ItemList").itemListElement.map((i) => i.item).find((a) => a.name === "JaiPlayer");
+    assert.equal(jai.softwareVersion, "1.17.1");
+    assert.deepEqual(jai.downloadUrl, [builds.android.url]);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

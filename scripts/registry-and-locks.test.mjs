@@ -326,5 +326,10 @@ test("site/apps.json matches the registry: names, repositories, one entry per ap
   const site = JSON.parse(readFileSync(join(ROOT, "site/apps.json"), "utf8")).apps;
   assert.deepEqual(site.map((a) => [a.name, a.repo]).sort(), reg.apps.map((a) => [a.name, a.repo]).sort());
   for (const a of site) assert.equal(a.id, a.repo.split("/")[1]);
-  for (const a of reg.apps) assert.equal(site.find((s) => s.repo === a.repo).planned === true, a.state === "planned", `${a.id}: planned matches the registry state`);
+  // "planned" (In development) follows the registry's state until the app's first release (collect-apps.mjs).
+  for (const a of reg.apps) {
+    const s = site.find((x) => x.repo === a.repo);
+    if (s.planned) assert.equal(a.state, "planned", `${a.id}: only a planned app is shown as in development`);
+    if (a.state === "planned" && s.status === "coming-soon") assert.equal(s.planned, true, `${a.id}: planned matches the registry state`);
+  }
 });

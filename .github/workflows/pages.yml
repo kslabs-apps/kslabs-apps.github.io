@@ -2,18 +2,18 @@ name: Pages
 
 # Publishes site/ to https://kslabs-apps.github.io/ (GitHub Pages, source: GitHub Actions).
 #
-# NOT AUTOMATIC YET: this workflow runs only when someone starts it by hand (Actions, Pages, Run workflow).
-# Nothing pushed to this repository publishes anything. When the owner is ready to go live, add these triggers
-# next to workflow_dispatch (and nothing else changes):
-#
-#   push:
-#     branches: [main]
-#     paths: ["site/**", ".github/workflows/pages.yml", ".github/scripts/collect-apps.mjs", ".github/scripts/render-static.mjs"]
-#   schedule:                    # every 4 hours: picks up a new app (a repository with a ks-suite.json card) or an
-#     - cron: "17 */4 * * *"     # app's first release; the compare step then deploys only a changed app list
-#   repository_dispatch:         # sent by the publish job of ks-utility's shared release workflows, its last step
-#     types: [app-released]
+# Automatic (owner, 2026-12-18): a push to main that touches the site or its scripts, every 4 hours (a new app,
+# that is a repository with a ks-suite.json card, or a new version or platform build of any app), and at once when an
+# app's release workflow sends repository_dispatch "app-released" (the last step of ks-utility's shared publish job,
+# once KS_APPS_DISPATCH_TOKEN is set). A scheduled run deploys only when the app list differs from the live one.
 on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml", ".github/scripts/collect-apps.mjs", ".github/scripts/render-static.mjs"]
+  schedule:
+    - cron: "17 */4 * * *"
+  repository_dispatch:
+    types: [app-released]
   workflow_dispatch:
 
 permissions:
@@ -48,7 +48,8 @@ jobs:
       # engines and AI assistants that do not run JavaScript (.github/scripts/render-static.mjs).
       - name: Render the app list for search engines
         run: node .github/scripts/render-static.mjs site
-      # A scheduled run (once enabled) deploys only when the app list differs from the live one.
+      # A scheduled run deploys only when the app list (every app, status, per-platform version and download)
+      # differs from the live one; the list's "updated" time is left out of the comparison.
       - name: Compare with the live app list
         id: compare
         shell: bash
@@ -56,7 +57,8 @@ jobs:
           EVENT: ${{ github.event_name }}
           LIVE: ${{ steps.pages.outputs.base_url }}/apps.json
         run: |
-          if [ "$EVENT" = schedule ] && curl -fsS "$LIVE" -o /tmp/live.json && cmp -s /tmp/live.json site/apps.json; then
+          norm() { node -e 'const d=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); delete d.updated; process.stdout.write(JSON.stringify(d))' "$1"; }
+          if [ "$EVENT" = schedule ] && curl -fsS "$LIVE" -o /tmp/live.json && [ "$(norm /tmp/live.json)" = "$(norm site/apps.json)" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"; echo "No change in the app list."
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
