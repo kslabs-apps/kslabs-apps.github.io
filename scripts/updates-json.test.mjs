@@ -218,3 +218,7 @@ test("pages.yml deploys updates.json and a scheduled run compares it too, ignori
   assert.match(y, /path: site\n/, "the whole site/ folder is uploaded");
   assert.match(read(".gitignore"), /^\/site\/updates\.json$/m);
 });
+
+test("issue ids are left out of the summary", () => {
+  assert.deepEqual(summaryOf("- **Settings in drop-downs (JP-031):** all of them\n- **Update checks (JP-034, JP-035):** once"), ["Settings in drop-downs", "Update checks"]);
+});

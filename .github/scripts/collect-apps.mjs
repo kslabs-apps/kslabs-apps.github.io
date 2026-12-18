@@ -280,8 +280,9 @@ export function changelogSection(text, version, platform) {
 }
 
 const plain = (s) => String(s)
-  .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/`+/g, "").replace(/(\*\*|__)/g, "").replace(/\s+/g, " ").trim()
-  .replace(/[:.\s]+$/, "");
+  .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/`+/g, "").replace(/(\*\*|__)/g, "")
+  .replace(/\s*\((?:[A-Z]{2,4}-\d+(?:,\s*)?)+\)/g, "") // issue ids, (JP-031) or (JP-034, JP-035): nothing to a reader
+  .replace(/\s+/g, " ").trim().replace(/[:.\s]+$/, "");
 
 function cutWords(s, max) {
   if (s.length <= max) return s;
