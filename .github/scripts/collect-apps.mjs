@@ -19,10 +19,16 @@
 //    release history ("history"). Plain tags (v1.2.3) and platform tags (android-v1.2.3, google-tv-v…, mac-v…,
 //    windows-v…, chrome-v…) both count; a platform tag gives builds for its own platform only.
 //    An app marked "planned" with no card has no repository yet: it keeps "coming-soon" and nothing is asked for it.
+// 4. updates.json (the in-app updater's manifest, D67 spec section 3) is written next to the file, from the same
+//    release data: app (repository name) -> part -> platform -> {version, tag, asset, sha256}, plus "summary" and
+//    "notesUrl" from the version's CHANGELOG.md section (read at the release's tag). Drafts, pre-releases and the
+//    chrome platform are left out. A repository whose releases cannot be read keeps its entry from the previous copy
+//    (the file itself, or KS_PREVIOUS_UPDATES, the live copy); without one the app is left out.
 // A failed GitHub call never empties the page: what cannot be read keeps its fallback.
 // No dependencies; needs Node 20+. GITHUB_TOKEN (optional) raises the API rate limit.
 
 import { readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -196,6 +202,139 @@ export function summarizeReleases(list, app) {
   return { published: releases, builds: sortedBuilds, history };
 }
 
+
+// ---------- updates.json: the in-app updater's manifest ----------
+
+const UPDATE_PLATFORMS = ["android", "google-tv", "macos", "windows"]; // no chrome: that extension has no in-app updater
+const PART_ORDER = ["app", "client", "server"];
+// The programs of an app with more than one, by an explicit table (repository name -> part of a file name);
+// every other app has the one part "app". Griha Hub: a file whose version is followed by "-server-" is the server.
+const PART_OF_FILE = {
+  "griha-hub": (name) => (/\d+\.\d+\.\d+-server-/.test(name) ? "server" : "client"),
+};
+const SUMMARY_ITEMS = 5;
+const SUMMARY_CHARS = 400;
+
+/** One safe path segment (D67 spec 4.4): 1-200 characters, none of / \ .. ? # % or a control character, no space at an end. */
+export function isSafeSegment(s) {
+  return typeof s === "string" && s.length > 0 && s.length <= 200 && !/[\\/?#%]|\.\.|[\u0000-\u001f\u007f]/.test(s) && s === s.trim();
+}
+
+const sha256Of = (digest) => { const m = /^sha256:([0-9a-f]{64})$/i.exec(String(digest || "")); return m ? m[1].toLowerCase() : null; };
+
+/** The file to prefer for one part and platform: a Windows .exe before an .msi, otherwise the larger file. */
+const assetRank = (a) => (/\.exe$/i.test(a.name) ? 2 : /\.msi$/i.test(a.name) ? 1 : 0) * 1e15 + a.size;
+
+/**
+ * The newest build of every part and platform, each independently, from published releases (no drafts, no pre-releases).
+ * Returns { parts: {part: {platform: {version, tag, asset, sha256?, notesUrl}}}, skipped: [text] }.
+ */
+export function buildUpdates(list, app) {
+  const releases = (Array.isArray(list) ? list : []).filter((r) => r && !r.draft && !r.prerelease).sort(newerFirst);
+  const repoName = app.repo.split("/")[1];
+  const partOf = PART_OF_FILE[repoName.toLowerCase()] || (() => "app");
+  const parts = {};
+  const skipped = [];
+  for (const r of releases) {
+    const tag = String(r.tag_name || "");
+    const only = tagPlatform(tag);
+    const here = {};
+    for (const a of r.assets || []) {
+      if (typeof a?.name !== "string" || typeof a.browser_download_url !== "string") continue;
+      if (!a.browser_download_url.startsWith("https://github.com/") || !(a.size > 0)) continue;
+      const platform = platformOfAsset(a.name, repoName.toLowerCase(), app.platforms || []);
+      if (!platform || platform === "chrome" || !UPDATE_PLATFORMS.includes(platform) || (only && platform !== only)) continue;
+      if (app.platforms?.length && !app.platforms.includes(platform)) continue;
+      const key = `${partOf(a.name)}\0${platform}`;
+      if (!here[key] || assetRank(a) > assetRank(here[key])) here[key] = a;
+    }
+    for (const [key, a] of Object.entries(here)) {
+      const [part, platform] = key.split("\0");
+      if (parts[part]?.[platform]) continue; // a newer release already has it
+      if (versionOf(tag)[0] < 0) { skipped.push(`${repoName}: tag "${tag}" is no version`); continue; }
+      if (!isSafeSegment(tag) || !isSafeSegment(a.name)) { skipped.push(`${repoName}: tag "${tag}" or file "${a.name}" is not one safe path segment`); continue; }
+      const notesUrl = typeof r.html_url === "string" && r.html_url.startsWith("https://github.com/") ? r.html_url : `https://github.com/${app.repo}/releases/tag/${encodeURIComponent(tag)}`;
+      const sha256 = sha256Of(a.digest);
+      (parts[part] ||= {})[platform] = { version: plainVersion(tag), tag, asset: a.name, ...(sha256 ? { sha256 } : {}), notesUrl };
+    }
+  }
+  return { parts, skipped };
+}
+
+const PLATFORM_WORD = { android: /android/i, "google-tv": /google-?tv|\btv\b/i, macos: /\bmac(?:os)?\b/i, windows: /\bwindows\b/i };
+
+/** The text of a version's CHANGELOG.md section, or null (also when the notes are still under "[Unreleased]"). */
+export function changelogSection(text, version, platform) {
+  const lines = String(text || "").split(/\r?\n/);
+  const re = new RegExp(`(?<![\\d.])v?${version.replace(/\./g, "\\.")}(?!\\d|\\.\\d)`);
+  const found = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (/^##(?!#)/.test(lines[i]) && re.test(lines[i])) found.push(i);
+  }
+  if (!found.length) return null;
+  const labelled = (i) => Object.values(PLATFORM_WORD).some((w) => w.test(lines[i]));
+  const start = found.find((i) => platform && PLATFORM_WORD[platform]?.test(lines[i])) ?? found.find((i) => !labelled(i)) ?? found[0];
+  let end = start + 1;
+  while (end < lines.length && !/^#{1,2}(?!#)\s/.test(lines[end])) end++;
+  return lines.slice(start + 1, end).join("\n");
+}
+
+const plain = (s) => String(s)
+  .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/`+/g, "").replace(/(\*\*|__)/g, "").replace(/\s+/g, " ").trim()
+  .replace(/[:.\s]+$/, "");
+
+function cutWords(s, max) {
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max + 1);
+  const i = cut.lastIndexOf(" ");
+  return (i > 0 ? cut.slice(0, i) : cut.slice(0, max)).replace(/[:.,;\s]+$/, "");
+}
+
+/** Plain-text highlights of a changelog section (D67 spec section 3): bold lead words, else the first 1-3 plain bullets. */
+export function summaryOf(section) {
+  if (section == null) return [];
+  const bullets = section.split(/\r?\n/).filter((l) => /^[-*+]\s+\S/.test(l)).map((l) => l.replace(/^[-*+]\s+/, ""));
+  const leads = bullets.map((b) => /^\*\*(.+?)\*\*/.exec(b)?.[1]).filter(Boolean).map(plain).filter(Boolean);
+  const items = leads.length ? leads.slice(0, SUMMARY_ITEMS) : bullets.slice(0, 3).map(plain).filter(Boolean);
+  const out = [];
+  let total = 0;
+  for (const item of items) {
+    const room = SUMMARY_CHARS - total;
+    if (item.length <= room) { out.push(item); total += item.length; continue; }
+    const cut = cutWords(item, room);
+    if (cut) out.push(cut);
+    break;
+  }
+  return out;
+}
+
+/** Shapes parts into the manifest's app entry: summary and notesUrl at app level when every entry shares one tag, else per entry. */
+export function shapeUpdateEntry(parts, summaryOfTag) {
+  const entries = Object.values(parts).flatMap((p) => Object.values(p));
+  if (!entries.length) return null;
+  const tags = new Set(entries.map((e) => e.tag));
+  const out = {};
+  for (const part of PART_ORDER.filter((p) => parts[p])) {
+    out[part] = {};
+    for (const platform of UPDATE_PLATFORMS.filter((p) => parts[part][p])) {
+      const { notesUrl, ...e } = parts[part][platform];
+      out[part][platform] = tags.size === 1 ? e : { ...e, summary: summaryOfTag(e), notesUrl };
+    }
+  }
+  if (tags.size === 1) { out.summary = summaryOfTag(entries[0]); out.notesUrl = entries[0].notesUrl; }
+  return out;
+}
+
+async function readPrevious(file) {
+  try { return JSON.parse(await readFile(file, "utf8")); } catch { return null; }
+}
+
+/** The manifest's text; "generated" keeps the previous value when nothing else changed, so the page's ETag stays put. */
+export function manifestText(apps, previous, now = new Date().toISOString()) {
+  const same = previous && JSON.stringify(previous.apps) === JSON.stringify(apps) && typeof previous.generated === "string";
+  return `${JSON.stringify({ schema: 1, generated: same ? previous.generated : now, apps }, null, 2)}\n`;
+}
+
 function statusOf(app, published) {
   if (!published.length) return "coming-soon";
   if (app.status === "beta") return "beta";
@@ -209,6 +348,20 @@ async function main() {
   const { names, planned } = readRegistry();
   const carded = new Set();
   const before = JSON.stringify(apps);
+  const updatesFile = join(dirname(FILE), "updates.json");
+  const previous = await readPrevious(process.env.KS_PREVIOUS_UPDATES || updatesFile);
+  const updates = {};
+  const changelogs = new Map();
+  const changelogOf = async (app, tag) => {
+    const key = `${app.repo}@${tag}`;
+    if (!changelogs.has(key)) {
+      changelogs.set(key, get(`/repos/${app.repo}/contents/CHANGELOG.md?ref=${encodeURIComponent(tag)}`, "application/vnd.github.raw+json").then((t) => {
+        if (t == null) warn(`${app.repo}: no CHANGELOG.md at ${tag}; its summary is empty.`);
+        return t;
+      }, (err) => { warn(`Could not read ${app.repo}'s CHANGELOG.md at ${tag}; its summary is empty: ${err.message}`); return null; }));
+    }
+    return changelogs.get(key);
+  };
 
   let repos = [];
   try {
@@ -237,14 +390,29 @@ async function main() {
   for (const app of apps) {
     // A planned app without a card has no repository yet: nothing is asked for it.
     if (app.restricted || typeof app.repo !== "string" || (app.planned && !carded.has(app.repo))) continue;
+    const repoName = app.repo.split("/")[1];
     try {
-      const { published, builds, history } = summarizeReleases(await get(`/repos/${app.repo}/releases?per_page=30`), app);
+      const list = await get(`/repos/${app.repo}/releases?per_page=30`);
+      const { published, builds, history } = summarizeReleases(list, app);
+      try {
+        const { parts, skipped } = buildUpdates(list, app);
+        for (const msg of skipped) warn(`updates.json: left out ${msg}`);
+        const texts = new Map();
+        for (const e of Object.values(parts).flatMap((p) => Object.values(p))) if (!texts.has(e.tag)) texts.set(e.tag, await changelogOf(app, e.tag));
+        const entry = shapeUpdateEntry(parts, (e) => summaryOf(changelogSection(texts.get(e.tag), e.version, tagPlatform(e.tag))));
+        if (entry) updates[repoName] = entry;
+      } catch (err) {
+        warn(`updates.json: could not build ${repoName}'s entry: ${err.message}`);
+        if (previous?.apps?.[repoName]) updates[repoName] = previous.apps[repoName];
+      }
       app.status = statusOf(app, published);
       if (published.length) delete app.planned; // released: no longer "in development"
       if (Object.keys(builds).length) app.builds = builds; else delete app.builds;
       if (history.length) app.history = history; else delete app.history;
     } catch (err) {
       warn(`Could not read ${app.repo}'s releases, keeping status "${app.status}" and its builds: ${err.message}`);
+      if (previous?.apps?.[repoName]) updates[repoName] = previous.apps[repoName];
+      else warn(`updates.json: no earlier entry for ${repoName}; it is left out.`);
     }
     const versions = Object.entries(app.builds || {}).map(([p, b]) => `${p} ${b.version}`).join(", ");
     console.log(`${String(app.status).padEnd(12)} ${app.repo}${versions ? `  (${versions})` : ""}`);
@@ -255,6 +423,8 @@ async function main() {
   if (JSON.stringify(apps) !== before) data.updated = new Date().toISOString();
   await writeFile(FILE, `${JSON.stringify(data, null, 2)}\n`);
   console.log(`Wrote ${apps.length} apps to ${FILE}.`);
+  await writeFile(updatesFile, manifestText(updates, previous));
+  console.log(`Wrote ${Object.keys(updates).length} apps to ${updatesFile}.`);
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
