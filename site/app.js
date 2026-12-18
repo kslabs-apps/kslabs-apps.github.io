@@ -70,8 +70,10 @@
 
   const state = {
     groups: [], apps: [], text: {}, language: "en", updated: "",
-    filter: { q: "", pillar: "all", platform: "all" },
+    filter: { q: "", pillar: "all", platform: "all", released: false },
     view: "home", openApp: null, cardSeq: 0,
+    prevHash: "#store", lastNonAppHash: "#", openedInSession: false, hasRouted: false,
+    pendingFocusPillar: null,
   };
 
   // ---------- Language (ks-utility's language rule) ----------
@@ -251,6 +253,12 @@
     return null;
   }
 
+  function orderedPlatforms(app) {
+    const own = ownPlatform();
+    if (!own || !app.platforms.includes(own)) return app.platforms;
+    return [own, ...app.platforms.filter((p) => p !== own)];
+  }
+
   function statusKey(status) {
     return { released: "status.released", beta: "status.beta", "coming-soon": "status.comingSoon" }[status];
   }
@@ -273,7 +281,8 @@
   }
 
   function matches(app) {
-    const { q, pillar, platform } = state.filter;
+    const { q, pillar, platform, released } = state.filter;
+    if (released && statusOf(app) === "coming-soon") return false;
     if (pillar !== "all" && app.group !== pillar) return false;
     if (platform !== "all" && !app.platforms.includes(platform)) return false;
     if (!q.trim()) return true;
@@ -300,44 +309,109 @@
     if (updated) updated.textContent = state.updated && formatDate(state.updated) ? t("footer.updated", { date: formatDate(state.updated) }) : "";
   }
 
+  function drawHeroMeta() {
+    const node = document.getElementById("hero-meta");
+    if (!node || !state.apps.length) return;
+    const released = state.apps.filter((a) => statusOf(a) !== "coming-soon").length;
+    node.textContent = t("hero.meta", { released, apps: count("store.count", state.apps.length) });
+  }
+
   // The four product pillars: each opens the store with that pillar chosen.
   function drawPillars() {
     const items = state.groups.map((g) => {
-      const n = state.apps.filter((a) => a.group === g.id).length;
+      const groupApps = state.apps.filter((a) => a.group === g.id);
+      const n = groupApps.length;
       if (!n) return null;
-      const link = el("a", { class: "pillar", href: `#pillar-${g.id}` },
+      const live = groupApps.filter((a) => statusOf(a) !== "coming-soon").length;
+      const link = el("a", { class: "pillar", href: `#${g.id}` },
         el("span", { class: "pillar-icon" }, icon(g.icon in LUCIDE ? g.icon : "layers")),
         el("span", { class: "pillar-text" },
           el("span", { class: "pillar-title" }, g.title[state.language]),
-          el("span", { class: "pillar-count" }, count("pillars.count", n))),
+          el("span", { class: "pillar-count" }, t("pillars.summary", { live, total: count("pillars.count", n) }))),
         el("span", { class: "pillar-go" }, icon("chevronRight")));
       return el("li", null, link);
     }).filter(Boolean);
     document.getElementById("pillars")?.replaceChildren(...items);
   }
 
-  // The landing page shows the apps that can be downloaded now, in the store's sections and cards.
+  function compactPlatformName(p) {
+    return p === "google-tv" ? "TV" : platformName(p);
+  }
+
+  function homeCard(app) {
+    const titleId = `home-app-${app.id}-${state.cardSeq++}`;
+    const newest = newestBuild(app);
+    const own = ownPlatform();
+    const ordered = orderedPlatforms(app);
+    const summaryParts = [];
+    if (newest) summaryParts.push(`v${newest.version}`);
+    for (const p of ordered) summaryParts.push(compactPlatformName(p));
+
+    const primaryPlatform = (own && app.builds[own]) ? own : ordered.find((p) => app.builds[p]);
+    const primaryBuild = primaryPlatform ? app.builds[primaryPlatform] : null;
+    const primaryLabel = primaryPlatform ? withPlatformStatus(app, primaryPlatform) : "";
+    const primaryPill = primaryBuild
+      ? el("a", {
+          class: primaryPlatform === own ? "vpill is-own" : "vpill",
+          href: primaryBuild.url,
+          download: "",
+          "aria-label": t("pill.download", {
+            app: app.name,
+            platform: primaryLabel,
+            version: primaryBuild.version,
+            size: formatSize(primaryBuild.size),
+          }),
+        }, icon("download"), el("span", { class: "vpill-name" }, primaryLabel), el("span", { class: "vpill-version" }, `v${primaryBuild.version}`))
+      : null;
+
+    return el("li", { "data-app": app.id, class: hueOf(app) },
+      el("article", { class: "home-card", "aria-labelledby": titleId },
+        el("div", { class: "home-card-head" },
+          el("span", { class: "icon-box" }, icon(app.icon)),
+          el("div", { class: "home-card-title" },
+            el("div", { class: "name-row" },
+              el("h3", { id: titleId }, el("a", { href: `#${app.id}`, class: "app-link" }, app.name)),
+              statusBadge(app)),
+            el("p", { class: "home-card-summary" }, summaryParts.join(" · ")))),
+        el("p", { class: "home-card-tagline", lang: state.language }, app.tagline[state.language]),
+        el("div", { class: "home-card-foot" },
+          primaryPill,
+          el("a", { class: "card-details", href: `#${app.id}`, "aria-label": t("card.detailsFor", { app: app.name }) },
+            el("span", null, t("card.details")), icon("chevronRight")))));
+  }
+
+  // The landing page shows the apps that can be downloaded now in a balanced multi-column showcase grid.
   function drawHomeApps() {
     const box = document.getElementById("home-apps");
     if (!box) return;
     const ready = state.apps.filter((a) => statusOf(a) !== "coming-soon");
     box.closest("section")?.toggleAttribute("hidden", !ready.length);
-    box.replaceChildren(...groupSections(ready, "home"));
+    if (!ready.length) {
+      box.replaceChildren();
+      return;
+    }
+    box.replaceChildren(el("ul", { class: "home-grid" }, ...ready.map(homeCard)));
   }
 
   // ---------- Drawing: the store ----------
 
-  function chip(group, value, label, pressed, iconName) {
+  function chip(group, value, label, pressed, iconName, badgeCount) {
     return el("button", { type: "button", class: "chip", "data-filter": group, "data-value": value, "aria-pressed": String(pressed) },
-      iconName ? icon(iconName) : null, el("span", null, label));
+      iconName ? icon(iconName) : null,
+      el("span", null, label),
+      badgeCount != null ? el("span", { class: "chip-count" }, String(badgeCount)) : null);
   }
 
   function drawFilters() {
-    const { pillar, platform } = state.filter;
+    const { pillar, platform, released } = state.filter;
+    const availableBtn = document.getElementById("available-filter");
+    if (availableBtn) availableBtn.setAttribute("aria-pressed", String(released));
     document.getElementById("pillar-filter")?.replaceChildren(
-      chip("pillar", "all", t("store.allPillars"), pillar === "all"),
-      ...state.groups.filter((g) => state.apps.some((a) => a.group === g.id))
-        .map((g) => chip("pillar", g.id, g.title[state.language], pillar === g.id, g.icon)));
+      chip("pillar", "all", t("store.allPillars"), pillar === "all", null, state.apps.length),
+      ...state.groups
+        .map((g) => ({ g, n: state.apps.filter((a) => a.group === g.id).length }))
+        .filter(({ n }) => n > 0)
+        .map(({ g, n }) => chip("pillar", g.id, g.title[state.language], pillar === g.id, g.icon, n)));
     document.getElementById("platform-filter")?.replaceChildren(
       chip("platform", "all", t("store.allPlatforms"), platform === "all"),
       ...FILTER_PLATFORMS.filter((p) => state.apps.some((a) => a.platforms.includes(p)))
@@ -349,7 +423,7 @@
   // One pill per platform: a released build downloads its exact file; a platform without one is a quiet label.
   function versionPills(app) {
     const own = ownPlatform();
-    const items = app.platforms.map((p) => {
+    const items = orderedPlatforms(app).map((p) => {
       const b = app.builds[p];
       const label = withPlatformStatus(app, p);
       if (!b) {
@@ -366,28 +440,28 @@
     return el("ul", { class: "vpills", "aria-label": t("platforms.label") }, ...items);
   }
 
-  // The KS Labs card: icon, name, status, repository, platforms, tagline; below, the stack and version, the
+  // The KS Labs card: icon, name, status, repository, release meta, tagline; below, the stack, the
   // per-platform version pills (each downloads that platform's file), release notes, SHA256SUMS and details.
   function card(app) {
     const titleId = `app-${app.id}-${state.cardSeq++}`;
     const newest = newestBuild(app);
-    const platforms = el("span", { class: "platform-pill" },
-      el("span", { class: "visually-hidden" }, `${t("platforms.label")}: `),
-      app.platforms.map((p) => withPlatformStatus(app, p)).join(" · "));
+    const date = newest ? formatDate(newestDate(app)) : "";
+    const headMeta = newest
+      ? el("span", { class: "card-version-meta" }, date ? `v${newest.version} · ${date}` : `v${newest.version}`)
+      : el("span", { class: "platform-pill" },
+          el("span", { class: "visually-hidden" }, `${t("platforms.label")}: `),
+          app.platforms.map((p) => withPlatformStatus(app, p)).join(" · "));
+
     const head = el("div", { class: "card-head" },
       el("div", { class: "card-title" },
         el("span", { class: "icon-box" }, icon(app.icon)),
         el("div", null,
           el("div", { class: "name-row" }, el("h4", { id: titleId }, el("a", { href: `#${app.id}`, class: "app-link" }, app.name)), statusBadge(app)),
           app.planned ? el("span", { class: "repo-id" }, app.id) : el("a", { class: "repo-id", href: repoUrl(app) }, app.id))),
-      platforms);
+      headMeta);
 
     const meta = el("p", { class: "card-meta" });
     if (app.stack) meta.append(el("span", null, app.stack));
-    if (newest) {
-      const date = formatDate(newestDate(app));
-      meta.append(el("span", null, date ? t("release.info", { version: newest.version, date }) : newest.version));
-    }
 
     const actions = el("div", { class: "actions" });
     if (newest) {
@@ -411,7 +485,7 @@
       el("article", { class: "card", "aria-labelledby": titleId },
         head,
         el("p", { class: "tagline", lang: state.language }, app.tagline[state.language]),
-        el("div", { class: "card-foot" }, meta, actions)));
+        el("div", { class: "card-foot" }, meta.children.length ? meta : null, actions)));
   }
 
   const STATUS_ORDER = { released: 0, beta: 1, "coming-soon": 2 };
@@ -422,11 +496,18 @@
       const list = apps.filter((a) => a.group === g.id)
         .sort((a, b) => STATUS_ORDER[statusOf(a)] - STATUS_ORDER[statusOf(b)] || state.apps.indexOf(a) - state.apps.indexOf(b));
       if (!list.length) return null;
+      const live = list.filter((a) => statusOf(a) !== "coming-soon").length;
+      const total = state.filter.released && !state.filter.q.trim() && state.filter.platform === "all"
+        ? state.apps.filter((a) => a.group === g.id).length
+        : list.length;
       const headingId = `${prefix}-group-${g.id}`;
       return el("section", { class: "group", "data-group": g.id, "aria-labelledby": headingId },
         el("div", { class: "group-head" },
-          el("h3", { id: headingId }, el("span", null, g.title[state.language])),
-          g.note ? el("p", null, g.note[state.language]) : null),
+          el("span", { class: "group-icon" }, icon(g.icon in LUCIDE ? g.icon : "layers")),
+          el("div", { class: "group-head-text" },
+            el("h3", { id: headingId }, el("span", null, g.title[state.language])),
+            g.note ? el("p", null, g.note[state.language]) : null),
+          el("span", { class: "group-count" }, t("store.groupAvailable", { live, total }))),
         el("ul", { class: "grid" }, ...list.map(card)));
     }).filter(Boolean);
   }
@@ -519,41 +600,76 @@
   }
 
   // ---------- Views and links ----------
-  //   ""                 the landing page
-  //   #store, #apps      the store
-  //   #pillar-<id>       the store, with that pillar chosen
-  //   #<app id>          the store, with that app's sheet open (old per-app links keep working)
+  //   "", #, #home, #top              the landing page
+  //   #store, #apps, #play-store      the store (all apps)
+  //   #<group-id>, #pillar-<id>       the store, with that pillar chosen
+  //   #<app id>                       the store, with that app's sheet open
+
+  function syncHeaderHeight() {
+    const h = document.querySelector(".site-header")?.offsetHeight;
+    if (h > 0) document.documentElement.style.setProperty("--header-height", `${h}px`);
+  }
 
   function showView(view) {
     state.view = view;
     // theme-init.js sets the same class before the first paint, so a #store link never flashes the landing page.
     document.documentElement.classList.toggle("at-store", view === "store");
     document.title = view === "store" ? `${t("store.title")} · KS Labs` : t("page.title");
+    const toggle = document.getElementById("browse-toggle");
+    if (toggle) {
+      const isStore = view === "store";
+      toggle.setAttribute("aria-checked", String(isStore));
+      toggle.setAttribute("href", isStore ? "#home" : "#store");
+    }
+    syncHeaderHeight();
   }
 
   function route(fromNavigation) {
     const id = decodeURIComponent(location.hash.slice(1));
     const before = state.view;
+    const inSession = state.hasRouted;
+    state.hasRouted = true;
+
     if (!id || id === "home" || id === "top") {
       closeSheet();
+      state.lastNonAppHash = location.hash || "#";
       showView("home");
       if (fromNavigation && before !== "home") window.scrollTo(0, 0);
       return;
     }
-    if (id === "store" || id === "apps") {
+    if (id === "store" || id === "apps" || id === "play-store") {
       closeSheet();
+      state.lastNonAppHash = location.hash;
+      state.filter.pillar = "all";
       showView("store");
-    } else if (id.startsWith("pillar-") && state.groups.some((g) => g.id === id.slice(7))) {
+      drawStore();
+    } else if (
+      (id.startsWith("pillar-") && state.groups.some((g) => g.id === id.slice(7))) ||
+      state.groups.some((g) => g.id === id)
+    ) {
       closeSheet();
-      state.filter.pillar = id.slice(7);
+      state.lastNonAppHash = location.hash;
+      state.filter.pillar = id.startsWith("pillar-") ? id.slice(7) : id;
       showView("store");
       drawStore();
     } else {
       const app = state.apps.find((a) => a.id === id);
-      if (!app) { showView("home"); return; }
+      if (!app) {
+        closeSheet();
+        state.lastNonAppHash = "#";
+        showView("home");
+        return;
+      }
+      state.prevHash = inSession ? (state.lastNonAppHash || "#store") : "#store";
+      state.openedInSession = inSession;
       showView("store");
       openSheet(app);
       return;
+    }
+    if (state.pendingFocusPillar) {
+      const focusValue = state.pendingFocusPillar;
+      state.pendingFocusPillar = null;
+      document.querySelector(`[data-filter="pillar"][data-value="${focusValue}"]`)?.focus();
     }
     if (fromNavigation && before !== "store") {
       window.scrollTo(0, 0);
@@ -563,6 +679,7 @@
 
   function draw() {
     drawStatic();
+    drawHeroMeta();
     drawPillars();
     drawHomeApps();
     drawStore();
@@ -570,6 +687,7 @@
       const app = state.apps.find((a) => a.id === state.openApp);
       if (app) document.getElementById("app-dialog")?.replaceChildren(sheet(app));
     }
+    syncHeaderHeight();
   }
 
   // ---------- Start ----------
@@ -586,6 +704,14 @@
 
   function wire() {
     window.addEventListener("hashchange", () => route(true));
+    window.addEventListener("resize", syncHeaderHeight);
+
+    document.getElementById("browse-toggle")?.addEventListener("keydown", (e) => {
+      if (e.key === " ") {
+        e.preventDefault();
+        e.currentTarget.click();
+      }
+    });
 
     document.getElementById("lang-select")?.addEventListener("change", (e) => {
       if (!LANGUAGES.includes(e.target.value)) return;
@@ -617,14 +743,38 @@
     document.addEventListener("click", (e) => {
       const filter = e.target.closest?.("[data-filter]");
       if (filter) {
-        state.filter[filter.dataset.filter] = filter.dataset.value;
+        const group = filter.dataset.filter;
+        const value = filter.dataset.value;
+        if (group === "released") {
+          state.filter.released = !state.filter.released;
+          drawStore();
+          document.querySelector('[data-filter="released"]')?.focus();
+          return;
+        }
+        if (group === "pillar") {
+          const targetHash = value === "all" ? "#store" : `#${value}`;
+          if (location.hash !== targetHash) {
+            state.pendingFocusPillar = value;
+            location.hash = targetHash;
+          } else {
+            state.filter.pillar = value;
+            drawStore();
+            document.querySelector(`[data-filter="pillar"][data-value="${value}"]`)?.focus();
+          }
+          return;
+        }
+        state.filter[group] = value;
         drawStore();
-        document.querySelector(`[data-filter="${filter.dataset.filter}"][data-value="${filter.dataset.value}"]`)?.focus();
+        document.querySelector(`[data-filter="${group}"][data-value="${value}"]`)?.focus();
         return;
       }
       if (e.target.closest?.("[data-clear]")) {
-        state.filter = { q: "", pillar: "all", platform: "all" };
-        drawStore();
+        state.filter = { q: "", pillar: "all", platform: "all", released: false };
+        if (state.view === "store" && location.hash !== "#store") {
+          location.hash = "#store";
+        } else {
+          drawStore();
+        }
         search?.focus();
       }
     });
@@ -636,8 +786,14 @@
     });
     dialog?.addEventListener("close", () => {
       const id = state.openApp;
+      const returnToStore = state.openedInSession;
+      const prevHash = state.prevHash || "#store";
       state.openApp = null;
-      if (location.hash === `#${id}`) history.replaceState(null, "", "#store");
+      state.openedInSession = false;
+      if (location.hash === `#${id}`) {
+        if (returnToStore) history.back();
+        else history.replaceState(null, "", prevHash);
+      }
       const view = state.view === "store" ? "#store-view" : "#home-view";
       if (id) document.querySelector(`${view} [data-app="${id}"] .app-link`)?.focus({ preventScroll: true });
     });

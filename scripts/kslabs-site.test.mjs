@@ -140,6 +140,54 @@ test("the store: Browse apps opens it, deep links work, search and filters exist
   assert.match(read("site/theme-init.js"), /classList\.add\("at-store"\)/, "a store link shows the store from the first paint");
 });
 
+test("KS Labs Play Store revamp: Browse toggle, direct section hashes, Available now filter, ownPlatform first, and fallback hero", () => {
+  const html = read("site/index.html"), js = read("site/app.js"), css = read("site/style.css");
+  const en = json("site/lang/en.json"), hi = json("site/lang/hi.json");
+
+  // Browse Apps toggle in sticky header + KS Labs Play Store branding
+  assert.match(html, /<a class="browse-toggle" id="browse-toggle" href="#store" role="switch" aria-checked="false">/);
+  assert.match(js, /getElementById\("browse-toggle"\)/);
+  assert.equal(en["store.title"], "KS Labs Play Store");
+  assert.equal(hi["store.title"], "KS Labs प्ले स्टोर");
+
+  // Hero fallback text and status/trust strip present before hydration
+  assert.match(html, /<p class="lead" data-t="hero\.lead">KS Labs makes fast, private, offline-first apps/);
+  assert.match(html, /<p class="hero-meta" id="hero-meta">5 released · 11 apps · Zero ads · Offline-first · MIT · SHA-256<\/p>/);
+  assert.match(js, /function drawHeroMeta\(\)/);
+
+  // Direct section hashes (#devtools, #media-home, #personal-privacy, #offline-games) and #pillar- alias + prevHash history restore
+  for (const id of PILLARS) assert.ok(read("site/apps.json").includes(`"id": "${id}"`), id);
+  assert.match(js, /state\.groups\.some\(\(g\) => g\.id === id\)/);
+  assert.match(js, /id\.startsWith\("pillar-"\)/);
+  assert.match(js, /location\.hash = targetHash/);
+  assert.match(js, /state\.prevHash/);
+  assert.match(js, /openedInSession/);
+  assert.match(js, /history\.back\(\)/);
+
+  // Available now toggle filter (state.filter.released)
+  assert.match(html, /id="available-filter"[^>]*data-filter="released"/);
+  assert.match(js, /released:\s*false/);
+  assert.match(js, /if \(released && statusOf\(app\) === "coming-soon"\) return false;/);
+  assert.match(js, /group === "released"/);
+
+  // ownPlatform() sorted first in versionPills + orderedPlatforms
+  assert.match(js, /function orderedPlatforms\(app\)/);
+  assert.match(js, /orderedPlatforms\(app\)\.map/);
+
+  // New EN/HI keys present and non-empty
+  for (const key of ["hero.meta", "pillars.summary", "store.groupAvailable", "store.title", "fresh.all"]) {
+    assert.ok(typeof en[key] === "string" && en[key].trim().length > 0, `en: ${key}`);
+    assert.ok(typeof hi[key] === "string" && hi[key].trim().length > 0, `hi: ${key}`);
+  }
+
+  // Visual CSS fixes: select double-arrow suppression, balanced home grid, card grid align-items, sheet bottom padding
+  assert.match(css, /\.lang-select select::-ms-expand\s*\{\s*display:\s*none;\s*\}/);
+  assert.match(css, /::picker-icon\s*\{\s*display:\s*none;\s*\}/);
+  assert.match(css, /\.home-grid\s*\{[^}]*minmax\(min\(100%, 17\.5rem\), 1fr\)/);
+  assert.match(css, /\.grid\s*\{[^}]*align-items:\s*start;/);
+  assert.match(css, /\.sheet-body\s*\{[^}]*padding:\s*var\(--space-5\)\s+var\(--space-5\)\s+var\(--space-7\)/);
+});
+
 // ---- collect-apps.mjs and render-static.mjs ----------------------------------------------------------------------------------
 test("a card that does not mention platformStatus keeps the entry's Beta label; saying so ends it", () => {
   const old = entry("agni-forge", { platformStatus: { windows: "beta" } });

@@ -44,7 +44,11 @@
     <div class="wrap">
       <a class="brand" href="#"><img src="icons/kslabs.svg" alt="">KS Labs</a>
       <div class="controls">
-        <a class="btn btn-plain header-store" href="#store"><span data-icon="store"></span><span data-t="store.title">KS Labs Store</span></a>
+        <a class="browse-toggle" id="browse-toggle" href="#store" role="switch" aria-checked="false">
+          <span class="browse-toggle-icon" data-icon="store"></span>
+          <span class="browse-toggle-label" data-t="hero.cta">Browse apps</span>
+          <span class="browse-switch" aria-hidden="true"><span class="browse-knob"></span></span>
+        </a>
         <div class="lang-select theme-select">
           <label for="theme-select" class="lang-label" data-t="theme.label">Theme</label>
           <span class="lang-field">
@@ -80,7 +84,8 @@
           <div class="intro-text">
             <h1>KS Labs</h1>
             <p class="byline" data-t="hero.byline">by Kumar Sumit</p>
-            <p class="lead" data-t="hero.lead"></p>
+            <p class="lead" data-t="hero.lead">KS Labs makes fast, private, offline-first apps for Android, Google TV, macOS and Windows. No ads, no tracking, open source under the MIT licence.</p>
+            <p class="hero-meta" id="hero-meta">5 released · 11 apps · Zero ads · Offline-first · MIT · SHA-256</p>
           </div>
         </div>
         <div class="intro-actions">
@@ -98,30 +103,38 @@
       <section class="apps wrap" id="home-apps-section" aria-labelledby="home-apps-heading" hidden>
         <div class="section-head">
           <h2 id="home-apps-heading" data-t="store.available">Available now</h2>
-          <a class="section-link" href="#store"><span data-t="fresh.all">Browse every app in the KS Labs Store</span><span data-icon="chevronRight"></span></a>
+          <a class="section-link" href="#store"><span data-t="fresh.all">Browse every app in the KS Labs Play Store</span><span data-icon="chevronRight"></span></a>
         </div>
-        <div class="groups" id="home-apps"></div>
+        <div class="home-showcase" id="home-apps"></div>
       </section>
     </div>
 
     <div class="view view-store" id="store-view" data-view="store">
       <section class="store-head wrap">
         <a class="back" href="#"><span data-icon="arrowLeft"></span><span data-t="store.back">KS Labs home</span></a>
-        <h1 id="store-heading" tabindex="-1" data-t="store.title">KS Labs Store</h1>
+        <h1 id="store-heading" tabindex="-1" data-t="store.title">KS Labs Play Store</h1>
         <p class="lead" data-t="store.lead">Free, open-source apps. Downloads come straight from each app's GitHub releases.</p>
       </section>
 
       <div class="toolbar" role="search">
         <div class="wrap toolbar-inner">
-          <div class="search">
-            <span data-icon="search"></span>
-            <label for="store-search" class="visually-hidden" data-t="store.searchLabel">Search the store</label>
-            <input id="store-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search apps, platforms, pillars" data-t-placeholder="store.search">
-            <kbd class="search-key" aria-hidden="true">/</kbd>
+          <div class="toolbar-top">
+            <div class="search">
+              <span data-icon="search"></span>
+              <label for="store-search" class="visually-hidden" data-t="store.searchLabel">Search the store</label>
+              <input id="store-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search apps, platforms, pillars" data-t-placeholder="store.search">
+              <kbd class="search-key" aria-hidden="true">/</kbd>
+            </div>
+            <div class="toolbar-filters">
+              <button type="button" class="chip chip-available" id="available-filter" data-filter="released" data-value="toggle" aria-pressed="false">
+                <span class="chip-dot" aria-hidden="true"></span>
+                <span data-t="store.available">Available now</span>
+              </button>
+              <div class="chips chips-platform" id="platform-filter" role="group" aria-label="Platform" data-t-label="store.platforms"></div>
+            </div>
           </div>
           <div class="filters">
             <div class="chips" id="pillar-filter" role="group" aria-label="Pillar" data-t-label="store.pillars"></div>
-            <div class="chips chips-platform" id="platform-filter" role="group" aria-label="Platform" data-t-label="store.platforms"></div>
           </div>
         </div>
       </div>

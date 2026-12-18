@@ -1,6 +1,6 @@
 // Applies the saved theme before the page is drawn, so there is no flash of
 // the wrong theme. Loaded without defer; app.js handles the switch itself.
-// It also marks the page as scripted ("js") and, for a link into the store (#store, #pillar-…, #<app>), shows the
+// It also marks the page as scripted ("js") and, for a link into the store (#store, #devtools, #pillar-…, #<app>), shows the
 // store view from the first paint; without JavaScript both views stay visible.
 "use strict";
 try {
