@@ -72,6 +72,8 @@ graphify-out/
 # Generated at deploy by .github/scripts/render-static.mjs
 /site/sitemap.xml
 /site/robots.txt
+# Generated at deploy by .github/scripts/collect-apps.mjs (the in-app updater's manifest)
+/site/updates.json
 
 # ---- Local tools (scripts/package.json) ----
 node_modules/

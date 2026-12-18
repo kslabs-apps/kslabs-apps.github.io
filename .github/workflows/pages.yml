@@ -40,26 +40,35 @@ jobs:
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       # site/apps.json is the fallback list; this rebuilds it from every repository's
       # ks-suite.json card and its releases (.github/scripts/collect-apps.mjs).
+      # It also writes site/updates.json, the in-app updater's manifest (D67), next to it; that file is generated
+      # here only (git-ignored). The live copy is the fallback for an app whose releases cannot be read now, and
+      # keeps "generated" as it is when nothing else changed, so the page's ETag stays the same.
       - name: Collect apps from GitHub
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node .github/scripts/collect-apps.mjs site/apps.json
+          LIVE_BASE: ${{ steps.pages.outputs.base_url }}
+        run: |
+          curl -fsS "$LIVE_BASE/updates.json" -o /tmp/live-updates.json || rm -f /tmp/live-updates.json
+          KS_PREVIOUS_UPDATES=/tmp/live-updates.json node .github/scripts/collect-apps.mjs site/apps.json
       # The app list as plain HTML, structured data (JSON-LD) and sitemap.xml, for search
       # engines and AI assistants that do not run JavaScript (.github/scripts/render-static.mjs).
       - name: Render the app list for search engines
         run: node .github/scripts/render-static.mjs site
       # A scheduled run deploys only when the app list (every app, status, per-platform version and download)
-      # differs from the live one; the list's "updated" time is left out of the comparison.
+      # or updates.json differs from the live one (or the live one has no updates.json); the app list's "updated"
+      # and the manifest's "generated" times are left out of the comparison.
       - name: Compare with the live app list
         id: compare
         shell: bash
         env:
           EVENT: ${{ github.event_name }}
           LIVE: ${{ steps.pages.outputs.base_url }}/apps.json
+          LIVE_UPDATES: ${{ steps.pages.outputs.base_url }}/updates.json
         run: |
-          norm() { node -e 'const d=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); delete d.updated; process.stdout.write(JSON.stringify(d))' "$1"; }
-          if [ "$EVENT" = schedule ] && curl -fsS "$LIVE" -o /tmp/live.json && [ "$(norm /tmp/live.json)" = "$(norm site/apps.json)" ]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"; echo "No change in the app list."
+          norm() { node -e 'const d=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); delete d.updated; delete d.generated; process.stdout.write(JSON.stringify(d))' "$1"; }
+          if [ "$EVENT" = schedule ] && curl -fsS "$LIVE" -o /tmp/live.json && [ "$(norm /tmp/live.json)" = "$(norm site/apps.json)" ] \
+            && curl -fsS "$LIVE_UPDATES" -o /tmp/live-updates-now.json && [ "$(norm /tmp/live-updates-now.json)" = "$(norm site/updates.json)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"; echo "No change in the app list or updates.json."
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
