@@ -39,7 +39,7 @@ test("apps.json: the four KS Labs sections, the eleven KS Labs apps with their r
     assert.match(a.status, /^(released|beta|coming-soon)$/);
     assert.doesNotMatch(JSON.stringify(a), /\bKS (Forge|Vault|Beam|Code|Ludo|Download|Expense|Zip|Jai|Stream|TV)|kumasumit/i, `${a.id}: no old name or repository`);
   }
-  assert.deepEqual(data.apps.filter((a) => a.planned).map((a) => a.id), ["karya-code"], "in development until its first release");
+  assert.deepEqual(data.apps.filter((a) => a.planned).map((a) => a.id), [], "every app has had its first release");
   assert.equal(data.apps.find((a) => a.id === "kiran-beam").name, "Kiran Beam");
   assert.equal(data.apps.find((a) => a.id === "sushma-tv").name, "Sushma TV");
 });

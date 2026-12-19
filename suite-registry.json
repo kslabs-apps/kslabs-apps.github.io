@@ -126,7 +126,7 @@
       "name": "Karya Code",
       "repo": "kslabs-apps/karya-code",
       "kind": "rust-native",
-      "state": "planned",
+      "state": "active",
       "class": "A",
       "group": "desktop",
       "platforms": ["macos", "windows"],

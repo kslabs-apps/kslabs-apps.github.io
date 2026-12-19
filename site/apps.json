@@ -149,11 +149,10 @@
       ],
       "stack": "Rust · gpui",
       "tagline": {
-        "en": "Lightweight native AI code editor in Rust (zero Electron) where Claude, Codex, Gemini and open models share one thread.",
-        "hi": "Rust में बना हल्का नेटिव AI कोड एडिटर (बिना Electron), जहाँ Claude, Codex, Gemini और ओपन मॉडल एक ही कॉन्टेक्स्ट शेयर करते हैं।"
+        "en": "Lightweight native AI code editor in Rust (zero Electron) where Claude and open models, in the cloud or on your computer, share one thread.",
+        "hi": "Rust में बना हल्का नेटिव AI कोड एडिटर (बिना Electron), जहाँ Claude और ओपन मॉडल, क्लाउड के या आपके कंप्यूटर के, एक ही बातचीत में काम करते हैं।"
       },
       "repo": "kslabs-apps/karya-code",
-      "planned": true,
       "status": "coming-soon"
     },
     {

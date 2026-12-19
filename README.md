@@ -19,7 +19,7 @@ The new repositories have no release yet; the home page says "Coming soon" for a
 | **Agni Forge** | Fast, private terminal for macOS and Windows, with tabs, split panes, themes and profiles. | macOS · Windows | [Repository](https://github.com/kslabs-apps/agni-forge) · [Releases](https://github.com/kslabs-apps/agni-forge/releases) |
 | **Garuda Downloader** | Free download manager for images, audio and video, with up to 20× faster downloads. | macOS · Windows · Chrome | [Repository](https://github.com/kslabs-apps/garuda-downloader) · [Releases](https://github.com/kslabs-apps/garuda-downloader/releases) |
 | **Potli Zip** | Fast, local-first archive extractor and creator for macOS and Windows. | macOS · Windows | [Repository](https://github.com/kslabs-apps/potli-zip) · [Releases](https://github.com/kslabs-apps/potli-zip/releases) |
-| **Karya Code** | Lightweight native AI code editor in Rust (zero Electron) where Claude, Codex, Gemini and open models share one thread. | macOS · Windows | In development |
+| **Karya Code** | Lightweight native AI code editor in Rust (zero Electron) where Claude and open models, in the cloud or on your computer, share one thread. | macOS · Windows | [Repository](https://github.com/kslabs-apps/karya-code) · [Releases](https://github.com/kslabs-apps/karya-code/releases) |
 
 ### Media & Home
 

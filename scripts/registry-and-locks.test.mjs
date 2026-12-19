@@ -248,7 +248,8 @@ test("bootstrap.sh clones every non-planned registry entry from its own reposito
     assert.match(res.stdout, /DRY-RUN: git clone https:\/\/github\.com\/kslabs-apps\/ks-utility\.git .*\/ks-utility$/m);
     assert.match(res.stdout, /DRY-RUN: git clone --recursive https:\/\/github\.com\/kslabs-apps\/potli-zip\.git .*\/ks-zipextractor$/m);
     assert.match(res.stdout, /DRY-RUN: git clone https:\/\/github\.com\/kslabs-apps\/garuda-downloader\.git .*\/ks-download-manager$/m);
-    assert.doesNotMatch(res.stdout, /karya-code|pachisi-ludo/, "planned apps have no repository yet");
+    assert.match(res.stdout, /DRY-RUN: git clone https:\/\/github\.com\/kslabs-apps\/karya-code\.git .*\/ks-code$/m);
+    assert.doesNotMatch(res.stdout, /pachisi-ludo/, "a planned app is not cloned");
     assert.match(res.stdout, /git clone https:\/\/github\.com\/kumasumit\/ks-suite-private\.git/);
     assert.doesNotMatch(res.stdout, /github\.com\/kumasumit\/ks-(?!suite-private)/);
   } finally {
