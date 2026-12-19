@@ -129,6 +129,16 @@ test("an interruption after the old copy was moved aside keeps the staging folde
   } finally { t.cleanup(); }
 });
 
+test("a DEV app with a new name, without KS in front, is installed", opts, () => {
+  const t = setup();
+  try {
+    const res = t.run(makeDmg(t.dir, [{ name: "Karya Code DEV.app", id: "com.ks.code.dev", marker: "v1" }]));
+    assert.equal(res.status, 0, res.stderr);
+    assert.equal(t.marker("Karya Code DEV.app"), "v1");
+    assert.deepEqual(t.stagesLeft(), []);
+  } finally { t.cleanup(); }
+});
+
 // issue: AST-009
 test("a wrong bundle ID, a PROD-style name, two apps or no executable are refused and the old app stays", opts, () => {
   const t = setup();
@@ -138,6 +148,9 @@ test("a wrong bundle ID, a PROD-style name, two apps or no executable are refuse
       ["wrong ID", [dev("bad", { id: "com.example.other" })], /refusing bundle ID/],
       ["PROD ID", [dev("bad", { id: "com.ks.test" })], /refusing bundle ID/],
       ["PROD-style name", [{ name: "KS Test.app", id: "com.ks.test.dev", marker: "bad" }], /refusing non-DEV app bundle name/],
+      ["new PROD-style name", [{ name: "Karya Code.app", id: "com.ks.test.dev", marker: "bad" }], /refusing non-DEV app bundle name/],
+      ["DEV name with a PROD ID", [{ name: "Karya Code DEV.app", id: "com.ks.code", marker: "bad" }], /refusing bundle ID/],
+      ["name with other signs", [{ name: "$(x) DEV.app", id: "com.ks.test.dev", marker: "bad" }], /refusing non-DEV app bundle name/],
       ["two apps", [dev("a"), { name: "KS Other DEV.app", id: "com.ks.other.dev", marker: "b" }], /expected exactly one \.app/],
       ["no executable", [dev("bad", { exe: null })], /no executable/],
     ];

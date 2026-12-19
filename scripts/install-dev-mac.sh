@@ -48,7 +48,9 @@ apps=("$mount"/*.app)
 [[ ${#apps[@]} -eq 1 ]] || { echo "expected exactly one .app in $mount, found ${#apps[@]}" >&2; exit 1; }
 src="${apps[0]}"
 name="$(basename "$src")"
-[[ "$name" == "KS "*" DEV.app" && "$name" != */* ]] || { echo "refusing non-DEV app bundle name: '$name'" >&2; exit 1; }
+# "KS Forge DEV.app" and, since the new names, "Karya Code DEV.app": plain letters, digits and spaces only.
+name_rule='^[A-Za-z][A-Za-z0-9 ]* DEV\.app$'
+[[ "$name" =~ $name_rule ]] || { echo "refusing non-DEV app bundle name: '$name'" >&2; exit 1; }
 
 plist_get() { /usr/libexec/PlistBuddy -c "Print :$2" "$1/Contents/Info.plist" 2>/dev/null || true; }
 bundle_id="$(plist_get "$src" CFBundleIdentifier)"
@@ -58,7 +60,7 @@ if ! [[ "$bundle_id" =~ ^com\.ks\.[a-z0-9.-]+\.dev$ ]]; then
 fi
 
 target="$dest_dir/$name"
-[[ "$target" == "$expected_dest/KS "*" DEV.app" ]] || { echo "unexpected target: $target" >&2; exit 1; }
+[[ "$target" == "$expected_dest/$name" && "$target" == *" DEV.app" ]] || { echo "unexpected target: $target" >&2; exit 1; }
 [[ -L "$target" ]] && { echo "refusing symlink target: $target" >&2; exit 1; }
 if [[ -e "$target" ]] && ps -axo command= | grep -F -- "$target/Contents/MacOS/" | grep -qv 'grep -F'; then
   echo "refusing: $name is running; quit it first" >&2
