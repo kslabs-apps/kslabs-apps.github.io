@@ -65,7 +65,50 @@
         "hi": "macOS और Windows के लिए तेज़ और प्राइवेट टर्मिनल, टैब, बंटी हुई स्क्रीन, थीम और प्रोफ़ाइल के साथ।"
       },
       "repo": "kslabs-apps/agni-forge",
-      "status": "coming-soon"
+      "status": "released",
+      "builds": {
+        "macos": {
+          "version": "0.7.0",
+          "tag": "v0.7.0",
+          "date": "2026-12-20T07:24:05Z",
+          "file": "ks-forge-v0.7.0-macos-arm64.dmg",
+          "url": "https://github.com/kslabs-apps/agni-forge/releases/download/v0.7.0/ks-forge-v0.7.0-macos-arm64.dmg",
+          "size": 5778003,
+          "notes": "https://github.com/kslabs-apps/agni-forge/releases/tag/v0.7.0",
+          "sums": "https://github.com/kslabs-apps/agni-forge/releases/download/v0.7.0/SHA256SUMS"
+        },
+        "windows": {
+          "version": "0.7.0",
+          "tag": "v0.7.0",
+          "date": "2026-12-20T07:24:05Z",
+          "file": "ks-forge-v0.7.0-windows-x64-setup.exe",
+          "url": "https://github.com/kslabs-apps/agni-forge/releases/download/v0.7.0/ks-forge-v0.7.0-windows-x64-setup.exe",
+          "size": 4478327,
+          "notes": "https://github.com/kslabs-apps/agni-forge/releases/tag/v0.7.0",
+          "sums": "https://github.com/kslabs-apps/agni-forge/releases/download/v0.7.0/SHA256SUMS"
+        }
+      },
+      "history": [
+        {
+          "version": "0.7.0",
+          "tag": "v0.7.0",
+          "date": "2026-12-20T07:24:05Z",
+          "notes": "https://github.com/kslabs-apps/agni-forge/releases/tag/v0.7.0",
+          "sums": "https://github.com/kslabs-apps/agni-forge/releases/download/v0.7.0/SHA256SUMS",
+          "platforms": [
+            "macos",
+            "windows"
+          ]
+        },
+        {
+          "version": "0.6.1",
+          "tag": "v0.6.1",
+          "date": "2026-12-18T01:58:13Z",
+          "notes": "https://github.com/kslabs-apps/agni-forge/releases/tag/v0.6.1",
+          "sums": "https://github.com/kslabs-apps/agni-forge/releases/download/v0.6.1/SHA256SUMS",
+          "platforms": []
+        }
+      ]
     },
     {
       "id": "garuda-downloader",
@@ -83,7 +126,61 @@
         "hi": "इमेज, ऑडियो और वीडियो के लिए मुफ़्त डाउनलोड मैनेजर, 20 गुना तक तेज़ डाउनलोड के साथ।"
       },
       "repo": "kslabs-apps/garuda-downloader",
-      "status": "coming-soon"
+      "status": "released",
+      "builds": {
+        "macos": {
+          "version": "0.8.0",
+          "tag": "v0.8.0",
+          "date": "2026-12-20T07:52:13Z",
+          "file": "ks-download-manager-v0.8.0-macos-arm64.dmg",
+          "url": "https://github.com/kslabs-apps/garuda-downloader/releases/download/v0.8.0/ks-download-manager-v0.8.0-macos-arm64.dmg",
+          "size": 127213197,
+          "notes": "https://github.com/kslabs-apps/garuda-downloader/releases/tag/v0.8.0",
+          "sums": "https://github.com/kslabs-apps/garuda-downloader/releases/download/v0.8.0/SHA256SUMS"
+        },
+        "windows": {
+          "version": "0.8.0",
+          "tag": "v0.8.0",
+          "date": "2026-12-20T07:52:13Z",
+          "file": "ks-download-manager-v0.8.0-windows-x64-setup.exe",
+          "url": "https://github.com/kslabs-apps/garuda-downloader/releases/download/v0.8.0/ks-download-manager-v0.8.0-windows-x64-setup.exe",
+          "size": 74349256,
+          "notes": "https://github.com/kslabs-apps/garuda-downloader/releases/tag/v0.8.0",
+          "sums": "https://github.com/kslabs-apps/garuda-downloader/releases/download/v0.8.0/SHA256SUMS"
+        },
+        "chrome": {
+          "version": "0.8.0",
+          "tag": "v0.8.0",
+          "date": "2026-12-20T07:52:13Z",
+          "file": "ks-download-manager-extension-v0.8.0.zip",
+          "url": "https://github.com/kslabs-apps/garuda-downloader/releases/download/v0.8.0/ks-download-manager-extension-v0.8.0.zip",
+          "size": 32614,
+          "notes": "https://github.com/kslabs-apps/garuda-downloader/releases/tag/v0.8.0",
+          "sums": "https://github.com/kslabs-apps/garuda-downloader/releases/download/v0.8.0/SHA256SUMS"
+        }
+      },
+      "history": [
+        {
+          "version": "0.8.0",
+          "tag": "v0.8.0",
+          "date": "2026-12-20T07:52:13Z",
+          "notes": "https://github.com/kslabs-apps/garuda-downloader/releases/tag/v0.8.0",
+          "sums": "https://github.com/kslabs-apps/garuda-downloader/releases/download/v0.8.0/SHA256SUMS",
+          "platforms": [
+            "chrome",
+            "macos",
+            "windows"
+          ]
+        },
+        {
+          "version": "0.7.0",
+          "tag": "v0.7.0",
+          "date": "2026-12-18T02:07:35Z",
+          "notes": "https://github.com/kslabs-apps/garuda-downloader/releases/tag/v0.7.0",
+          "sums": "https://github.com/kslabs-apps/garuda-downloader/releases/download/v0.7.0/SHA256SUMS",
+          "platforms": []
+        }
+      ]
     },
     {
       "id": "potli-zip",
@@ -103,37 +200,45 @@
       "repo": "kslabs-apps/potli-zip",
       "builds": {
         "macos": {
-          "version": "1.2.1",
-          "tag": "v1.2.1",
-          "date": "2026-12-17T03:42:52Z",
-          "file": "ks-zipextractor-v1.2.1-macos-arm64.dmg",
-          "url": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.2.1/ks-zipextractor-v1.2.1-macos-arm64.dmg",
-          "size": 60546147,
-          "notes": "https://github.com/kslabs-apps/potli-zip/releases/tag/v1.2.1",
-          "sums": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.2.1/SHA256SUMS"
+          "version": "1.3.0",
+          "tag": "v1.3.0",
+          "date": "2026-12-20T07:24:21Z",
+          "file": "ks-zipextractor-v1.3.0-macos-arm64.dmg",
+          "url": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.3.0/ks-zipextractor-v1.3.0-macos-arm64.dmg",
+          "size": 60654699,
+          "notes": "https://github.com/kslabs-apps/potli-zip/releases/tag/v1.3.0",
+          "sums": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.3.0/SHA256SUMS"
         },
         "windows": {
-          "version": "1.2.1",
-          "tag": "v1.2.1",
-          "date": "2026-12-17T03:42:52Z",
-          "file": "ks-zipextractor-v1.2.1-windows-x64.msi",
-          "url": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.2.1/ks-zipextractor-v1.2.1-windows-x64.msi",
-          "size": 50685097,
-          "notes": "https://github.com/kslabs-apps/potli-zip/releases/tag/v1.2.1",
-          "sums": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.2.1/SHA256SUMS"
+          "version": "1.3.0",
+          "tag": "v1.3.0",
+          "date": "2026-12-20T07:24:21Z",
+          "file": "ks-zipextractor-v1.3.0-windows-x64.msi",
+          "url": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.3.0/ks-zipextractor-v1.3.0-windows-x64.msi",
+          "size": 50779495,
+          "notes": "https://github.com/kslabs-apps/potli-zip/releases/tag/v1.3.0",
+          "sums": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.3.0/SHA256SUMS"
         }
       },
       "history": [
+        {
+          "version": "1.3.0",
+          "tag": "v1.3.0",
+          "date": "2026-12-20T07:24:21Z",
+          "notes": "https://github.com/kslabs-apps/potli-zip/releases/tag/v1.3.0",
+          "sums": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.3.0/SHA256SUMS",
+          "platforms": [
+            "macos",
+            "windows"
+          ]
+        },
         {
           "version": "1.2.1",
           "tag": "v1.2.1",
           "date": "2026-12-17T03:42:52Z",
           "notes": "https://github.com/kslabs-apps/potli-zip/releases/tag/v1.2.1",
           "sums": "https://github.com/kslabs-apps/potli-zip/releases/download/v1.2.1/SHA256SUMS",
-          "platforms": [
-            "macos",
-            "windows"
-          ]
+          "platforms": []
         }
       ],
       "status": "released"
@@ -153,7 +258,66 @@
         "hi": "Rust में बना हल्का नेटिव AI कोड एडिटर (बिना Electron), जहाँ Claude, Gemini और ओपन मॉडल, क्लाउड के या आपके कंप्यूटर के, एक ही बातचीत में काम करते हैं।"
       },
       "repo": "kslabs-apps/karya-code",
-      "status": "coming-soon"
+      "status": "released",
+      "builds": {
+        "macos": {
+          "version": "1.0.5",
+          "tag": "v1.0.5",
+          "date": "2026-12-20T07:23:59Z",
+          "file": "ks-code-v1.0.5-macos-arm64.dmg",
+          "url": "https://github.com/kslabs-apps/karya-code/releases/download/v1.0.5/ks-code-v1.0.5-macos-arm64.dmg",
+          "size": 6440831,
+          "notes": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.0.5",
+          "sums": "https://github.com/kslabs-apps/karya-code/releases/download/v1.0.5/SHA256SUMS"
+        },
+        "windows": {
+          "version": "1.0.5",
+          "tag": "v1.0.5",
+          "date": "2026-12-20T07:23:59Z",
+          "file": "ks-code-v1.0.5-windows-x64.msi",
+          "url": "https://github.com/kslabs-apps/karya-code/releases/download/v1.0.5/ks-code-v1.0.5-windows-x64.msi",
+          "size": 11972608,
+          "notes": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.0.5",
+          "sums": "https://github.com/kslabs-apps/karya-code/releases/download/v1.0.5/SHA256SUMS"
+        }
+      },
+      "history": [
+        {
+          "version": "1.0.5",
+          "tag": "v1.0.5",
+          "date": "2026-12-20T07:23:59Z",
+          "notes": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.0.5",
+          "sums": "https://github.com/kslabs-apps/karya-code/releases/download/v1.0.5/SHA256SUMS",
+          "platforms": [
+            "macos",
+            "windows"
+          ]
+        },
+        {
+          "version": "1.0.4",
+          "tag": "v1.0.4",
+          "date": "2026-12-20T06:00:06Z",
+          "notes": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.0.4",
+          "sums": "https://github.com/kslabs-apps/karya-code/releases/download/v1.0.4/SHA256SUMS",
+          "platforms": []
+        },
+        {
+          "version": "1.0.3",
+          "tag": "v1.0.3",
+          "date": "2026-12-20T04:51:32Z",
+          "notes": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.0.3",
+          "sums": "https://github.com/kslabs-apps/karya-code/releases/download/v1.0.3/SHA256SUMS",
+          "platforms": []
+        },
+        {
+          "version": "1.0.1",
+          "tag": "v1.0.1",
+          "date": "2026-12-19T15:38:32Z",
+          "notes": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.0.1",
+          "sums": "https://github.com/kslabs-apps/karya-code/releases/download/v1.0.1/SHA256SUMS",
+          "platforms": []
+        }
+      ]
     },
     {
       "id": "jaiplayer",
@@ -174,59 +338,67 @@
       "repo": "kslabs-apps/jaiplayer",
       "builds": {
         "android": {
-          "version": "1.17.1",
-          "tag": "v1.17.1",
-          "date": "2026-12-18T00:53:20Z",
-          "file": "ks-jaiplayer-v1.17.1.apk",
-          "url": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/ks-jaiplayer-v1.17.1.apk",
-          "size": 3404265,
-          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1",
-          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/SHA256SUMS"
+          "version": "1.18.0",
+          "tag": "v1.18.0",
+          "date": "2026-12-19T07:32:00Z",
+          "file": "ks-jaiplayer-v1.18.0.apk",
+          "url": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.18.0/ks-jaiplayer-v1.18.0.apk",
+          "size": 3443720,
+          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.18.0",
+          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.18.0/SHA256SUMS"
         },
         "google-tv": {
-          "version": "1.17.1",
-          "tag": "v1.17.1",
-          "date": "2026-12-18T00:53:20Z",
-          "file": "ks-jaiplayer-v1.17.1-google-tv.apk",
-          "url": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/ks-jaiplayer-v1.17.1-google-tv.apk",
-          "size": 3408065,
-          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1",
-          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/SHA256SUMS"
+          "version": "1.18.0",
+          "tag": "v1.18.0",
+          "date": "2026-12-19T07:32:00Z",
+          "file": "ks-jaiplayer-v1.18.0-google-tv.apk",
+          "url": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.18.0/ks-jaiplayer-v1.18.0-google-tv.apk",
+          "size": 3447520,
+          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.18.0",
+          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.18.0/SHA256SUMS"
         },
         "windows": {
-          "version": "1.17.1",
-          "tag": "v1.17.1",
-          "date": "2026-12-18T00:53:20Z",
-          "file": "ks-jaiplayer-v1.17.1-windows-x64.msi",
-          "url": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/ks-jaiplayer-v1.17.1-windows-x64.msi",
-          "size": 83367622,
-          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1",
-          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/SHA256SUMS"
+          "version": "1.18.0",
+          "tag": "v1.18.0",
+          "date": "2026-12-19T07:32:00Z",
+          "file": "ks-jaiplayer-v1.18.0-windows-x64.msi",
+          "url": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.18.0/ks-jaiplayer-v1.18.0-windows-x64.msi",
+          "size": 83494787,
+          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.18.0",
+          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.18.0/SHA256SUMS"
         },
         "macos": {
-          "version": "1.17.1",
-          "tag": "v1.17.1",
-          "date": "2026-12-18T00:53:20Z",
-          "file": "ks-jaiplayer-v1.17.1-macos-arm64.dmg",
-          "url": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/ks-jaiplayer-v1.17.1-macos-arm64.dmg",
-          "size": 86900590,
-          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1",
-          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/SHA256SUMS"
+          "version": "1.18.0",
+          "tag": "v1.18.0",
+          "date": "2026-12-19T07:32:00Z",
+          "file": "ks-jaiplayer-v1.18.0-macos-arm64.dmg",
+          "url": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.18.0/ks-jaiplayer-v1.18.0-macos-arm64.dmg",
+          "size": 84890200,
+          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.18.0",
+          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.18.0/SHA256SUMS"
         }
       },
       "history": [
         {
-          "version": "1.17.1",
-          "tag": "v1.17.1",
-          "date": "2026-12-18T00:53:20Z",
-          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1",
-          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/SHA256SUMS",
+          "version": "1.18.0",
+          "tag": "v1.18.0",
+          "date": "2026-12-19T07:32:00Z",
+          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.18.0",
+          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.18.0/SHA256SUMS",
           "platforms": [
             "google-tv",
             "macos",
             "windows",
             "android"
           ]
+        },
+        {
+          "version": "1.17.1",
+          "tag": "v1.17.1",
+          "date": "2026-12-18T00:53:20Z",
+          "notes": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1",
+          "sums": "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/SHA256SUMS",
+          "platforms": []
         }
       ],
       "status": "released"
@@ -250,7 +422,64 @@
         "hi": "मुफ़्त, ओपन-सोर्स होम मीडिया सर्वर: इसे अपने Mac या Windows PC पर चलाएं, फिर फ़ोन और TV पर अपनी लाइब्रेरी देखें और स्ट्रीम करें।"
       },
       "repo": "kslabs-apps/griha-hub",
-      "status": "coming-soon"
+      "status": "released",
+      "builds": {
+        "macos": {
+          "version": "1.12.0",
+          "tag": "v1.12.0",
+          "date": "2026-12-19T06:31:27Z",
+          "file": "ks-streamflix-v1.12.0-server-macos-arm64.dmg",
+          "url": "https://github.com/kslabs-apps/griha-hub/releases/download/v1.12.0/ks-streamflix-v1.12.0-server-macos-arm64.dmg",
+          "size": 107574899,
+          "notes": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.12.0",
+          "sums": "https://github.com/kslabs-apps/griha-hub/releases/download/v1.12.0/SHA256SUMS"
+        },
+        "windows": {
+          "version": "1.12.0",
+          "tag": "v1.12.0",
+          "date": "2026-12-19T06:31:27Z",
+          "file": "ks-streamflix-v1.12.0-server-windows-x64.msi",
+          "url": "https://github.com/kslabs-apps/griha-hub/releases/download/v1.12.0/ks-streamflix-v1.12.0-server-windows-x64.msi",
+          "size": 111685632,
+          "notes": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.12.0",
+          "sums": "https://github.com/kslabs-apps/griha-hub/releases/download/v1.12.0/SHA256SUMS"
+        },
+        "android": {
+          "version": "1.12.0",
+          "tag": "v1.12.0",
+          "date": "2026-12-19T06:31:27Z",
+          "file": "ks-streamflix-v1.12.0.apk",
+          "url": "https://github.com/kslabs-apps/griha-hub/releases/download/v1.12.0/ks-streamflix-v1.12.0.apk",
+          "size": 5107700,
+          "notes": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.12.0",
+          "sums": "https://github.com/kslabs-apps/griha-hub/releases/download/v1.12.0/SHA256SUMS"
+        },
+        "google-tv": {
+          "version": "1.12.0",
+          "tag": "v1.12.0",
+          "date": "2026-12-19T06:31:27Z",
+          "file": "ks-streamflix-v1.12.0-google-tv.apk",
+          "url": "https://github.com/kslabs-apps/griha-hub/releases/download/v1.12.0/ks-streamflix-v1.12.0-google-tv.apk",
+          "size": 5111196,
+          "notes": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.12.0",
+          "sums": "https://github.com/kslabs-apps/griha-hub/releases/download/v1.12.0/SHA256SUMS"
+        }
+      },
+      "history": [
+        {
+          "version": "1.12.0",
+          "tag": "v1.12.0",
+          "date": "2026-12-19T06:31:27Z",
+          "notes": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.12.0",
+          "sums": "https://github.com/kslabs-apps/griha-hub/releases/download/v1.12.0/SHA256SUMS",
+          "platforms": [
+            "google-tv",
+            "macos",
+            "windows",
+            "android"
+          ]
+        }
+      ]
     },
     {
       "id": "kiran-beam",
@@ -306,17 +535,27 @@
       "repo": "kslabs-apps/kavach-vault",
       "builds": {
         "android": {
-          "version": "1.5.0",
-          "tag": "android-v1.5.0",
-          "date": "2026-12-18T00:50:08Z",
-          "file": "ks-vault-v1.5.0.apk",
-          "url": "https://github.com/kslabs-apps/kavach-vault/releases/download/android-v1.5.0/ks-vault-v1.5.0.apk",
-          "size": 8069268,
-          "notes": "https://github.com/kslabs-apps/kavach-vault/releases/tag/android-v1.5.0",
-          "sums": "https://github.com/kslabs-apps/kavach-vault/releases/download/android-v1.5.0/SHA256SUMS"
+          "version": "1.6.0",
+          "tag": "android-v1.6.0",
+          "date": "2026-12-20T07:24:18Z",
+          "file": "ks-vault-v1.6.0.apk",
+          "url": "https://github.com/kslabs-apps/kavach-vault/releases/download/android-v1.6.0/ks-vault-v1.6.0.apk",
+          "size": 8091055,
+          "notes": "https://github.com/kslabs-apps/kavach-vault/releases/tag/android-v1.6.0",
+          "sums": "https://github.com/kslabs-apps/kavach-vault/releases/download/android-v1.6.0/SHA256SUMS"
         }
       },
       "history": [
+        {
+          "version": "1.6.0",
+          "tag": "android-v1.6.0",
+          "date": "2026-12-20T07:24:18Z",
+          "notes": "https://github.com/kslabs-apps/kavach-vault/releases/tag/android-v1.6.0",
+          "sums": "https://github.com/kslabs-apps/kavach-vault/releases/download/android-v1.6.0/SHA256SUMS",
+          "platforms": [
+            "android"
+          ]
+        },
         {
           "version": "1.5.0",
           "tag": "android-v1.5.0",
@@ -346,26 +585,34 @@
       "repo": "kslabs-apps/dhan-khata",
       "builds": {
         "android": {
-          "version": "0.6.0",
-          "tag": "v0.6.0",
-          "date": "2026-12-17T03:02:12Z",
-          "file": "ks-expense-manager-v0.6.0.apk",
-          "url": "https://github.com/kslabs-apps/dhan-khata/releases/download/v0.6.0/ks-expense-manager-v0.6.0.apk",
-          "size": 9963498,
-          "notes": "https://github.com/kslabs-apps/dhan-khata/releases/tag/v0.6.0",
-          "sums": "https://github.com/kslabs-apps/dhan-khata/releases/download/v0.6.0/SHA256SUMS"
+          "version": "0.7.0",
+          "tag": "android-v0.7.0",
+          "date": "2026-12-20T07:13:28Z",
+          "file": "ks-expense-manager-v0.7.0.apk",
+          "url": "https://github.com/kslabs-apps/dhan-khata/releases/download/android-v0.7.0/ks-expense-manager-v0.7.0.apk",
+          "size": 9969117,
+          "notes": "https://github.com/kslabs-apps/dhan-khata/releases/tag/android-v0.7.0",
+          "sums": "https://github.com/kslabs-apps/dhan-khata/releases/download/android-v0.7.0/SHA256SUMS"
         }
       },
       "history": [
+        {
+          "version": "0.7.0",
+          "tag": "android-v0.7.0",
+          "date": "2026-12-20T07:13:28Z",
+          "notes": "https://github.com/kslabs-apps/dhan-khata/releases/tag/android-v0.7.0",
+          "sums": "https://github.com/kslabs-apps/dhan-khata/releases/download/android-v0.7.0/SHA256SUMS",
+          "platforms": [
+            "android"
+          ]
+        },
         {
           "version": "0.6.0",
           "tag": "v0.6.0",
           "date": "2026-12-17T03:02:12Z",
           "notes": "https://github.com/kslabs-apps/dhan-khata/releases/tag/v0.6.0",
           "sums": "https://github.com/kslabs-apps/dhan-khata/releases/download/v0.6.0/SHA256SUMS",
-          "platforms": [
-            "android"
-          ]
+          "platforms": []
         }
       ],
       "status": "released"
@@ -380,36 +627,52 @@
       ],
       "stack": "Kotlin · Compose",
       "tagline": {
-        "en": "Offline Ludo for two to four players and the computer, with no ads and no internet permission.",
-        "hi": "दो से चार खिलाड़ियों और कंप्यूटर के साथ ऑफ़लाइन लूडो, बिना विज्ञापन और बिना इंटरनेट की इजाज़त के।"
+        "en": "Ludo for two to four players and the computer, with no ads. 100% offline gameplay · optional update check.",
+        "hi": "दो से चार खिलाड़ियों और कंप्यूटर के साथ लूडो, बिना विज्ञापन के। खेल 100% ऑफ़लाइन · अपडेट की जांच आपकी मर्ज़ी से।"
       },
       "repo": "kslabs-apps/pachisi-ludo",
       "builds": {
         "android": {
-          "version": "1.0.0",
-          "tag": "v1.0.0",
-          "date": "2026-12-17T02:45:50Z",
-          "file": "ks-ludo-v1.0.0.apk",
-          "url": "https://github.com/kslabs-apps/pachisi-ludo/releases/download/v1.0.0/ks-ludo-v1.0.0.apk",
-          "size": 1671979,
-          "notes": "https://github.com/kslabs-apps/pachisi-ludo/releases/tag/v1.0.0",
-          "sums": "https://github.com/kslabs-apps/pachisi-ludo/releases/download/v1.0.0/SHA256SUMS"
+          "version": "1.2.0",
+          "tag": "v1.2.0",
+          "date": "2026-12-20T06:46:41Z",
+          "file": "ks-ludo-v1.2.0.apk",
+          "url": "https://github.com/kslabs-apps/pachisi-ludo/releases/download/v1.2.0/ks-ludo-v1.2.0.apk",
+          "size": 1761422,
+          "notes": "https://github.com/kslabs-apps/pachisi-ludo/releases/tag/v1.2.0",
+          "sums": "https://github.com/kslabs-apps/pachisi-ludo/releases/download/v1.2.0/SHA256SUMS"
         }
       },
       "history": [
+        {
+          "version": "1.2.0",
+          "tag": "v1.2.0",
+          "date": "2026-12-20T06:46:41Z",
+          "notes": "https://github.com/kslabs-apps/pachisi-ludo/releases/tag/v1.2.0",
+          "sums": "https://github.com/kslabs-apps/pachisi-ludo/releases/download/v1.2.0/SHA256SUMS",
+          "platforms": [
+            "android"
+          ]
+        },
+        {
+          "version": "1.1.0",
+          "tag": "v1.1.0",
+          "date": "2026-12-18T01:22:34Z",
+          "notes": "https://github.com/kslabs-apps/pachisi-ludo/releases/tag/v1.1.0",
+          "sums": "https://github.com/kslabs-apps/pachisi-ludo/releases/download/v1.1.0/SHA256SUMS",
+          "platforms": []
+        },
         {
           "version": "1.0.0",
           "tag": "v1.0.0",
           "date": "2026-12-17T02:45:50Z",
           "notes": "https://github.com/kslabs-apps/pachisi-ludo/releases/tag/v1.0.0",
           "sums": "https://github.com/kslabs-apps/pachisi-ludo/releases/download/v1.0.0/SHA256SUMS",
-          "platforms": [
-            "android"
-          ]
+          "platforms": []
         }
       ],
       "status": "released"
     }
   ],
-  "updated": "2026-12-18T01:16:11.336Z"
+  "updated": "2026-12-20T08:01:42.114Z"
 }

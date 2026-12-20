@@ -1,3 +1,7 @@
+# 2026-12-20
+
+* **Update**: [Progress](progress.md): the checkpoint of the releases with the updater (D67); `site/apps.json`, the fallback list, has today's versions.
+
 # 2026-12-16
 
 * **Update**: [Versioning and signing](versioning-signing.md#production-secrets), [Release cycle](release-cycle.md), [Cross-repository relationships](cross-repo.md), [Rule architecture](rule-architecture.md): `scripts/sync-prod-secrets.sh` (owner only) puts production secrets into each repository's environment `production`, limited to `main` and the release tags; the workflow templates use a production secret only in a job of that environment and call ks-utility at `@release`; `suite-status` reads `@release`. The template's `notify-site` job is gone: ks-utility's publish job tells the site ([Landing page](landing-page.md)).

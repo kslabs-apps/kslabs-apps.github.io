@@ -7,7 +7,13 @@ tags: [plan, progress, tracker]
 
 # Progress
 
-Updated 2026-12-14. How it is kept: [Working method](working-method.md).
+Updated 2026-12-20. How it is kept: [Working method](working-method.md).
+
+## Checkpoint, 2026-12-20: the updater (D67) is released in every app
+
+- All on `ks-utility v0.33.1`: Karya Code 1.0.5, Agni Forge 0.7.0, Garuda Downloader 0.8.0, Potli Zip 1.3.0, Dhan Khata 0.7.0, Kavach Vault 1.6.0, Pachisi Ludo 1.2.0. The site's `updates.json` offers them.
+- Next: Karya Code 1.1 (four draft pull requests), then its optional helpers for the computer and the browser (designs first).
+- Known: the last check of a release calls an app that has Android releases only "marked latest" (Kavach Vault); the release itself is right. On Windows, Karya Code does not open again by itself after its update. `collect-apps.mjs` needs `GITHUB_TOKEN` when run by hand: without it the hourly limit ends it half way and cards lose their status.
 
 ## Checkpoint, 2026-12-14 (13:10 IST): `KS JaiPlayer 1.16.2` and `KS Download Manager 0.6.5` released and verified
 
