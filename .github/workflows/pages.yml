@@ -32,6 +32,7 @@ jobs:
       contents: read
     outputs:
       changed: ${{ steps.compare.outputs.changed }}
+      manifest: ${{ steps.manifest.outputs.base64 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -72,6 +73,11 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+      # The manifest for the commit job below (D73), as base64: at most 64 KB, far below a job output's limit.
+      - name: Hand updates.json to the commit job
+        id: manifest
+        shell: bash
+        run: echo "base64=$(base64 -w0 site/updates.json)" >> "$GITHUB_OUTPUT"
       # index.html links its CSS and JavaScript as file?v=__VERSION__, and app.js asks
       # for its data files the same way. Each deploy puts the commit id there, so
       # browsers never mix files from different deploys (the run number: a scheduled run can
@@ -83,6 +89,39 @@ jobs:
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
+
+  # D73: the in-app updaters' fallback reads updates.json from this repository through GitHub's CDN
+  # (raw.githubusercontent.com/kslabs-apps/kslabs-apps.github.io/main/site/updates.json), so the file is
+  # committed to main whenever a deploy changes it. This job alone may write, and it commits ONLY
+  # site/updates.json, with [skip ci]: anything else staged, or a body that is not JSON, stops it.
+  # A commit made with the workflow's token starts no workflow, and [skip ci] says so for anyone reading.
+  commit-manifest:
+    needs: build
+    if: needs.build.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Commit site/updates.json only
+        shell: bash
+        env:
+          MANIFEST: ${{ needs.build.outputs.manifest }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$MANIFEST" | base64 -d > "$RUNNER_TEMP/updates.json"
+          node -e 'const s=require("fs").readFileSync(process.argv[1],"utf8"); if (s.length > 65536) throw new Error("too large"); JSON.parse(s)' "$RUNNER_TEMP/updates.json"
+          if [ -n "$(git status --porcelain)" ]; then echo "::error::the checkout is not clean"; exit 1; fi
+          cp "$RUNNER_TEMP/updates.json" site/updates.json
+          git add -- site/updates.json
+          staged="$(git diff --cached --name-only)"
+          if [ -z "$staged" ]; then echo "updates.json is unchanged."; exit 0; fi
+          if [ "$staged" != "site/updates.json" ]; then echo "::error::only site/updates.json may be committed, not: $staged"; exit 1; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "chore(site): updates.json for the in-app updaters [skip ci]"
+          git push origin HEAD:main
 
   deploy:
     needs: build
