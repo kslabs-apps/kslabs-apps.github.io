@@ -15,7 +15,7 @@
   "utility": {
     "id": "ks-utility",
     "name": "ks-utility",
-    "repo": "kslabs-apps/ks-utility",
+    "repo": "kslabs-apps/ks-core",
     "kind": "utility",
     "state": "active",
     "platforms": ["android", "google-tv", "macos", "windows", "chrome"],

@@ -91,10 +91,10 @@ jobs:
       # stopped by it at tag time. Every stack, Kotlin or Tauri or Rust.
       - name: ks-suite-check
         run: |
-          newest=$(git ls-remote --tags --refs https://github.com/kslabs-apps/ks-utility.git 'v*' | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          newest=$(git ls-remote --tags --refs https://github.com/kslabs-apps/ks-core.git 'v*' | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
           [ -n "$newest" ] || { echo "::error::could not read ks-utility's tags"; exit 1; }
-          newest_commit=$(git ls-remote https://github.com/kslabs-apps/ks-utility.git "refs/tags/$newest^{}" | awk '{print $1}')
-          git clone -q --depth 1 --branch "$newest" -c advice.detachedHead=false https://github.com/kslabs-apps/ks-utility.git "$RUNNER_TEMP/ks-utility-newest"
+          newest_commit=$(git ls-remote https://github.com/kslabs-apps/ks-core.git "refs/tags/$newest^{}" | awk '{print $1}')
+          git clone -q --depth 1 --branch "$newest" -c advice.detachedHead=false https://github.com/kslabs-apps/ks-core.git "$RUNNER_TEMP/ks-utility-newest"
           node "$RUNNER_TEMP/ks-utility-newest/typescript/tools/suite-check.mjs" . --newest "$newest" --newest-commit "$newest_commit"
       - name: Detect stack
         id: meta

@@ -195,7 +195,7 @@ const NEW_NAMES = {
   "ks-expense-manager": ["Dhan Khata", "kslabs-apps/dhan-khata"],
   "ks-code": ["Karya Code", "kslabs-apps/karya-code"],
   "ks-ludo": ["Pachisi Ludo", "kslabs-apps/pachisi-ludo"],
-  "ks-utility": ["ks-utility", "kslabs-apps/ks-utility"],
+  "ks-utility": ["ks-utility", "kslabs-apps/ks-core"],
 };
 
 test("registry: every entry has its KS Labs name and repository; the root and the private repository keep theirs", () => {
@@ -229,7 +229,7 @@ test("registry.mjs command line answers for the shell scripts and exits 1 for an
 test("gh-ks.sh resolves an id through the registry and uses the kumasumit login for kslabs-apps", () => {
   const resolve = (arg) => spawnSync(join(ROOT, "scripts/gh-ks.sh"), [arg, "repo", "view"], { encoding: "utf8", env: { ...process.env, KS_GH_RESOLVE_ONLY: "1" } }).stdout.trim();
   assert.equal(resolve("ks-forge"), "kumasumit kslabs-apps/agni-forge");
-  assert.equal(resolve("ks-utility"), "kumasumit kslabs-apps/ks-utility");
+  assert.equal(resolve("ks-utility"), "kumasumit kslabs-apps/ks-core");
   assert.equal(resolve("kslabs-apps/jaiplayer"), "kumasumit kslabs-apps/jaiplayer");
   assert.equal(resolve("ks-suite"), "kumasumit kslabs-apps/kslabs-apps.github.io");
   assert.equal(resolve("ks-suite-private"), "kumasumit kumasumit/ks-suite-private");
@@ -245,7 +245,7 @@ test("bootstrap.sh clones every non-planned registry entry from its own reposito
     writeFileSync(join(tmp, "suite-registry.json"), readFileSync(join(ROOT, "suite-registry.json")));
     const res = spawnSync("bash", [join(tmp, "scripts/bootstrap.sh"), "--dry-run"], { encoding: "utf8", env: { ...process.env, KS_PRIVATE_DIR: join(tmp, "none") } });
     assert.equal(res.status, 0, res.stderr);
-    assert.match(res.stdout, /DRY-RUN: git clone https:\/\/github\.com\/kslabs-apps\/ks-utility\.git .*\/ks-utility$/m);
+    assert.match(res.stdout, /DRY-RUN: git clone https:\/\/github\.com\/kslabs-apps\/ks-core\.git .*\/ks-utility$/m);
     assert.match(res.stdout, /DRY-RUN: git clone --recursive https:\/\/github\.com\/kslabs-apps\/potli-zip\.git .*\/ks-zipextractor$/m);
     assert.match(res.stdout, /DRY-RUN: git clone https:\/\/github\.com\/kslabs-apps\/garuda-downloader\.git .*\/ks-download-manager$/m);
     assert.match(res.stdout, /DRY-RUN: git clone https:\/\/github\.com\/kslabs-apps\/karya-code\.git .*\/ks-code$/m);
@@ -261,7 +261,7 @@ test("new-app helpers: title-case names and the registry's addresses", () => {
   assert.equal(titleCase("pachisi-ludo"), "Pachisi Ludo");
   assert.deepEqual(githubNames({ github: { org: "o" }, utility: { repo: "o/ks-utility" } }, "x"), { repo: "o/x", utility: "o/ks-utility", utilityUrl: "https://github.com/o/ks-utility.git" });
   assert.deepEqual(githubNames(JSON.parse(readFileSync(join(ROOT, "suite-registry.json"), "utf8")), "new-one"),
-    { repo: "kslabs-apps/new-one", utility: "kslabs-apps/ks-utility", utilityUrl: "https://github.com/kslabs-apps/ks-utility.git" });
+    { repo: "kslabs-apps/new-one", utility: "kslabs-apps/ks-core", utilityUrl: "https://github.com/kslabs-apps/ks-core.git" });
   const run = (...a) => spawnSync(process.execPath, [join(ROOT, "scripts/new-app.mjs"), ...a], { encoding: "utf8" });
   assert.equal(run("ks-x", "--kind", "kotlin", "--platforms", "android", "--prefix", "XX", "--slug", "Bad Slug", "--dry-run").status, 2);
 });
@@ -287,7 +287,7 @@ test("no root script builds a GitHub name from an id by hand: only the registry 
   for (const rel of files.filter((f) => !siteScripts(f))) {
     const txt = readFileSync(join(ROOT, rel), "utf8");
     for (const m of txt.matchAll(/(?:kumasumit|kslabs-apps)\/[\w${}.-]+/g)) {
-      assert.match(m[0], /^(?:kumasumit\/ks-suite-private|kslabs-apps\/(?:ks-utility(?:\.git)?|kslabs-apps\.github\.io))$/, `${rel}: ${m[0]} is a hand-written GitHub name`);
+      assert.match(m[0], /^(?:kumasumit\/ks-suite-private|kslabs-apps\/(?:ks-(?:core|utility)(?:\.git)?|kslabs-apps\.github\.io))$/, `${rel}: ${m[0]} is a hand-written GitHub name`);
     }
   }
 });

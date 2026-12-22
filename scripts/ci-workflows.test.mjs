@@ -65,14 +65,14 @@ test("templates and root workflows: a production secret only in a job with envir
       assert.doesNotMatch(text, /secrets\s*\[|toJSON\(\s*secrets/i, `${f} ${name}: secrets are named one by one`);
       const used = [...text.matchAll(/secrets\.([A-Za-z0-9_]+)/g)].map((m) => m[1]).filter((n) => n !== "GITHUB_TOKEN" && !n.startsWith("DEV_"));
       if (used.length) { holders++; assert.match(text, /^    environment: production(?: #.*)?$/m, `${f} ${name} uses ${used.join(", ")}`); }
-      if (/secrets: inherit/.test(text)) assert.match(text, /^    uses: kslabs-apps\/ks-utility\/\.github\/workflows\//m, `${f} ${name}: inherit only for ks-utility's shared workflows`);
+      if (/secrets: inherit/.test(text)) assert.match(text, /^    uses: kslabs-apps\/ks-(?:core|utility)\/\.github\/workflows\//m, `${f} ${name}: inherit only for ks-utility's shared workflows`);
     }
   }
   assert.ok(holders >= 1, "push-tags was looked at");
 });
 
 test("templates: ks-utility's workflows and actions are called at @release", () => {
-  const calls = WORKFLOWS.flatMap((f) => [...noComments(read(f)).matchAll(/uses:\s*(\S*\/ks-utility\/\S+)/g)].map((m) => [f, m[1]]));
+  const calls = WORKFLOWS.flatMap((f) => [...noComments(read(f)).matchAll(/uses:\s*(\S*\/ks-(?:core|utility)\/\S+)/g)].map((m) => [f, m[1]]));
   assert.ok(calls.length);
-  for (const [f, u] of calls) assert.match(u, /^kslabs-apps\/ks-utility\/\.github\/\S+@release$/, f);
+  for (const [f, u] of calls) assert.match(u, /^kslabs-apps\/ks-(?:core|utility)\/\.github\/\S+@release$/, f);
 });
