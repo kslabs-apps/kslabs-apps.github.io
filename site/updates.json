@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-22T13:36:33.225Z",
+  "generated": "2026-12-22T19:19:38.671Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -178,30 +178,33 @@
     "kavach-vault": {
       "app": {
         "android": {
-          "version": "1.6.0",
-          "tag": "android-v1.6.0",
-          "asset": "ks-vault-v1.6.0.apk",
-          "sha256": "811ea25c10bad334d9693443a67818eadc1910518a5787a2b9575545241c94c2"
+          "version": "1.7.0",
+          "tag": "android-v1.7.0",
+          "asset": "ks-vault-v1.7.0.apk",
+          "sha256": "e10929812d11cde28412477f7c909b6b195ab61f03e15a49782c21ac156cc9ee"
         }
       },
       "summary": [
-        "Check for updates"
+        "Logins, CSV/JSON import & export, and duplicate protection",
+        "Backward-compatible backups",
+        "Desktop foundation & ks-core"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/kavach-vault/releases/tag/android-v1.6.0"
+      "notesUrl": "https://github.com/kslabs-apps/kavach-vault/releases/tag/android-v1.7.0"
     },
     "dhan-khata": {
       "app": {
         "android": {
-          "version": "0.7.0",
-          "tag": "android-v0.7.0",
-          "asset": "ks-expense-manager-v0.7.0.apk",
-          "sha256": "13c81c5527c73bb1b441e3f9457305d1ba999db10d97b8e6f622756ec3220d0b"
+          "version": "0.8.0",
+          "tag": "android-v0.8.0",
+          "asset": "ks-expense-manager-v0.8.0.apk",
+          "sha256": "00d0ee735043b98fd591fc0e4fa6ac44c936123402e05153e968c8a8c5931eba"
         }
       },
       "summary": [
-        "Check for updates"
+        "Duplicate-free import & sync IDs",
+        "Desktop foundation & ks-core"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/dhan-khata/releases/tag/android-v0.7.0"
+      "notesUrl": "https://github.com/kslabs-apps/dhan-khata/releases/tag/android-v0.8.0"
     },
     "pachisi-ludo": {
       "app": {
