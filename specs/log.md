@@ -1,3 +1,7 @@
+# 2026-12-22
+
+* **Update**: [Landing page](landing-page.md) (D73): `collect-apps.mjs` and `count-downloads.mjs` take `GITHUB_TOKEN` or `GH_TOKEN` and stop before any request without one; `suite-pulse.mjs` skips its GitHub radar instead of asking anonymously.
+
 # 2026-12-20
 
 * **Update**: [Progress](progress.md): the checkpoint of the releases with the updater (D67); `site/apps.json`, the fallback list, has today's versions.
