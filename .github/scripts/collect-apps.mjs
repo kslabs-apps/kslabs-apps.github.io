@@ -25,12 +25,14 @@
 //    chrome platform are left out. A repository whose releases cannot be read keeps its entry from the previous copy
 //    (the file itself, or KS_PREVIOUS_UPDATES, the live copy); without one the app is left out.
 // A failed GitHub call never empties the page: what cannot be read keeps its fallback.
-// No dependencies; needs Node 20+. GITHUB_TOKEN (optional) raises the API rate limit.
+// No dependencies; needs Node 20+. Needs GITHUB_TOKEN or GH_TOKEN (D73): without one it stops before any request,
+// unless KS_GITHUB_API is a local stub.
 
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { MissingGithubToken, requireGithubToken } from "./github-token.mjs";
 
 const FILE = process.argv[2] || "site/apps.json";
 const OWNER = process.env.KS_OWNER || "kslabs-apps";
@@ -40,7 +42,18 @@ const REGISTRY = process.env.KS_REGISTRY || fileURLToPath(new URL("../../suite-r
 const HISTORY = 8; // releases kept per app for the store's version history
 
 const headers = { Accept: "application/vnd.github+json", "User-Agent": "kslabs-pages" };
-if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+// Only when run as a program: the tests import functions from this file.
+const RUN = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+if (RUN) {
+  try {
+    const token = requireGithubToken(".github/scripts/collect-apps.mjs", API);
+    if (token) headers.Authorization = `Bearer ${token}`;
+  } catch (e) {
+    if (!(e instanceof MissingGithubToken)) throw e;
+    console.error(e.message);
+    process.exit(2);
+  }
+}
 
 const warn = (msg) => console.log(`::warning::${msg}`);
 

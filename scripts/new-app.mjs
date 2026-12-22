@@ -71,7 +71,7 @@ export function titleCase(slug) {
 
 /** The GitHub names of a new app: its repository, ks-utility and the clone address of ks-utility, from the registry. */
 export function githubNames(reg, slug) {
-  const org = reg?.github?.org || (reg?.utility?.repo || "kslabs-apps/ks-utility").split("/")[0];
+  const org = reg?.github?.org || (reg?.utility?.repo || "kslabs-apps/ks-core").split("/")[0];
   const utility = reg?.utility?.repo || `${org}/ks-utility`;
   return { repo: `${org}/${slug}`, utility, utilityUrl: `https://github.com/${utility}.git` };
 }

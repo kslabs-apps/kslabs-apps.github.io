@@ -209,14 +209,32 @@ test("updates.json: generated keeps its old value when nothing else changed, so 
   assert.equal(manifestText({ a: 1 }, { generated: "G", apps: { a: 1 } }, "N").includes('"generated": "G"'), true);
 });
 
-test("pages.yml deploys updates.json and a scheduled run compares it too, ignoring generated; the file is generated, not committed", () => {
+test("pages.yml deploys updates.json and a scheduled run compares it too, ignoring generated; only the workflow commits it", () => {
   const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
   const y = read(".github/workflows/pages.yml");
   assert.match(y, /delete d\.generated/);
   assert.match(y, /LIVE_UPDATES: \$\{\{ steps\.pages\.outputs\.base_url \}\}\/updates\.json/);
   assert.match(y, /site\/updates\.json/);
   assert.match(y, /path: site\n/, "the whole site/ folder is uploaded");
-  assert.match(read(".gitignore"), /^\/site\/updates\.json$/m);
+  assert.doesNotMatch(read(".gitignore"), /^\/?site\/updates\.json$/m, "the CDN fallback (D73) needs it in main");
+});
+
+test("pages.yml: one job may write, and it commits only site/updates.json with [skip ci] (D73)", () => {
+  const y = readFileSync(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
+  const jobs = y.slice(y.indexOf("\njobs:"));
+  const job = (name) => { const i = jobs.indexOf(`\n  ${name}:\n`); const rest = jobs.slice(i + 1); const next = rest.slice(1).search(/\n  [a-z-]+:\n/); return next < 0 ? rest : rest.slice(0, next + 1); };
+  assert.match(y.slice(0, y.indexOf("\njobs:")), /\npermissions:\n  contents: read\n/, "the workflow default stays read-only");
+  assert.equal([...y.matchAll(/contents: write/g)].length, 1, "one job only");
+  const commit = job("commit-manifest");
+  assert.match(commit, /permissions:\n      contents: write\n/);
+  assert.match(commit, /if: needs\.build\.outputs\.changed == 'true' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(commit, /git add -- site\/updates\.json\n/);
+  assert.match(commit, /if \[ "\$staged" != "site\/updates\.json" \]; then .*exit 1; fi/);
+  assert.match(commit, /commit -m "[^"]*\[skip ci\]"/);
+  assert.match(commit, /git push origin HEAD:main\n/);
+  assert.doesNotMatch(commit, /git add (-A|\.|--all)|git commit -a|--force|-f /);
+  assert.match(commit, /JSON\.parse/);
+  assert.match(job("build"), /permissions:\n      contents: read\n/);
 });
 
 test("issue ids are left out of the summary", () => {

@@ -65,6 +65,6 @@ test("the CI radar asks GitHub for the repository the registry names, by owner/n
   const byId = Object.fromEntries(loadPulseTargets().map((t) => [t.id, t.githubRepo]));
   assert.equal(byId["ks-suite"], "kslabs-apps/kslabs-apps.github.io");
   assert.equal(byId["ks-forge"], "kslabs-apps/agni-forge");
-  assert.equal(byId["ks-utility"], "kslabs-apps/ks-utility");
+  assert.equal(byId["ks-utility"], "kslabs-apps/ks-core");
   assert.equal(byId["ks-suite-private"] ?? null, null, "the private repository is never asked");
 });

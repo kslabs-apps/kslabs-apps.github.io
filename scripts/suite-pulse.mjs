@@ -12,6 +12,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { githubToken, isLoopbackApi } from "../.github/scripts/github-token.mjs";
 import {
   ROOT,
   detectWorkflowRef,
@@ -191,8 +192,8 @@ function inspectLocal(target, newestTag, tags) {
 }
 
 function resolveGhToken() {
-  if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN.trim();
-  if (process.env.GH_TOKEN) return process.env.GH_TOKEN.trim();
+  const fromEnv = githubToken();
+  if (fromEnv) return fromEnv;
   try {
     const tok = execFileSync("gh", ["auth", "token", "-u", OWNER], {
       encoding: "utf8",
@@ -200,7 +201,7 @@ function resolveGhToken() {
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
     if (tok) return tok;
-  } catch { /* fall back to unauthenticated */ }
+  } catch { /* no token: the GitHub part is skipped (D73), never asked anonymously */ }
   return null;
 }
 
@@ -372,7 +373,7 @@ function renderText(report, opts) {
 
   // GitHub Actions Radar
   if (!opts.offline) {
-    out.push(`GitHub Actions Radar${report.hasToken ? "" : " (no gh token — unauthenticated)"}:`);
+    out.push(`GitHub Actions Radar${report.hasToken ? "" : " (skipped: no GitHub token; set GITHUB_TOKEN or GH_TOKEN, or run gh auth login)"}:`);
     const okRepos = [];
     for (const r of githubRepos) {
       const ci = r.ci;
@@ -423,7 +424,8 @@ export async function main(argv = []) {
   const nowMs = Date.now();
 
   const ciMap = new Map();
-  if (!opts.offline) {
+  // D73: never an anonymous request (60 an hour for the whole network); without a token the radar is skipped.
+  if (!opts.offline && (token || isLoopbackApi(API_BASE))) {
     const ghTargets = targets.filter((t) => t.githubRepo);
     const results = await Promise.all(
       ghTargets.map(async (t) => [t.id, await fetchRepoPulse(t.githubRepo, token, nowMs, opts.stuckMins)])

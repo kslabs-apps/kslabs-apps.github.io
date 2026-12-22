@@ -3,14 +3,22 @@
 //   node scripts/count-downloads.mjs [--json]
 //
 // Reads the apps from suite-registry.json (planned apps have no repository yet and are left out) and every published release from the GitHub releases API
-// (read only). No dependencies; needs Node 20+. GITHUB_TOKEN (optional) raises the API rate limit.
+// (read only). No dependencies; needs Node 20+. Needs GITHUB_TOKEN or GH_TOKEN (D73): without one it stops before any request.
 // A failed call stops the run: partial totals are never printed.
 
 import { loadRegistry } from "./registry.mjs";
+import { MissingGithubToken, requireGithubToken } from "../.github/scripts/github-token.mjs";
 
-const API = "https://api.github.com";
+const API = process.env.KS_GITHUB_API || "https://api.github.com"; // the tests point it at a local stub
 const headers = { Accept: "application/vnd.github+json", "User-Agent": "ks-suite-downloads" };
-if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+try {
+  const token = requireGithubToken("scripts/count-downloads.mjs", API);
+  if (token) headers.Authorization = `Bearer ${token}`;
+} catch (e) {
+  if (!(e instanceof MissingGithubToken)) throw e;
+  console.error(e.message);
+  process.exit(2);
+}
 
 const PLATFORMS = ["android", "google-tv", "macos-arm64", "macos-x64", "macos", "windows", "chrome"];
 const LABELS = ["Android", "Google TV", "mac arm64", "mac x64", "mac all", "Windows", "Chrome"];
