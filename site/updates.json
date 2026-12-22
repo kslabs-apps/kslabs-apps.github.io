@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-22T19:19:38.671Z",
+  "generated": "2026-12-22T19:30:17.334Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -128,52 +128,52 @@
     "griha-hub": {
       "client": {
         "android": {
-          "version": "1.12.0",
-          "tag": "v1.12.0",
-          "asset": "ks-streamflix-v1.12.0.apk",
-          "sha256": "2c5149a9e506023bd9ca588f37e84dd84d7125c0a62c38773dc95255c85fc87b"
+          "version": "1.13.0",
+          "tag": "v1.13.0",
+          "asset": "ks-streamflix-v1.13.0.apk",
+          "sha256": "188b55e188468d72ac43ae962687a9a8efd2f66392badf8a62bacf9f9a32ed54"
         },
         "google-tv": {
-          "version": "1.12.0",
-          "tag": "v1.12.0",
-          "asset": "ks-streamflix-v1.12.0-google-tv.apk",
-          "sha256": "277953714ca3781b201b987c88b11853950b015c2dac732d306cd8f72db40ab3"
+          "version": "1.13.0",
+          "tag": "v1.13.0",
+          "asset": "ks-streamflix-v1.13.0-google-tv.apk",
+          "sha256": "ae15a1439ecd76d24144d8d31dad5b42fa171b190553a74da676c9d098a95de0"
         },
         "macos": {
-          "version": "1.12.0",
-          "tag": "v1.12.0",
-          "asset": "ks-streamflix-v1.12.0-macos-arm64.dmg",
-          "sha256": "38b6e74198b1435a67bbba725e53403363fed775da9740d959bc3528cef73c40"
+          "version": "1.13.0",
+          "tag": "v1.13.0",
+          "asset": "ks-streamflix-v1.13.0-macos-arm64.dmg",
+          "sha256": "7e3a9e916fdebcaf3f3ed846fe289a52a9fe4e0942befd0d21b1c1ff8d47cdc9"
         },
         "windows": {
-          "version": "1.12.0",
-          "tag": "v1.12.0",
-          "asset": "ks-streamflix-v1.12.0-windows-x64.msi",
-          "sha256": "310dde42eb9faaed5b35ec05762fbd6d6ea2cf751f113eddacfb6ffada32469a"
+          "version": "1.13.0",
+          "tag": "v1.13.0",
+          "asset": "ks-streamflix-v1.13.0-windows-x64.msi",
+          "sha256": "ee50d9515e078e211a073ba4c208e303ada44b0be241b701b952909e003a7cd4"
         }
       },
       "server": {
         "macos": {
-          "version": "1.12.0",
-          "tag": "v1.12.0",
-          "asset": "ks-streamflix-v1.12.0-server-macos-arm64.dmg",
-          "sha256": "5fe51968c46346fa8a6508605e6dc3559983d2bf6c8a75e43f48163b5255959e"
+          "version": "1.13.0",
+          "tag": "v1.13.0",
+          "asset": "ks-streamflix-v1.13.0-server-macos-arm64.dmg",
+          "sha256": "b6f9f6f596ea683e3c0f088ae65959ba9fa1b207f6d617ae1d17c02f3b3b5e49"
         },
         "windows": {
-          "version": "1.12.0",
-          "tag": "v1.12.0",
-          "asset": "ks-streamflix-v1.12.0-server-windows-x64.msi",
-          "sha256": "bbc1c47b3c2aec6568319e464a87ecb80d841d91ff59273a881b98073d9d9d32"
+          "version": "1.13.0",
+          "tag": "v1.13.0",
+          "asset": "ks-streamflix-v1.13.0-server-windows-x64.msi",
+          "sha256": "ae356558eec86a5b989a54324d371f322fe5435da4b152842e798c463d294d29"
         }
       },
       "summary": [
-        "New name: Griha Hub",
-        "Install this version once by hand",
-        "On a Mac",
-        "On Windows",
-        "Smaller windows on a Retina Mac"
+        "Circular profiles & boxed Settings",
+        "Encrypted offline downloads",
+        "Complete .ksbackup export & safe data clearing",
+        "Lower idle CPU & faster server responses",
+        "Zero-403 updater & ks-core"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.12.0"
+      "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.13.0"
     },
     "kavach-vault": {
       "app": {
