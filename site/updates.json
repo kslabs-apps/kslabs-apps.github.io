@@ -1,0 +1,225 @@
+{
+  "schema": 1,
+  "generated": "2026-12-22T13:36:33.225Z",
+  "apps": {
+    "agni-forge": {
+      "app": {
+        "macos": {
+          "version": "0.7.0",
+          "tag": "v0.7.0",
+          "asset": "ks-forge-v0.7.0-macos-arm64.dmg",
+          "sha256": "9c1500fb15da319310e15691beed7642a4eb3039f9dff6c2e4e1f07b99eacaf9"
+        },
+        "windows": {
+          "version": "0.7.0",
+          "tag": "v0.7.0",
+          "asset": "ks-forge-v0.7.0-windows-x64-setup.exe",
+          "sha256": "261ca13df32386aaf0a12cd675d16ae7fd2a0d438e7a4fcd21d87980ddd2de90"
+        }
+      },
+      "summary": [
+        "Updates you control",
+        "Safer updates",
+        "A running command is still safe",
+        "Install always ends the app"
+      ],
+      "notesUrl": "https://github.com/kslabs-apps/agni-forge/releases/tag/v0.7.0"
+    },
+    "garuda-downloader": {
+      "app": {
+        "macos": {
+          "version": "0.8.0",
+          "tag": "v0.8.0",
+          "asset": "ks-download-manager-v0.8.0-macos-arm64.dmg",
+          "sha256": "fc5ec8c67ec0a7dfc49043770c6e45a56790c9f85d0cbb0e7f266a44774bedaf"
+        },
+        "windows": {
+          "version": "0.8.0",
+          "tag": "v0.8.0",
+          "asset": "ks-download-manager-v0.8.0-windows-x64-setup.exe",
+          "sha256": "120d6cd1719a25c3a2f8b3bc06bb411df3c4bddf72422b71d4a59e7cd10e6853"
+        }
+      },
+      "summary": [
+        "Updates you control",
+        "Safer updates"
+      ],
+      "notesUrl": "https://github.com/kslabs-apps/garuda-downloader/releases/tag/v0.8.0"
+    },
+    "potli-zip": {
+      "app": {
+        "macos": {
+          "version": "1.3.0",
+          "tag": "v1.3.0",
+          "asset": "ks-zipextractor-v1.3.0-macos-arm64.dmg",
+          "sha256": "c2312dca0a247883902917201110254d8c5de1f57364615ac3159d5066d146ed"
+        },
+        "windows": {
+          "version": "1.3.0",
+          "tag": "v1.3.0",
+          "asset": "ks-zipextractor-v1.3.0-windows-x64.msi",
+          "sha256": "132f1c7fbbb37a3b1ef03e7a5d77f585417e3df7b40eee01dd1c86c42bb9be30"
+        }
+      },
+      "summary": [
+        "Updates that ask first",
+        "Safer updates on a Mac",
+        "Smoother updates on Windows",
+        "Install always closes the app"
+      ],
+      "notesUrl": "https://github.com/kslabs-apps/potli-zip/releases/tag/v1.3.0"
+    },
+    "karya-code": {
+      "app": {
+        "macos": {
+          "version": "1.3.1",
+          "tag": "v1.3.1",
+          "asset": "ks-code-v1.3.1-macos-arm64.dmg",
+          "sha256": "74aefc88d31365a1ba3330f72f0cf57038845e044cddfb186c8bee035f6ca6ed"
+        },
+        "windows": {
+          "version": "1.3.1",
+          "tag": "v1.3.1",
+          "asset": "ks-code-v1.3.1-windows-x64.msi",
+          "sha256": "e8952d397179e552e482ec0a05eda9022e280d06a6e4dd8ba0eadc26f14cdcea"
+        }
+      },
+      "summary": [
+        "Windows: the browser helper and dictation are now available in Settings, Extensions",
+        "Gemini (Antigravity): turning on Antigravity connectors in Settings now also loads your user skills and enabled plugin skills for the turn (without hooks, rules, or auth files)",
+        "Moved the Settings button to the top-right header of the main pane, keeping Open folder and Logs at the bottom of the left sidebar"
+      ],
+      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.3.1"
+    },
+    "jaiplayer": {
+      "app": {
+        "android": {
+          "version": "1.18.0",
+          "tag": "v1.18.0",
+          "asset": "ks-jaiplayer-v1.18.0.apk",
+          "sha256": "3105c21a99eab022c44a8910bf432914171f7caa801e9786cc2e8c61b37524e2"
+        },
+        "google-tv": {
+          "version": "1.18.0",
+          "tag": "v1.18.0",
+          "asset": "ks-jaiplayer-v1.18.0-google-tv.apk",
+          "sha256": "87ec8d50ada3c65a43f21c7dd7a26fdf0e8f519fbfe86e920fea14f8f4f14a79"
+        },
+        "macos": {
+          "version": "1.18.0",
+          "tag": "v1.18.0",
+          "asset": "ks-jaiplayer-v1.18.0-macos-arm64.dmg",
+          "sha256": "3f39e36c2a38552da63186c50835561737ba5465102e61ac20dc12ecc1650e6d"
+        },
+        "windows": {
+          "version": "1.18.0",
+          "tag": "v1.18.0",
+          "asset": "ks-jaiplayer-v1.18.0-windows-x64.msi",
+          "sha256": "2c6dab1b63049ae504d5cdd69aa820925a656a95275bbcb0783d7a79899ba250"
+        }
+      },
+      "summary": [
+        "Updates that ask first",
+        "Safer updates on a Mac",
+        "Smoother updates on Windows"
+      ],
+      "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.18.0"
+    },
+    "griha-hub": {
+      "client": {
+        "android": {
+          "version": "1.12.0",
+          "tag": "v1.12.0",
+          "asset": "ks-streamflix-v1.12.0.apk",
+          "sha256": "2c5149a9e506023bd9ca588f37e84dd84d7125c0a62c38773dc95255c85fc87b"
+        },
+        "google-tv": {
+          "version": "1.12.0",
+          "tag": "v1.12.0",
+          "asset": "ks-streamflix-v1.12.0-google-tv.apk",
+          "sha256": "277953714ca3781b201b987c88b11853950b015c2dac732d306cd8f72db40ab3"
+        },
+        "macos": {
+          "version": "1.12.0",
+          "tag": "v1.12.0",
+          "asset": "ks-streamflix-v1.12.0-macos-arm64.dmg",
+          "sha256": "38b6e74198b1435a67bbba725e53403363fed775da9740d959bc3528cef73c40"
+        },
+        "windows": {
+          "version": "1.12.0",
+          "tag": "v1.12.0",
+          "asset": "ks-streamflix-v1.12.0-windows-x64.msi",
+          "sha256": "310dde42eb9faaed5b35ec05762fbd6d6ea2cf751f113eddacfb6ffada32469a"
+        }
+      },
+      "server": {
+        "macos": {
+          "version": "1.12.0",
+          "tag": "v1.12.0",
+          "asset": "ks-streamflix-v1.12.0-server-macos-arm64.dmg",
+          "sha256": "5fe51968c46346fa8a6508605e6dc3559983d2bf6c8a75e43f48163b5255959e"
+        },
+        "windows": {
+          "version": "1.12.0",
+          "tag": "v1.12.0",
+          "asset": "ks-streamflix-v1.12.0-server-windows-x64.msi",
+          "sha256": "bbc1c47b3c2aec6568319e464a87ecb80d841d91ff59273a881b98073d9d9d32"
+        }
+      },
+      "summary": [
+        "New name: Griha Hub",
+        "Install this version once by hand",
+        "On a Mac",
+        "On Windows",
+        "Smaller windows on a Retina Mac"
+      ],
+      "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.12.0"
+    },
+    "kavach-vault": {
+      "app": {
+        "android": {
+          "version": "1.6.0",
+          "tag": "android-v1.6.0",
+          "asset": "ks-vault-v1.6.0.apk",
+          "sha256": "811ea25c10bad334d9693443a67818eadc1910518a5787a2b9575545241c94c2"
+        }
+      },
+      "summary": [
+        "Check for updates"
+      ],
+      "notesUrl": "https://github.com/kslabs-apps/kavach-vault/releases/tag/android-v1.6.0"
+    },
+    "dhan-khata": {
+      "app": {
+        "android": {
+          "version": "0.7.0",
+          "tag": "android-v0.7.0",
+          "asset": "ks-expense-manager-v0.7.0.apk",
+          "sha256": "13c81c5527c73bb1b441e3f9457305d1ba999db10d97b8e6f622756ec3220d0b"
+        }
+      },
+      "summary": [
+        "Check for updates"
+      ],
+      "notesUrl": "https://github.com/kslabs-apps/dhan-khata/releases/tag/android-v0.7.0"
+    },
+    "pachisi-ludo": {
+      "app": {
+        "android": {
+          "version": "1.2.0",
+          "tag": "v1.2.0",
+          "asset": "ks-ludo-v1.2.0.apk",
+          "sha256": "cb4a70a0ca140abd7cb63820d95b37cbc1f32862204ee8d189adc775deb06351"
+        }
+      },
+      "summary": [
+        "Updates from inside the app",
+        "Off until you want it",
+        "Faster with a pen and with fingers",
+        "Better on a tablet",
+        "A clearer first screen"
+      ],
+      "notesUrl": "https://github.com/kslabs-apps/pachisi-ludo/releases/tag/v1.2.0"
+    }
+  }
+}
