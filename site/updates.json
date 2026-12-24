@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-24T11:29:00.467Z",
+  "generated": "2026-12-24T15:53:43.674Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -72,26 +72,26 @@
     "karya-code": {
       "app": {
         "macos": {
-          "version": "1.4.0",
-          "tag": "v1.4.0",
-          "asset": "ks-code-v1.4.0-macos-arm64.dmg",
-          "sha256": "67dda43ae4da2f5cd51fd9e8e69f20bd8f144bec51c783ac2e5ade49590ccdc9"
+          "version": "1.5.0",
+          "tag": "v1.5.0",
+          "asset": "ks-code-v1.5.0-macos-arm64.dmg",
+          "sha256": "44953e9cd5bb7f72213d20dc2fd991e76b7b39920330f08f0a8c49e56e5374e1"
         },
         "windows": {
-          "version": "1.4.0",
-          "tag": "v1.4.0",
-          "asset": "ks-code-v1.4.0-windows-x64.msi",
-          "sha256": "0d8d3ed5aaf209cb2e28d9485fee67fab7f43d59fb9fe9aa15bf82f30cd57da4"
+          "version": "1.5.0",
+          "tag": "v1.5.0",
+          "asset": "ks-code-v1.5.0-windows-x64.msi",
+          "sha256": "0370339684163dc88515c97f64475bbee7096a3d9a7f340466e11b303e1fafc6"
         }
       },
       "summary": [
-        "Hand-over at a limit",
-        "Model for helpers",
-        "Problem journal & Report a problem",
-        "Lower Claude token use",
-        "Token counting"
+        "Agents pane",
+        "Stop & redirect helpers",
+        "/swarm",
+        "Automatic switching at a limit",
+        "/clear with Undo and context view"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.4.0"
+      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.5.0"
     },
     "jaiplayer": {
       "app": {
