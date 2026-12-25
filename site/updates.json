@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-25T07:35:56.614Z",
+  "generated": "2026-12-25T10:32:51.431Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -70,26 +70,26 @@
     "karya-code": {
       "app": {
         "macos": {
-          "version": "1.5.0",
-          "tag": "v1.5.0",
-          "asset": "ks-code-v1.5.0-macos-arm64.dmg",
-          "sha256": "44953e9cd5bb7f72213d20dc2fd991e76b7b39920330f08f0a8c49e56e5374e1"
+          "version": "1.6.0",
+          "tag": "v1.6.0",
+          "asset": "ks-code-v1.6.0-macos-arm64.dmg",
+          "sha256": "25dd2042da783b426fd9ee52dc5ae83059af1f8466cf8d43daa6b3c5525972e8"
         },
         "windows": {
-          "version": "1.5.0",
-          "tag": "v1.5.0",
-          "asset": "ks-code-v1.5.0-windows-x64.msi",
-          "sha256": "0370339684163dc88515c97f64475bbee7096a3d9a7f340466e11b303e1fafc6"
+          "version": "1.6.0",
+          "tag": "v1.6.0",
+          "asset": "ks-code-v1.6.0-windows-x64.msi",
+          "sha256": "497ded2a8d75aa207f4cbd5ad265a681bc4649977f0cb423a09b93e53ea8e56b"
         }
       },
       "summary": [
-        "Agents pane",
-        "Stop & redirect helpers",
-        "/swarm",
-        "Automatic switching at a limit",
-        "/clear with Undo and context view"
+        "Model-written /compact",
+        "Question before quitting & \"Needs you\" count",
+        "Three ways to allow & ask_person (D102 / D103)",
+        "Write while the agent works",
+        "@ mentions & \"Send to…\""
       ],
-      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.5.0"
+      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.6.0"
     },
     "jaiplayer": {
       "app": {
