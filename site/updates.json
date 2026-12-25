@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-25T10:32:51.431Z",
+  "generated": "2026-12-25T15:47:39.924Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -70,26 +70,26 @@
     "karya-code": {
       "app": {
         "macos": {
-          "version": "1.6.0",
-          "tag": "v1.6.0",
-          "asset": "ks-code-v1.6.0-macos-arm64.dmg",
-          "sha256": "25dd2042da783b426fd9ee52dc5ae83059af1f8466cf8d43daa6b3c5525972e8"
+          "version": "1.6.1",
+          "tag": "v1.6.1",
+          "asset": "ks-code-v1.6.1-macos-arm64.dmg",
+          "sha256": "676d79bcaf82d9df006da6e6b7a21c7314748c87077f0ab2080febeb3113a61c"
         },
         "windows": {
-          "version": "1.6.0",
-          "tag": "v1.6.0",
-          "asset": "ks-code-v1.6.0-windows-x64.msi",
-          "sha256": "497ded2a8d75aa207f4cbd5ad265a681bc4649977f0cb423a09b93e53ea8e56b"
+          "version": "1.6.1",
+          "tag": "v1.6.1",
+          "asset": "ks-code-v1.6.1-windows-x64.msi",
+          "sha256": "40c6d297b575b0b1e8121c671bcc5ee8593a9b5898d9dc2b3e991a505a2216f5"
         }
       },
       "summary": [
-        "Model-written /compact",
-        "Question before quitting & \"Needs you\" count",
-        "Three ways to allow & ask_person (D102 / D103)",
-        "Write while the agent works",
-        "@ mentions & \"Send to…\""
+        "Clear all chats, Archive, and permanent Delete",
+        "/clear divider, working / menu, and /new",
+        "/btw side pane",
+        "Peer reviewer (Spec 40) & Antigravity own agents",
+        "Swarm task circles"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.6.0"
+      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.6.1"
     },
     "jaiplayer": {
       "app": {
