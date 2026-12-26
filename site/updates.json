@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-25T15:47:39.924Z",
+  "generated": "2026-12-26T06:10:00.322Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -243,20 +243,20 @@
     "pachisi-ludo": {
       "app": {
         "android": {
-          "version": "1.2.0",
-          "tag": "v1.2.0",
-          "asset": "ks-ludo-v1.2.0.apk",
-          "sha256": "cb4a70a0ca140abd7cb63820d95b37cbc1f32862204ee8d189adc775deb06351"
+          "version": "1.3.0",
+          "tag": "v1.3.0",
+          "asset": "ks-ludo-v1.3.0.apk",
+          "sha256": "f98ff10fad33ed6735d867f8b959cdbe85d329cbe1a44ac6c58054a2df9154bb"
         }
       },
       "summary": [
-        "Updates from inside the app",
-        "Off until you want it",
-        "Faster with a pen and with fingers",
-        "Better on a tablet",
-        "A clearer first screen"
+        "19 boards to choose from",
+        "A new first page",
+        "A die that really rolls",
+        "Your speed",
+        "New sounds"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/pachisi-ludo/releases/tag/v1.2.0"
+      "notesUrl": "https://github.com/kslabs-apps/pachisi-ludo/releases/tag/v1.3.0"
     }
   }
 }
