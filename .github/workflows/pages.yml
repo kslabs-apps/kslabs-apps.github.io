@@ -2,7 +2,7 @@ name: Pages
 
 # Publishes site/ to https://kslabs-apps.github.io/ (GitHub Pages, source: GitHub Actions).
 #
-# Automatic (owner, 2026-12-18): a push to main that touches the site or its scripts, every 4 hours (a new app,
+# Automatic (owner, 2026-12-18): a push to main that touches the site or its scripts, every 15 minutes (a new app,
 # that is a repository with a ks-suite.json card, or a new version or platform build of any app), and at once when an
 # app's release workflow sends repository_dispatch "app-released" (the last step of ks-utility's shared publish job,
 # once KS_APPS_DISPATCH_TOKEN is set). A scheduled run deploys only when the app list differs from the live one.
@@ -11,7 +11,8 @@ on:
     branches: [main]
     paths: ["site/**", ".github/workflows/pages.yml", ".github/scripts/collect-apps.mjs", ".github/scripts/render-static.mjs"]
   schedule:
-    - cron: "17 */4 * * *"
+    # Also the safety net for a release whose own message did not arrive (owner, 2026-12-26). GitHub may start it late.
+    - cron: "7,22,37,52 * * * *"
   repository_dispatch:
     types: [app-released]
   workflow_dispatch:

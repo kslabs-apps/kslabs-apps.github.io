@@ -1,3 +1,7 @@
+# 2026-12-26
+
+* **Update**: [Landing page](landing-page.md): the Pages workflow looks for new releases every 15 minutes instead of every 4 hours, so that a release shows up even when its own message ("Tell the site") does not arrive.
+
 # 2026-12-22
 
 * **Update**: [Landing page](landing-page.md) (D73): `collect-apps.mjs` and `count-downloads.mjs` take `GITHUB_TOKEN` or `GH_TOKEN` and stop before any request without one; `suite-pulse.mjs` skips its GitHub radar instead of asking anonymously.
