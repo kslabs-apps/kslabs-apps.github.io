@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-26T06:10:00.322Z",
+  "generated": "2026-12-26T11:08:52.343Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -70,26 +70,22 @@
     "karya-code": {
       "app": {
         "macos": {
-          "version": "1.6.1",
-          "tag": "v1.6.1",
-          "asset": "ks-code-v1.6.1-macos-arm64.dmg",
-          "sha256": "676d79bcaf82d9df006da6e6b7a21c7314748c87077f0ab2080febeb3113a61c"
+          "version": "1.6.2",
+          "tag": "v1.6.2",
+          "asset": "ks-code-v1.6.2-macos-arm64.dmg",
+          "sha256": "7b1ce670a98192d3f41d45988264257d10eedfba3619fa24e2acf2d6d1de0b7f"
         },
         "windows": {
-          "version": "1.6.1",
-          "tag": "v1.6.1",
-          "asset": "ks-code-v1.6.1-windows-x64.msi",
-          "sha256": "40c6d297b575b0b1e8121c671bcc5ee8593a9b5898d9dc2b3e991a505a2216f5"
+          "version": "1.6.2",
+          "tag": "v1.6.2",
+          "asset": "ks-code-v1.6.2-windows-x64.msi",
+          "sha256": "f5b082f0e1658451488a8f5ce29c788dcbc426cc0ef30971cc22e7f120f7afca"
         }
       },
       "summary": [
-        "Clear all chats, Archive, and permanent Delete",
-        "/clear divider, working / menu, and /new",
-        "/btw side pane",
-        "Peer reviewer (Spec 40) & Antigravity own agents",
-        "Swarm task circles"
+        "The Mac no longer asks for the Keychain password at each start or after each update"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.6.1"
+      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.6.2"
     },
     "jaiplayer": {
       "app": {
