@@ -441,10 +441,12 @@ test("merge-to-prod.yml keeps its concurrency queue, skip rules and least permis
   assert.match(push, /\n    environment: production\n/);
 });
 
-test("pr-check.yml: no paths-ignore (a required check must always report), a gate job, ks-suite-check for every stack", () => {
+test("pr-check.yml: no paths-ignore (a required check must always report), the job ci-pass, ks-suite-check for every stack", () => {
   const y = yamlOf("pr-check.yml");
   assert.doesNotMatch(y, /^\s+paths(-ignore)?:/m);
-  assert.match(y, /\n  gate:\n/);
+  const pass = y.slice(y.indexOf("\n  ci-pass:\n"));
+  assert.match(pass, /^\n  ci-pass:\n    needs: \[detect, kotlin-check, rust-check\]\n    if: \$\{\{ always\(\) \}\}\n/, "GitHub sees the job's own name, and it never is skipped");
+  assert.deepEqual([...y.slice(y.indexOf("\njobs:")).matchAll(/^  ([\w-]+):$/gm)].map((m) => m[1]), ["detect", "kotlin-check", "rust-check", "ci-pass"], "it needs every other job");
   assert.match(y, /if: needs\.detect\.outputs\.kind == 'kotlin'/);
   const detect = y.slice(y.indexOf("  detect:"), y.indexOf("  kotlin-check:"));
   assert.match(detect, /suite-check\.mjs/, "ks-suite-check runs in detect, before the stack split");

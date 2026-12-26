@@ -1,5 +1,6 @@
 # 2026-12-26
 
+* **Update**: [Versioning and signing](versioning-signing.md#production-secrets), [Release cycle](release-cycle.md): `sync-prod-secrets.sh` adds no reviewer to an app in solo mode, and `new-app.mjs` gives a new app a `ci.yml` with the job `ci-pass`.
 * **Update**: [Landing page](landing-page.md): no timed runs of the Pages workflow any more; each release tells the page to update itself (owner's decision).
 
 # 2026-12-22

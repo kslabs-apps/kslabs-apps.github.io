@@ -4,8 +4,9 @@ name: PR Check
 # stack's host tests (Kotlin: unit tests + language files; Tauri and
 # Rust: language/web checks, cargo test, strict Clippy).
 #
-# REQUIRED CHECK: make the job `PR Check / gate` (and only that one) the required status check of
-# the `main` ruleset. There is deliberately NO `paths-ignore`: a skipped required workflow never
+# REQUIRED CHECK: new-app.mjs puts this file into a new app as .github/workflows/ci.yml. Its job
+# `ci-pass` (and only that one) is the required status check of the `main` ruleset, as in every app
+# (ks-core, shared/app-settings.json), and ks-suite-check looks at it. There is deliberately NO `paths-ignore`: a skipped required workflow never
 # reports, so a docs-only PR would wait forever. A docs-only PR simply runs the checks too.
 #
 # Per-app edit: the Kotlin test command below should match the app's own `test:` input in its
@@ -183,8 +184,7 @@ jobs:
 
   # The one job to mark as required: green when every job it needs passed or was skipped for the
   # stack (kotlin-check on a Rust app, rust-check on a Kotlin app).
-  gate:
-    name: gate
+  ci-pass:
     needs: [detect, kotlin-check, rust-check]
     if: ${{ always() }}
     runs-on: ubuntu-24.04

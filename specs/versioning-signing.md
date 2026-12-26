@@ -89,7 +89,7 @@ When a new app repository is created, its signing secrets are set and checked **
 
 - **Which secret goes where:** `ks-utility/shared/release-secrets.json`, narrowed by each app's platforms. The Android keystore goes only to Kotlin apps with an Android or Google TV build, the update key only to apps with a Mac or Windows build.
 - **Only the owner runs `--apply`**, by hand, in their own Terminal. The script refuses it without a terminal, in CI and in an AI session. Sessions never run the script against GitHub and never open the folder of values.
-- **Reviewer:** an existing required reviewer stays. An environment without one gets the owner.
+- **Reviewer:** an existing required reviewer stays. An environment without one gets the owner, except in solo mode (the repository variable `KS_RELEASE_MODE` is `solo`): there the owner's yes is the merge, and the script adds nobody. If the variable cannot be read, nothing is changed.
 - **`KS_APPS_DISPATCH_TOKEN`** (optional) is a fine-grained token limited to the `kslabs-apps` repositories with "Contents: read and write" and nothing else. It tells the apps about a new ks-utility tag, tells the site about a release (the last step of ks-utility's publish job; without the token the site's 4-hour schedule is the fallback) and pushes the tags of hands-free releases.
 - A value goes to `gh` through its standard input only, never into an argument, a file, the screen or a log.
 

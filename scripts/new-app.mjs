@@ -136,11 +136,12 @@ export function scaffoldApp(given) {
     "",
   ].join("\n"));
 
-  for (const wf of ["pr-check.yml", "merge-to-prod.yml"]) {
+  // The pull request check is the app's ci.yml: its job ci-pass is what main will require.
+  for (const [wf, as] of [["pr-check.yml", "ci.yml"], ["merge-to-prod.yml", "merge-to-prod.yml"]]) {
     const tpl = join(root, "templates/workflows", wf);
     if (existsSync(tpl)) {
       // The templates name ks-utility at the registry's address; a registry that moves it moves every new app too.
-      files.set(`.github/workflows/${wf}`, readFileSync(tpl, "utf8").replace(/(github\.com\/|uses:\s+)[\w.-]+\/ks-utility(?=[/.\s"'])/g, `$1${gh.utility}`));
+      files.set(`.github/workflows/${as}`, readFileSync(tpl, "utf8").replace(/(github\.com\/|uses:\s+)[\w.-]+\/ks-utility(?=[/.\s"'])/g, `$1${gh.utility}`));
     }
   }
 
@@ -204,6 +205,10 @@ export function main(argv) {
   console.log(`  base64 -i ~/keys/ks-release.jks | scripts/gh-ks.sh ${gh.repo} secret set KEYSTORE_BASE64`);
   console.log(`  scripts/gh-ks.sh ${gh.repo} secret set KEY_ALIAS --body ks-release`);
   console.log(`  Create ../ks-suite-private/apps/${opts.id}/README.md before first release.`);
+  console.log("GitHub settings, once .github/workflows/ci.yml is on main and has run:");
+  console.log(`  add "${gh.repo}": {} to shared/app-settings.json of ${gh.utility}, then there, with the owner's yes:`);
+  console.log(`  node typescript/tools/app-settings.mjs --app ${opts.slug}            (shows what differs)`);
+  console.log(`  node typescript/tools/app-settings.mjs --app ${opts.slug} --apply    (changes it)`);
   return 0;
 }
 

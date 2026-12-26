@@ -156,7 +156,7 @@ test("new-app.mjs scaffolds kotlin, tauri, and rust-native apps cleanly in temp 
 
     const code = scaffoldApp({ id: "ks-code", kind: "rust-native", platforms: ["macos", "windows"], prefix: "CD", class: "A", group: "desktop", root: tmp, dryRun: false });
     assert.ok(existsSync(join(code.appDir, "desktop/mac/.gitkeep")));
-    assert.ok(existsSync(join(code.appDir, ".github/workflows/pr-check.yml")));
+    assert.deepEqual(readdirSync(join(code.appDir, ".github/workflows")).sort(), ["ci.yml", "merge-to-prod.yml"]);
 
     const tauri = scaffoldApp({ id: "ks-sample-tauri", kind: "tauri", platforms: ["macos", "windows"], prefix: "ST", class: "C", group: "desktop", root: tmp, dryRun: false });
     assert.ok(existsSync(join(tauri.appDir, ".claude/targets.json")));
@@ -172,7 +172,7 @@ test("new-app.mjs scaffolds kotlin, tauri, and rust-native apps cleanly in temp 
     const entry = JSON.parse(readFileSync(join(tmp, "suite-registry.json"), "utf8")).apps.find((a) => a.id === "ks-named");
     assert.deepEqual([entry.name, entry.repo], ["Naam Book", "my-org/naam-book"]);
     assert.equal(JSON.parse(readFileSync(join(named.appDir, "ks-suite.json"), "utf8")).name, "Naam Book");
-    const wf = readFileSync(join(named.appDir, ".github/workflows/pr-check.yml"), "utf8");
+    const wf = readFileSync(join(named.appDir, ".github/workflows/ci.yml"), "utf8");
     assert.match(wf, /github\.com\/my-org\/ks-utility\.git/);
     assert.match(wf, /uses: my-org\/ks-utility\/\.github\/workflows\/x\.yml@main/);
     assert.match(wf, /\$RUNNER_TEMP\/ks-utility-newest/, "a path that only contains ks-utility is left alone");
