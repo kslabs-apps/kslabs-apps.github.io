@@ -4,6 +4,8 @@
 // - A secret value lives in a Buffer here and goes to `gh secret set` through stdin, nowhere else: not in an argument,
 //   an environment variable, a file, the screen or an error. What `gh secret set` prints is never shown, only its HTTP status.
 // - Without --apply nothing but reads (GET) is sent. --apply needs a terminal and a typed confirmation.
+// - A repository in solo mode (its variable KS_RELEASE_MODE is "solo", Spec 12) has no reviewer on purpose, and gets none:
+//   the owner's yes is the merge, and a reviewer would hold every release until a click.
 // - The environment is limited to main and the release tags BEFORE a secret goes in: the patterns are read again right before
 //   a repository's first secret, and unless they are exactly the policy that repository gets none.
 //
@@ -201,6 +203,10 @@ function github(reg, env, secretNames, spawnSync) {
     }
   };
 
+  const soloMode = (login, base) => {
+    const v = api(login, `${base}/actions/variables/KS_RELEASE_MODE`);
+    return v.http === 404 ? false : must(v, "reading the variable KS_RELEASE_MODE")?.value === "solo";
+  };
   const readPolicy = (login, base) => {
     const e = api(login, `${base}/environments/${ENVIRONMENT}`);
     const env = e.http === 404 ? null : must(e, `reading the environment ${ENVIRONMENT}`);
@@ -232,6 +238,8 @@ function github(reg, env, secretNames, spawnSync) {
         exists: Boolean(env), custom, patterns,
         reviewers: (rule("required_reviewers")?.reviewers ?? []).map((x) => ({ type: x.type, id: x.reviewer.id, name: x.reviewer.login ?? x.reviewer.slug ?? String(x.reviewer.id) })),
         preventSelfReview: rule("required_reviewers")?.prevent_self_review === true,
+        // 404: the variable is not set. Any other failure stops: a guess could add or leave out the owner's click.
+        solo: soloMode(login, base),
         waitTimer: rule("wait_timer")?.wait_timer ?? 0,
         secrets: env ? names(list(login, `${base}/environments/${ENVIRONMENT}/secrets`, "secrets", "reading the names of the environment's secrets")) : [],
         repoSecrets: names(list(login, `${base}/actions/secrets`, "secrets", "reading the names of the repository's secrets")),
@@ -282,8 +290,8 @@ export function makePlan({ app, state, wanted, policy, productionNames, sourceOf
   const staying = prune ? [] : extra;
   return {
     app, state, wanted, staying,
-    reviewers: state.reviewers.length ? state.reviewers : [{ type: "User", id: account.id, name: account.login }],
-    putEnvironment: !state.exists || !state.custom || !state.reviewers.length,
+    reviewers: state.reviewers.length || state.solo ? state.reviewers : [{ type: "User", id: account.id, name: account.login }],
+    putEnvironment: !state.exists || !state.custom || (!state.reviewers.length && !state.solo),
     add: policy.filter((w) => !state.patterns.some((p) => samePattern(p, w))),
     extra, remove: prune ? extra : [],
     secrets: wanted.map((s) => {
@@ -312,7 +320,8 @@ function showPlan(p, out, verb) {
   const names = (l) => l.map((r) => r.name).join(", ");
   const rows = [];
   rows.push(["environment", ENVIRONMENT, !state.exists ? `${verb} create` : state.custom ? "limited to chosen branches and tags" : `${verb} limit to chosen branches and tags`]);
-  rows.push(["reviewer", names(p.reviewers), state.reviewers.length ? "keep" : `${verb} add: the environment has none`]);
+  rows.push(["reviewer", names(p.reviewers) || "-", state.solo ? (state.reviewers.length ? "keep, but in solo mode each release now waits for a click" : "none: solo mode")
+    : state.reviewers.length ? "keep" : `${verb} add: the environment has none`]);
   for (const w of p.add) rows.push([w.type, w.name, `${verb} allow`]);
   for (const x of p.extra) rows.push([x.type, x.name, p.remove.includes(x) ? `${verb} REMOVE: not in the policy` : "UNEXPECTED: not in the policy, removed only with --prune"]);
   if (state.exists && state.custom && !p.add.length && !p.extra.length) rows.push(["patterns", "main and the release tags", "right already"]);
@@ -339,7 +348,7 @@ export function resultRows({ app, state, wanted, policy, productionNames, before
   const add = (item, name, result, bad = false) => rows.push({ cells: [app.id, item, name, result], bad });
   if (!state.exists) add("environment", ENVIRONMENT, "MISSING", true);
   else if (!state.custom) add("environment", ENVIRONMENT, "MISSING: open to more than the chosen branches and tags", true);
-  if (!state.reviewers.length) add("reviewer", "-", "MISSING", true);
+  if (!state.reviewers.length) add("reviewer", "-", state.solo ? "none: solo mode" : "MISSING", !state.solo);
   for (const r of before?.reviewers ?? []) if (!state.reviewers.some((x) => x.type === r.type && x.id === r.id)) add("reviewer", r.name, "MISSING: was there before", true);
   for (const w of policy) { const there = state.patterns.some((p) => samePattern(p, w)); add(w.type, w.name, there ? "set" : "MISSING", !there); }
   for (const p of state.patterns.filter((x) => !policy.some((w) => samePattern(x, w)))) add(p.type, p.name, "UNEXPECTED", true);

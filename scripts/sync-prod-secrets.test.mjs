@@ -77,6 +77,7 @@ function fakeGh({ fs, path, args, env: procEnv, input }) {
   const names = (l) => l.map((name) => ({ name }));
   if (!r) return http(404);
   if (rest === "") return json({ full_name: slug, permissions: { admin: r.admin !== false } });
+  if (rest === "actions/variables/KS_RELEASE_MODE") return r.failMode ? http(500) : r.mode ? json({ name: "KS_RELEASE_MODE", value: r.mode }) : http(404);
   if (rest === "actions/secrets") return listed("secrets", names(r.repoSecrets || []));
   if (rest === "actions/organization-secrets") return listed("secrets", names(r.orgSecrets || []));
   const env = "environments/production";
@@ -349,6 +350,31 @@ test("the reviewer, the wait time and 'no self review' survive; a missing patter
   const d = setup({ repos: { "my-org/win": { env: { ...readyEnv(["KS_UPDATE_KEY"]), patterns: FULL_POLICY().slice(1) } } } });
   await d.go(["--apply", "--from", d.from, "ks-win"]);
   assert.deepEqual(d.writes().filter((x) => x.method).map((x) => [x.method, x.body]), [["POST", { name: "main", type: "branch" }]], "no PUT when the environment is right");
+});
+
+test("solo mode: no reviewer is added, neither to an environment that has none nor to a new one", async () => {
+  const none = { ...readyEnv(["KS_UPDATE_KEY"]), reviewers: [] };
+  const c = setup({ repos: { "my-org/win": { mode: "solo", env: none } } });
+  const r = await c.go(["--apply", "--from", c.from, "ks-win"]);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /reviewer\s+-\s+none: solo mode/);
+  assert.match(r.out, /All in order/);
+  assert.deepEqual(c.writes(), [], "the environment is right as it is");
+
+  const d = setup({ repos: { "my-org/win": { mode: "solo" } } });
+  const s = await d.go(["--apply", "--from", d.from, "ks-win"]);
+  assert.equal(s.code, 0, s.out);
+  assert.deepEqual(d.writes().find((x) => x.method === "PUT").body.reviewers, []);
+
+  // Another value is not solo mode, a reviewer that is there stays, and an answer that is no answer stops.
+  const e = setup({ repos: { "my-org/win": { mode: "other", env: none } } });
+  await e.go(["--apply", "--from", e.from, "ks-win"]);
+  assert.deepEqual(e.state().repos["my-org/win"].env.reviewers.map((x) => x.reviewer.id), [7]);
+  const f = setup({ repos: { "my-org/win": { mode: "solo", env: readyEnv(["KS_UPDATE_KEY"]) } } });
+  assert.match((await f.go(["--from", f.from, "ks-win"])).out, /keep, but in solo mode each release now waits for a click/);
+  const g = setup({ repos: { "my-org/win": { failMode: true, env: none } } });
+  assert.equal((await g.go(["--apply", "--from", g.from, "ks-win"])).code, 1);
+  assert.deepEqual(g.writes(), []);
 });
 
 test("another pattern is reported and stays; --prune removes only that one", async () => {
