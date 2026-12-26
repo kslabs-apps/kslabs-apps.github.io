@@ -209,11 +209,9 @@ test("updates.json: generated keeps its old value when nothing else changed, so 
   assert.equal(manifestText({ a: 1 }, { generated: "G", apps: { a: 1 } }, "N").includes('"generated": "G"'), true);
 });
 
-test("pages.yml deploys updates.json and a scheduled run compares it too, ignoring generated; only the workflow commits it", () => {
+test("pages.yml deploys updates.json; only the workflow commits it", () => {
   const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
   const y = read(".github/workflows/pages.yml");
-  assert.match(y, /delete d\.generated/);
-  assert.match(y, /LIVE_UPDATES: \$\{\{ steps\.pages\.outputs\.base_url \}\}\/updates\.json/);
   assert.match(y, /site\/updates\.json/);
   assert.match(y, /path: site\n/, "the whole site/ folder is uploaded");
   assert.doesNotMatch(read(".gitignore"), /^\/?site\/updates\.json$/m, "the CDN fallback (D73) needs it in main");
@@ -227,7 +225,7 @@ test("pages.yml: one job may write, and it commits only site/updates.json with [
   assert.equal([...y.matchAll(/contents: write/g)].length, 1, "one job only");
   const commit = job("commit-manifest");
   assert.match(commit, /permissions:\n      contents: write\n/);
-  assert.match(commit, /if: needs\.build\.outputs\.changed == 'true' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(commit, /if: github\.ref == 'refs\/heads\/main'/);
   assert.match(commit, /git add -- site\/updates\.json\n/);
   assert.match(commit, /if \[ "\$staged" != "site\/updates\.json" \]; then .*exit 1; fi/);
   assert.match(commit, /commit -m "[^"]*\[skip ci\]"/);
