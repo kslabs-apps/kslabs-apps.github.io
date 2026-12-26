@@ -1,6 +1,6 @@
 # 2026-12-26
 
-* **Update**: [Landing page](landing-page.md): the Pages workflow looks for new releases every 15 minutes instead of every 4 hours, so that a release shows up even when its own message ("Tell the site") does not arrive.
+* **Update**: [Landing page](landing-page.md): no timed runs of the Pages workflow any more; each release tells the page to update itself (owner's decision).
 
 # 2026-12-22
 

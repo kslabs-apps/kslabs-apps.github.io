@@ -99,15 +99,14 @@ test("the page loads nothing from another site, and every address in it is the o
   for (const h of hosts) assert.ok(["kslabs-apps.github.io", "github.com", "api.github.com", "www.linkedin.com"].includes(h), `unexpected host ${h}`);
 });
 
-test("the workflow publishes on a push to main (site paths), every 15 minutes, on app-released, and by hand", () => {
+test("the workflow publishes on a push to main (site paths), on app-released, and by hand, never on a timer", () => {
   const y = read(".github/workflows/pages.yml").split("\n").filter((l) => !/^\s*#/.test(l)).join("\n");
   const on = y.slice(y.indexOf("\non:") + 4, y.indexOf("\npermissions:"));
   assert.match(on, /\n  push:\n    branches: \[main\]\n    paths: \["site\/\*\*", "\.github\/workflows\/pages\.yml", "\.github\/scripts\/collect-apps\.mjs", "\.github\/scripts\/render-static\.mjs"\]/);
-  assert.match(on, /\n  schedule:\n    - cron: "7,22,37,52 \* \* \* \*"/);
+  assert.doesNotMatch(on, /schedule|cron/, "a release tells the page; there are no timed runs");
   assert.match(on, /\n  repository_dispatch:\n    types: \[app-released\]/);
   assert.match(on, /\n  workflow_dispatch:/);
   assert.doesNotMatch(on, /pull_request/);
-  assert.match(y, /delete d\.updated/, "a scheduled run compares the list without its time stamp");
 });
 
 test("the top bar has two labelled dropdowns: Theme (System, Light, Dark) and Language (real languages only)", () => {
