@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-26T11:08:52.343Z",
+  "generated": "2026-12-27T09:07:41.085Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -208,18 +208,20 @@
     "kavach-vault": {
       "app": {
         "android": {
-          "version": "1.7.0",
-          "tag": "android-v1.7.0",
-          "asset": "ks-vault-v1.7.0.apk",
-          "sha256": "e10929812d11cde28412477f7c909b6b195ab61f03e15a49782c21ac156cc9ee"
+          "version": "1.8.0",
+          "tag": "android-v1.8.0",
+          "asset": "ks-vault-v1.8.0.apk",
+          "sha256": "4bac33b3ca29617b5a9d8fcf42765cf28fcceccfa28f13e12c83aac66cd29f89"
         }
       },
       "summary": [
-        "Logins, CSV/JSON import & export, and duplicate protection",
-        "Backward-compatible backups",
-        "Desktop foundation & ks-core"
+        "PIN lock",
+        "Forgot your PIN, pattern or password?",
+        "You decide",
+        "Safer when something is damaged",
+        "Erasing the vault"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/kavach-vault/releases/tag/android-v1.7.0"
+      "notesUrl": "https://github.com/kslabs-apps/kavach-vault/releases/tag/android-v1.8.0"
     },
     "dhan-khata": {
       "app": {
