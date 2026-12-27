@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-27T14:21:18.469Z",
+  "generated": "2026-12-27T14:22:44.896Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -202,16 +202,18 @@
           "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/google-tv-v1.9.0"
         },
         "macos": {
-          "version": "1.8.1",
-          "tag": "v1.8.1",
-          "asset": "ks-beam-v1.8.1-macos-arm64.dmg",
-          "sha256": "5d587061a02fc526c5cd4630cee413f2ec0e16911fbea5df8e6408f465d95d9d",
+          "version": "1.9.0",
+          "tag": "mac-v1.9.0",
+          "asset": "ks-beam-v1.9.0-macos-arm64.dmg",
+          "sha256": "c8afa5261e40db93b895d3bf1c62a7ce68c6354b6553c45e415b871171e0122b",
           "summary": [
-            "Renamed all user-facing labels, menus, window titles, installers, receiver model info, and documentation from KS Beam to Kiran Beam",
-            "Preserved application IDs (com.ks.beam / com.ks.beam.dev), Windows UpgradeCode, settings storage paths, and existing data/cache folders so remembered TVs and language preferences survive upgrading from older KS Beam builds",
-            "Added release metadata in release.yml"
+            "Show on the TV",
+            "Phone sender",
+            "One-time pairing",
+            "Pair a second device",
+            "Mac and Windows: an update is opened only when it is proven to be ours"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/v1.8.1"
+          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/mac-v1.9.0"
         },
         "windows": {
           "version": "1.8.1",
