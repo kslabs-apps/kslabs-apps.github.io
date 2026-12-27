@@ -176,9 +176,29 @@ export function platformOfAsset(fileName, repoName, appPlatforms = []) {
 
 const plainVersion = (tag) => { const v = versionOf(tag); return v[0] < 0 ? String(tag || "") : v.join("."); };
 
+export const WITHDRAWN_PATTERN = /<!--\s*ks-withdrawn\b[^>]*-->/i;
+
+/** Whether a release has been withdrawn (so updates.json and site builds must not offer it). */
+export function isWithdrawn(release) {
+  return Boolean(release && (release.withdrawn === true || WITHDRAWN_PATTERN.test(String(release.body || ""))));
+}
+
+/** Fetches all releases of a repository across pages (so rarely-released platforms never drop out). */
+export async function listReleases(repo, fetcher = get, { perPage = 100, maxPages = 10 } = {}) {
+  const all = [];
+  for (let page = 1; page <= maxPages; page++) {
+    const batch = await fetcher(`/repos/${repo}/releases?per_page=${perPage}&page=${page}`);
+    if (!Array.isArray(batch) || !batch.length) break;
+    all.push(...batch);
+    if (batch.length < perPage) break;
+  }
+  return all;
+}
+
 /**
  * From a repository's releases: the newest build of each platform the app lists, the newest release, and recent
- * history. Drafts are skipped; releases are taken highest version first (GitHub's list order is not version order).
+ * history. Drafts are skipped; withdrawn releases are skipped for `builds` (kept in `history` with `withdrawn: true`);
+ * releases are taken highest version first (GitHub's list order is not version order).
  */
 export function summarizeReleases(list, app) {
   const releases = (Array.isArray(list) ? list : []).filter((r) => r && !r.draft).sort(newerFirst);
@@ -187,6 +207,7 @@ export function summarizeReleases(list, app) {
   const builds = {};
   const history = [];
   for (const r of releases) {
+    const withdrawn = isWithdrawn(r);
     const tag = String(r.tag_name || r.name || "");
     const only = tagPlatform(tag);
     const date = r.published_at || r.created_at || "";
@@ -203,11 +224,13 @@ export function summarizeReleases(list, app) {
       if (!here[platform] || a.size > here[platform].size) here[platform] = { file: a.name, url: a.browser_download_url, size: a.size };
     }
     const platforms = Object.keys(here);
-    for (const p of platforms) {
-      builds[p] = { version: plainVersion(tag), tag, date, ...here[p], notes, sums, ...(r.prerelease ? { prerelease: true } : {}) };
+    if (!withdrawn) {
+      for (const p of platforms) {
+        builds[p] = { version: plainVersion(tag), tag, date, ...here[p], notes, sums, ...(r.prerelease ? { prerelease: true } : {}) };
+      }
     }
     if (history.length < HISTORY) {
-      history.push({ version: plainVersion(tag), tag, date, notes, ...(sums ? { sums } : {}), platforms: only ? [only] : platforms, ...(r.prerelease ? { prerelease: true } : {}) });
+      history.push({ version: plainVersion(tag), tag, date, notes, ...(sums ? { sums } : {}), platforms: only ? [only] : platforms, ...(r.prerelease ? { prerelease: true } : {}), ...(withdrawn ? { withdrawn: true } : {}) });
     }
   }
   const order = (app.platforms || []).concat(Object.keys(builds));
@@ -243,7 +266,7 @@ const assetRank = (a) => (/\.exe$/i.test(a.name) ? 2 : /\.msi$/i.test(a.name) ? 
  * Returns { parts: {part: {platform: {version, tag, asset, sha256?, notesUrl}}}, skipped: [text] }.
  */
 export function buildUpdates(list, app) {
-  const releases = (Array.isArray(list) ? list : []).filter((r) => r && !r.draft && !r.prerelease).sort(newerFirst);
+  const releases = (Array.isArray(list) ? list : []).filter((r) => r && !r.draft && !r.prerelease && !isWithdrawn(r)).sort(newerFirst);
   const repoName = app.repo.split("/")[1];
   const partOf = PART_OF_FILE[repoName.toLowerCase()] || (() => "app");
   const parts = {};
@@ -350,9 +373,10 @@ export function manifestText(apps, previous, now = new Date().toISOString()) {
 }
 
 function statusOf(app, published) {
-  if (!published.length) return "coming-soon";
+  const active = published.filter((r) => !isWithdrawn(r));
+  if (!active.length) return "coming-soon";
   if (app.status === "beta") return "beta";
-  return published.some((r) => !r.prerelease) ? "released" : "beta";
+  return active.some((r) => !r.prerelease) ? "released" : "beta";
 }
 
 async function main() {
@@ -406,7 +430,7 @@ async function main() {
     if (app.restricted || typeof app.repo !== "string" || (app.planned && !carded.has(app.repo))) continue;
     const repoName = app.repo.split("/")[1];
     try {
-      const list = await get(`/repos/${app.repo}/releases?per_page=30`);
+      const list = await listReleases(app.repo);
       const { published, builds, history } = summarizeReleases(list, app);
       try {
         const { parts, skipped } = buildUpdates(list, app);

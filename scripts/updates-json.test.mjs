@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildUpdates, changelogSection, isSafeSegment, manifestText, summaryOf } from "../.github/scripts/collect-apps.mjs";
+import { buildUpdates, changelogSection, isSafeSegment, isWithdrawn, listReleases, manifestText, summaryOf } from "../.github/scripts/collect-apps.mjs";
 
 const COLLECT = fileURLToPath(new URL("../.github/scripts/collect-apps.mjs", import.meta.url));
 const HEX = (c) => c.repeat(64);
@@ -237,4 +237,35 @@ test("pages.yml: one job may write, and it commits only site/updates.json with [
 
 test("issue ids are left out of the summary", () => {
   assert.deepEqual(summaryOf("- **Settings in drop-downs (JP-031):** all of them\n- **Update checks (JP-034, JP-035):** once"), ["Settings in drop-downs", "Update checks"]);
+});
+
+test("updates.json: withdrawn releases (<!-- ks-withdrawn -->) are excluded so the last good release is offered", () => {
+  assert.equal(isWithdrawn({ body: "Notes\n\n<!-- ks-withdrawn -->\n> Withdrawn" }), true);
+  assert.equal(isWithdrawn({ withdrawn: true }), true);
+  assert.equal(isWithdrawn({ body: "Normal release notes" }), false);
+  const { parts } = buildUpdates([
+    release("kiran-beam", "mac-v1.9.0", ["ks-beam-v1.9.0-macos-arm64.dmg"], { body: "Bad\n\n<!-- ks-withdrawn -->" }),
+    release("kiran-beam", "v1.8.1", ["ks-beam-v1.8.1-macos-arm64.dmg", "ks-beam-v1.8.1-windows-x64.msi"]),
+    release("kiran-beam", "windows-v1.9.0", ["ks-beam-v1.9.0-windows-x64.msi"]),
+  ], { repo: "kslabs-apps/kiran-beam", platforms: ["macos", "windows"] });
+  assert.equal(parts.app.macos.tag, "v1.8.1", "withdrawn mac-v1.9.0 falls back to v1.8.1");
+  assert.equal(parts.app.windows.tag, "windows-v1.9.0", "unwithdrawn platform stays on 1.9.0");
+});
+
+test("collect-apps: listReleases paginates past page 1 so rarely-released platforms never drop out", async () => {
+  const seen = [];
+  const page1 = Array.from({ length: 100 }, (_, i) => release("app", `android-v2.${i}.0`, [`a-v2.${i}.0.apk`]));
+  const page2 = [release("app", "google-tv-v0.1.0", ["a-v0.1.0-google-tv.apk"])];
+  const all = await listReleases("kslabs-apps/app", async (path) => {
+    seen.push(path);
+    if (path.endsWith("page=1")) return page1;
+    if (path.endsWith("page=2")) return page2;
+    return [];
+  });
+  assert.equal(seen.length, 2);
+  assert.equal(seen[0], "/repos/kslabs-apps/app/releases?per_page=100&page=1");
+  assert.equal(seen[1], "/repos/kslabs-apps/app/releases?per_page=100&page=2");
+  assert.equal(all.length, 101);
+  const { parts } = buildUpdates(all, { repo: "kslabs-apps/app", platforms: ["android", "google-tv"] });
+  assert.equal(parts.app["google-tv"].tag, "google-tv-v0.1.0");
 });
