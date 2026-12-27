@@ -147,6 +147,11 @@
 
   // ---------- Small DOM helpers (text is always set with textContent) ----------
 
+  // A text whose **parts** are bold, as nodes: a language file never becomes HTML.
+  function rich(key) {
+    return t(key).split("**").map((part, i) => (i % 2 ? el("strong", null, part) : part)).filter(Boolean);
+  }
+
   function el(tag, attrs, ...children) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -298,6 +303,7 @@
     document.title = state.view === "store" ? `${t("store.title")} · KS Labs` : t("page.title");
     document.querySelector('meta[name="description"]')?.setAttribute("content", t("page.description"));
     for (const node of document.querySelectorAll("[data-t]")) node.textContent = t(node.dataset.t);
+    for (const node of document.querySelectorAll("[data-t-rich]")) node.replaceChildren(...rich(node.dataset.tRich));
     for (const node of document.querySelectorAll("[data-t-alt]")) node.setAttribute("alt", t(node.dataset.tAlt));
     for (const node of document.querySelectorAll("[data-t-label]")) node.setAttribute("aria-label", t(node.dataset.tLabel));
     for (const node of document.querySelectorAll("[data-t-placeholder]")) node.setAttribute("placeholder", t(node.dataset.tPlaceholder));
@@ -565,10 +571,15 @@
         h.notes ? el("a", { href: h.notes }, t("card.notes")) : null)))) : null;
 
     const androidLike = app.platforms.some((p) => p === "android" || p === "google-tv");
-    const desktop = app.platforms.some((p) => p === "macos" || p === "windows");
     const install = Object.keys(app.builds).length ? sheetSection("install.heading", "download",
       androidLike ? el("p", { class: "muted" }, t("install.androidText")) : null,
-      desktop ? el("p", { class: "muted" }, t("install.desktopText")) : null) : null;
+      app.builds.windows ? el("p", { class: "muted" }, t("install.windowsText")) : null,
+      app.builds.macos ? el("div", { class: "mac-note muted" },
+        el("h4", null, t("install.macTitle")),
+        el("p", null, t("install.macText")),
+        el("ol", null, ...["install.macStep1", "install.macStep2", "install.macStep3"].map((key) => el("li", null, ...rich(key)))),
+        el("p", null, ...rich("install.macWhy")),
+        el("p", null, ...rich("install.macUpdates"))) : null) : null;
 
     return el("div", { class: "sheet-body" }, head,
       el("p", { class: "sheet-tagline", lang: state.language }, app.tagline[state.language]),

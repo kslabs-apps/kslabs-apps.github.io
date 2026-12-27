@@ -1,3 +1,7 @@
+# 2026-12-27
+
+* **Update**: the KS Labs page: "Installing" has separate notes for Windows and for the first start on a Mac (three steps, why macOS asks, updates from inside the app), in English and Hindi, also in each app's details.
+
 # 2026-12-26
 
 * **Update**: [Versioning and signing](versioning-signing.md#production-secrets), [Release cycle](release-cycle.md): `sync-prod-secrets.sh` adds no reviewer to an app in solo mode, and `new-app.mjs` gives a new app a `ci.yml` with the job `ci-pass`.

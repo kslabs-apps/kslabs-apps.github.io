@@ -648,6 +648,12 @@ a.vpill.is-own:hover { background: var(--color-accent-hover); }
 .notes-grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
 .notes-grid h3 { margin: 0 0 var(--space-1); font-size: var(--font-size-small); font-weight: var(--font-weight-strong); color: var(--color-heading); }
 .notes-grid p { margin: 0; font-size: var(--font-size-small); color: var(--color-muted); }
+.notes-grid p + h3 { margin-top: var(--space-5); }
+.mac-note ol { margin: var(--space-2) 0; padding-inline-start: 1.3em; font-size: var(--font-size-small); color: var(--color-muted); }
+.mac-note li + li { margin-top: var(--space-1); }
+.mac-note p + p { margin-top: var(--space-2); }
+.mac-note strong { color: var(--color-heading); }
+.mac-note h4 { margin: 0 0 var(--space-1); font-size: var(--font-size-small); color: var(--color-heading); }
 
 /* Footer */
 .site-footer { border-top: var(--border-width) solid var(--color-border); padding-block: var(--space-5); }
