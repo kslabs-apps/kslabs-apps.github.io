@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-27T09:09:32.416Z",
+  "generated": "2026-12-27T14:20:48.000Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -174,36 +174,56 @@
     "kiran-beam": {
       "app": {
         "android": {
-          "version": "1.8.1",
-          "tag": "v1.8.1",
-          "asset": "ks-beam-v1.8.1.apk",
-          "sha256": "0eebdac2878468f2dbbaa2bf27c53d1912ad73b614b797d844a4709a385e2b8b"
+          "version": "1.9.0",
+          "tag": "android-v1.9.0",
+          "asset": "ks-beam-v1.9.0.apk",
+          "sha256": "16ac23b71e492fc9f6c78cc0c8cd17d7a49eb779243d33377140d616ede9b156",
+          "summary": [
+            "Show on the TV",
+            "Phone sender",
+            "One-time pairing",
+            "Pair a second device",
+            "Mac and Windows: an update is opened only when it is proven to be ours"
+          ],
+          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/android-v1.9.0"
         },
         "google-tv": {
           "version": "1.8.1",
           "tag": "v1.8.1",
           "asset": "ks-beam-v1.8.1-google-tv.apk",
-          "sha256": "d516d189edcdf0b836f857be50079832c66cebade188e9aa88866203479b6bd7"
+          "sha256": "d516d189edcdf0b836f857be50079832c66cebade188e9aa88866203479b6bd7",
+          "summary": [
+            "Renamed all user-facing labels, menus, window titles, installers, receiver model info, and documentation from KS Beam to Kiran Beam",
+            "Preserved application IDs (com.ks.beam / com.ks.beam.dev), Windows UpgradeCode, settings storage paths, and existing data/cache folders so remembered TVs and language preferences survive upgrading from older KS Beam builds",
+            "Added release metadata in release.yml"
+          ],
+          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/v1.8.1"
         },
         "macos": {
           "version": "1.8.1",
           "tag": "v1.8.1",
           "asset": "ks-beam-v1.8.1-macos-arm64.dmg",
-          "sha256": "5d587061a02fc526c5cd4630cee413f2ec0e16911fbea5df8e6408f465d95d9d"
+          "sha256": "5d587061a02fc526c5cd4630cee413f2ec0e16911fbea5df8e6408f465d95d9d",
+          "summary": [
+            "Renamed all user-facing labels, menus, window titles, installers, receiver model info, and documentation from KS Beam to Kiran Beam",
+            "Preserved application IDs (com.ks.beam / com.ks.beam.dev), Windows UpgradeCode, settings storage paths, and existing data/cache folders so remembered TVs and language preferences survive upgrading from older KS Beam builds",
+            "Added release metadata in release.yml"
+          ],
+          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/v1.8.1"
         },
         "windows": {
           "version": "1.8.1",
           "tag": "v1.8.1",
           "asset": "ks-beam-v1.8.1-windows-x64.msi",
-          "sha256": "2d40af5dac80ce968ec8aab313b84299204a014417f6969932d4a1f3ead50b5b"
+          "sha256": "2d40af5dac80ce968ec8aab313b84299204a014417f6969932d4a1f3ead50b5b",
+          "summary": [
+            "Renamed all user-facing labels, menus, window titles, installers, receiver model info, and documentation from KS Beam to Kiran Beam",
+            "Preserved application IDs (com.ks.beam / com.ks.beam.dev), Windows UpgradeCode, settings storage paths, and existing data/cache folders so remembered TVs and language preferences survive upgrading from older KS Beam builds",
+            "Added release metadata in release.yml"
+          ],
+          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/v1.8.1"
         }
-      },
-      "summary": [
-        "Renamed all user-facing labels, menus, window titles, installers, receiver model info, and documentation from KS Beam to Kiran Beam",
-        "Preserved application IDs (com.ks.beam / com.ks.beam.dev), Windows UpgradeCode, settings storage paths, and existing data/cache folders so remembered TVs and language preferences survive upgrading from older KS Beam builds",
-        "Added release metadata in release.yml"
-      ],
-      "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/v1.8.1"
+      }
     },
     "kavach-vault": {
       "app": {
