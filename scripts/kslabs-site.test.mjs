@@ -429,3 +429,16 @@ test("render-static lists released apps first, with each platform's exact downlo
     assert.deepEqual(jai.downloadUrl, [builds.android.url]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("summarizeReleases skips withdrawn releases for builds while keeping them marked in history", () => {
+  const app = { repo: "kslabs-apps/kiran-beam", platforms: ["macos", "windows"] };
+  const { builds, history } = summarizeReleases([
+    release("kiran-beam", "mac-v1.9.0", ["b-v1.9.0-macos-arm64.dmg"], { body: "Broken\n\n<!-- ks-withdrawn -->" }),
+    release("kiran-beam", "v1.8.1", ["b-v1.8.1-macos-arm64.dmg", "b-v1.8.1-windows-x64.msi"]),
+  ], app);
+  assert.equal(builds.macos.tag, "v1.8.1");
+  assert.equal(builds.windows.tag, "v1.8.1");
+  assert.equal(history[0].tag, "mac-v1.9.0");
+  assert.equal(history[0].withdrawn, true);
+  assert.equal(history[1].withdrawn, undefined);
+});
