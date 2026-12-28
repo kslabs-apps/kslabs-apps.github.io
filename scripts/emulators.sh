@@ -87,6 +87,11 @@ case "${1:-}" in
     create_one "$PHONE_AVD" "system-images;android-36;google_apis;arm64-v8a" pixel_8 || rc=1
     create_one "$TV_AVD" "system-images;android-36;android-tv;arm64-v8a" tv_1080p || rc=1
     create_one "$LUMIO_AVD" "system-images;android-34;google-tv;arm64-v8a" tv_4k || rc=1
+    if has_avd "$LUMIO_AVD" && [ -f "$HOME/.android/avd/$LUMIO_AVD.avd/config.ini" ]; then
+      cfg="$HOME/.android/avd/$LUMIO_AVD.avd/config.ini"
+      grep -vE '^hw\.(ramSize|cpu\.ncore)=' "$cfg" > "$cfg.tmp" && mv "$cfg.tmp" "$cfg"
+      printf 'hw.ramSize=3072\nhw.cpu.ncore=4\n' >> "$cfg"
+    fi
     has_avd "$PHONE17_AVD" && echo "$PHONE17_AVD: exists" || echo "$PHONE17_AVD: missing (create manually with Android 17 image if needed)"
     exit "$rc"
     ;;
@@ -151,6 +156,6 @@ case "${1:-}" in
     "$EMULATOR" -list-avds; "$ADB" devices
     ;;
   *)
-    sed -n '2,12p' "$0"; exit 2
+    sed -n '2,21p' "$0"; exit 2
     ;;
 esac

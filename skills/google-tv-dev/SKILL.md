@@ -9,14 +9,12 @@ description: Build, unit-test, and verify D-pad navigation on headless 1080p/4K 
    ```bash
    ../scripts/quiet-build.sh ./gradlew :tv:google-tv:testDebugUnitTest :tv:google-tv:lintDebug
    ```
-2. **Tier 2 (Headless 1080p `ks-tv-36` — kills Phone AVD automatically):**
+2. **Tier 2 (Headless Google TV AVDs — stops any other AVD automatically):**
    ```bash
-   ../scripts/test-android-bg.sh tv/google-tv/build/outputs/apk/debug/<app>-tv.apk com.ks.<app>.dev .MainActivity --avd tv
+   ../scripts/test-android-bg.sh tv/google-tv/build/outputs/apk/debug/<app>-tv.apk com.ks.<app>.dev .MainActivity --avd lumio
    ```
-   - For 4K (`3840x2160 @ 640 dpi`) density/bitmap memory check: pass `--avd tv-55`.
+   - `--avd lumio` starts `lumio-9-55in-tv14` (primary target — Lumio Vision 9 55" Android 14 Google TV, 3 GB RAM, `3840x2160` panel / `1080p @ 320 dpi` UI).
+   - `--avd tv` starts `ks-tv-36` (Android 16 Google TV, `1080p`).
    - Drive D-pad focus with `adb -s "$ANDROID_SERIAL" shell input keyevent DPAD_DOWN` / `DPAD_CENTER` / `BACK` and verify via `uiautomator dump /data/local/tmp/ui.xml`.
-3. **Tier 3 (Physical test TV — playback/codec/crawl gates only):**
-   ```bash
-   ../scripts/ks-lock.sh --device tv -- bash -c './scripts/device-round.sh ...'
-   ```
+3. **Real TV rule:** DEV builds never run on the real living-room TV. All TV testing stays on `lumio-9-55in-tv14` and `ks-tv-36`; the real TV is used only for post-release in-app update checks of finished, released apps when nobody is watching (`../scripts/ks-lock.sh --device tv`).
 4. **Rule:** Never create Tizen or webOS targets or builds.

@@ -19,7 +19,7 @@ ALLOW_STOP=1
 
 usage() {
   cat >&2 <<EOF
-Usage: scripts/test-android-bg.sh <apk_path> <package.dev> [activity] [--avd phone|tv|tv-55 | --physical <serial>] [--keep-running]
+Usage: scripts/test-android-bg.sh <apk_path> <package.dev> [activity] [--avd phone|phone-17|tv|lumio | --physical <serial>] [--keep-running]
 EOF
   exit 2
 }
@@ -29,7 +29,11 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --avd)
       MODE="avd"
-      AVD_TARGET="${2:?AVD target required (phone|tv|tv-55)}"
+      AVD_TARGET="${2:?AVD target required (phone|phone-17|tv|lumio)}"
+      case "$AVD_TARGET" in
+        phone|phone-17|tv|lumio) ;;
+        *) echo "ERROR: Invalid AVD target '$AVD_TARGET' (expected phone|phone-17|tv|lumio)" >&2; exit 2 ;;
+      esac
       shift 2
       ;;
     --physical)
@@ -67,7 +71,7 @@ fi
 if [[ "$MODE" == "physical" ]]; then
   if [[ "${KS_DEVICE_LOCKED:-0}" != "1" ]]; then
     LOCK_NAME="pixel"
-    [[ "$AVD_TARGET" == tv* ]] && LOCK_NAME="tv"
+    [[ "$AVD_TARGET" == tv* || "$AVD_TARGET" == "lumio" ]] && LOCK_NAME="tv"
     export KS_DEVICE_LOCKED=1
     exec "$SCRIPT_DIR/ks-lock.sh" --device "$LOCK_NAME" -- "$0" "$APK_PATH" "$PKG_NAME" "$ACTIVITY_NAME" --physical "$SERIAL"
   fi
