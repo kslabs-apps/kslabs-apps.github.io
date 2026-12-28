@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-28T14:47:08.844Z",
+  "generated": "2026-12-28T15:03:31.059Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -232,18 +232,15 @@
           "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/mac-v1.9.0"
         },
         "windows": {
-          "version": "1.9.0",
-          "tag": "windows-v1.9.0",
-          "asset": "ks-beam-v1.9.0-windows-x64.msi",
-          "sha256": "31c3c385713634b37613f9ce14aaa25415f3aa7e4d4c34bd0f0de7eeacd358ee",
+          "version": "1.9.1",
+          "tag": "windows-v1.9.1",
+          "asset": "ks-beam-v1.9.1-windows-x64.msi",
+          "sha256": "dc003bfdbce0ad9e036631aa992ea3d3a51fc0988c3ce1914d9fd14139552cf7",
           "summary": [
-            "Show on the TV",
-            "Phone sender",
-            "One-time pairing",
-            "Pair a second device",
-            "Mac and Windows: an update is opened only when it is proven to be ours"
+            "Simpler Settings",
+            "Shared app updater"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/windows-v1.9.0"
+          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/windows-v1.9.1"
         }
       }
     },
