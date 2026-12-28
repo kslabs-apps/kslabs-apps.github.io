@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-28T14:44:19.661Z",
+  "generated": "2026-12-28T14:46:22.892Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -196,18 +196,15 @@
     "kiran-beam": {
       "app": {
         "android": {
-          "version": "1.9.0",
-          "tag": "android-v1.9.0",
-          "asset": "ks-beam-v1.9.0.apk",
-          "sha256": "16ac23b71e492fc9f6c78cc0c8cd17d7a49eb779243d33377140d616ede9b156",
+          "version": "1.9.1",
+          "tag": "android-v1.9.1",
+          "asset": "ks-beam-v1.9.1.apk",
+          "sha256": "c8f47b9f084fec077946a81079d0958098d9a0ad7bad98b1a8d7cee481e7ab2b",
           "summary": [
-            "Show on the TV",
-            "Phone sender",
-            "One-time pairing",
-            "Pair a second device",
-            "Mac and Windows: an update is opened only when it is proven to be ours"
+            "Simpler Settings",
+            "Shared app updater"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/android-v1.9.0"
+          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/android-v1.9.1"
         },
         "google-tv": {
           "version": "1.9.0",
