@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-28T15:03:31.059Z",
+  "generated": "2026-12-28T15:04:18.419Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -130,16 +130,18 @@
           "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.18.0"
         },
         "windows": {
-          "version": "1.18.0",
-          "tag": "v1.18.0",
-          "asset": "ks-jaiplayer-v1.18.0-windows-x64.msi",
-          "sha256": "2c6dab1b63049ae504d5cdd69aa820925a656a95275bbcb0783d7a79899ba250",
+          "version": "1.19.0",
+          "tag": "windows-v1.19.0",
+          "asset": "jaiplayer-v1.19.0-windows-x64.msi",
+          "sha256": "1ab626aba32a4269edfbc3565fd771ee233f1fc498d5eeb45bc357d5d18f3813",
           "summary": [
-            "Updates that ask first",
-            "Safer updates on a Mac",
-            "Smoother updates on Windows"
+            "Desktop window fits the video (Spec 51, J1)",
+            "Audio & subtitle timing controls (J2, J3, J4)",
+            "Cleaner, calmer Settings",
+            "Responsive UI test suite & own-computer desktop releases",
+            "Clock and battery stay readable after turning the phone"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.18.0"
+          "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/windows-v1.19.0"
         }
       }
     },
