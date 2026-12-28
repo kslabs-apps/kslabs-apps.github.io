@@ -34,55 +34,32 @@ An app with "no Gradle build yet" has its commands in its `CLAUDE.md`; they appl
 
 ## Android and Google TV emulators
 
-`scripts/emulators.sh` in this repository creates and starts two Android Virtual Devices, shared by every app:
+`scripts/emulators.sh` in this repository manages the **four canonical Android Virtual Devices** shared by every app:
 
 | AVD | System image | Device | adb serial |
 |---|---|---|---|
 | `ks-phone-36` | `system-images;android-36;google_apis;arm64-v8a` (Android 16) | `pixel_8` | `emulator-5554` |
 | `ks-tv-36` | `system-images;android-36;android-tv;arm64-v8a` (Android TV 16) | `tv_1080p` | `emulator-5556` |
+| `lumio-9-55in-tv14` | `system-images;android-34;google-tv;arm64-v8a` (Google TV 14) | Lumio Vision 9 55" (`3840x2160`, `1080p @ 320 dpi` UI, 3 GB RAM) | `emulator-5558` |
+| `ludo-android17` | Android 17 phone image | Phone | `emulator-5560` |
+
+`ks-tv-34` and `ks-tv-55in` were deleted (2026-12-28) — **do not recreate them**.
 
 ```bash
-scripts/emulators.sh create              # once
-scripts/emulators.sh start tv            # or phone; add --headless for no window
-export ANDROID_SERIAL=$(scripts/emulators.sh serial tv)
+scripts/emulators.sh create              # once (creates missing canonical AVDs)
+scripts/emulators.sh start lumio         # or phone, phone-17, tv; add --headless for no window
+export ANDROID_SERIAL=$(scripts/emulators.sh serial lumio)
 cd <app> && ./gradlew installDebug connectedDebugAndroidTest
-scripts/emulators.sh stop tv
+scripts/emulators.sh stop lumio
 ```
 
-- SDK: `/opt/homebrew/share/android-commandlinetools` (Homebrew `android-commandlinetools`), with `emulator`, `platform-tools` and the two system images. The script uses `ANDROID_HOME` if set.
-- Both AVDs have a hardware keyboard: the Mac's arrow keys, Enter and Esc are the D-pad, OK and Back, so TV screens can be checked for D-pad navigation by hand. `adb shell input keyevent DPAD_DOWN` (or `DPAD_CENTER`, `BACK`) does the same from a script.
-- Both can run at once; their fixed ports keep the serials stable.
+- SDK: `/opt/homebrew/share/android-commandlinetools` (Homebrew `android-commandlinetools`), with `emulator`, `platform-tools` and the required system images. The script uses `ANDROID_HOME` if set.
+- Every AVD has a hardware keyboard: the Mac's arrow keys, Enter and Esc are the D-pad, OK and Back, so TV screens can be checked for D-pad navigation by hand. `adb shell input keyevent DPAD_DOWN` (or `DPAD_CENTER`, `BACK`) does the same from a script.
+- Fixed ports keep serials stable. Single-emulator rule: `scripts/emulators.sh start` stops other running AVDs first unless `--allow-multi`.
 - Another app's own AVD can hold one of these ports. `serial`, `start` and `stop` check which AVD is on the port (`adb -s <serial> emu avd name`) and refuse when it is not theirs, so the script never reports or stops another session's emulator.
 - Always set `ANDROID_SERIAL` before an `adb` or Gradle device task: without it, `installDebug` installs on every running emulator, including one another session is using.
-- The AVDs are API 36. An app spec that names another API level (for example API 34 for TV) can add an AVD from `system-images;android-34;android-tv;arm64-v8a`.
-- An emulator does not replace the hand check on a real TV or phone after a release ([Release cycle](release-cycle.md), step 5): remote, HDMI, performance and real-account behaviour differ.
-
-### TV screen sizes
-
-Every Google TV app change (`ks-tv-launcher`, `ks-streamflix`, `ks-jaiplayer` on TV) is tested on one emulator per common TV size, not only on `ks-tv-36`. The owner's TV is 55 inch.
-
-| Size | AVD | Resolution | Density | adb serial |
-|---|---|---|---|---|
-| 32 inch | `ks-tv-32in` | 1280 x 720 | 213 (tvdpi) | `emulator-5560` |
-| 43 inch | `ks-tv-43in` | 1920 x 1080 | 320 (xhdpi) | `emulator-5562` |
-| 50 inch | `ks-tv-50in` | 3840 x 2160 | 640 (xxxhdpi) | `emulator-5564` |
-| 55 inch | `ks-tv-55in` | 3840 x 2160 | 640 | `emulator-5566` |
-| 65 inch | `ks-tv-65in` | 3840 x 2160 | 640 | `emulator-5568` |
-| 75 inch | `ks-tv-75in` | 3840 x 2160 | 640 | `emulator-5570` |
-| 85 inch | `ks-tv-85in` | 3840 x 2160 | 640 | `emulator-5572` |
-| 100 inch | `ks-tv-100in` | 3840 x 2160 | 640 | `emulator-5574` |
-
-```bash
-scripts/emulators.sh create-sizes        # once: device definitions ks_tv_<inch> in ~/.android/devices.xml, and the AVDs
-scripts/emulators.sh sizes               # tv-32 tv-43 ... tv-100
-scripts/emulators.sh start tv-55 --headless
-export ANDROID_SERIAL=$(scripts/emulators.sh serial tv-55)
-```
-
-- Each size is its own device definition with its true diagonal, and the resolution TVs of that size usually have. The density is the one Android TV uses for the resolution (720p 213, 1080p 320, 4K 640), never one computed from the inches, as on a real TV. So every size lays out the same 960 x 540 dp, and what differs between them is resolution and density (text and image sharpness, bitmap sizes, 4K memory use), not the layout.
-- The emulator reports `xdpi`/`ydpi` equal to the density, not the panel's physical pixels per inch, so code that reads physical size gets the same values on every size. Physical size (how big text looks from the sofa) is checked by hand on a real TV.
-- Run the sizes one at a time (each 4K TV emulator uses about 2 GB of memory). `connectedDebugAndroidTest` uninstalls the app when it finishes: install it again before checking screens by hand.
-- More sizes are added to `TV_SIZES` in `scripts/emulators.sh` and to this table, then `create-sizes` again (existing AVDs are kept).
+- **Post-check cleanup (owner rule, 2026-12-28):** After every check, delete unneeded temporary test files and DEV versions of apps (including on the emulators). Never touch released apps or their data. Keep a DEV app that Claude or the owner still has to check.
+- **Real TV rule (owner rule, 2026-12-28):** All TV DEV testing stays on the emulators (`lumio-9-55in-tv14` and `ks-tv-36`). The owner's real living-room TV receives **only** finished, released apps (for post-release in-app update verification), and **only** when nobody is watching.
 
 ## Windows
 

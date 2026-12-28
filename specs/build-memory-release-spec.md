@@ -20,7 +20,7 @@ Status: **approved by owner (2026-12-15, Decisions D53–D59)**; root `KS-Suite/
 | Proposed `test-macos-bg.sh` pointed at `src-tauri/` & stole focus | Auto-detects `shared/src-tauri/`, `src-tauri/`, or root `Cargo.toml`; runs `quiet-build.sh`, `--selftest` / `--headless` without foreground launch. |
 | Proposed `quiet-build.sh` used `rm -rf` lock dir (TOCTOU) & deleted error logs | Replaced with macOS kernel-safe `python3` `fcntl.flock` (`scripts/ks-lock.sh`), auto-stopping Gradle daemons before `cargo`, saving failure logs under `/tmp/ks-build-logs/`. |
 | `.claudeignore` excluded `*.lock` | Keeps `Cargo.lock` and `package-lock.json` visible for `ks-utility` pin audits. |
-| Missing host binaries (`sccache`, `lld`, `flock`) & 49 GB duplicate AVDs | Installed `sccache`; pruned 11 duplicate/stale AVDs from `49 GB` down to `11 GB` (3 canonical AVDs); capped `~/.gradle/gradle.properties` and `~/.cargo/config.toml`. |
+| Missing host binaries (`sccache`, `lld`, `flock`) & 49 GB duplicate AVDs | Installed `sccache`; pruned stale AVDs down to the 4 canonical AVDs (`ks-phone-36`, `ks-tv-36`, `ludo-android17`, `lumio-9-55in-tv14`); capped `~/.gradle/gradle.properties` and `~/.cargo/config.toml`. |
 | `graphify` hooks spawned subprocesses with 0 `graph.json` files | Hooks in `.claude/settings.json` short-circuit with zero overhead unless `graphify-out/graph.json` exists. |
 | Fresh-device clones required manual multi-step setup | Added `scripts/bootstrap.sh` (`--configure-host`) and portable `KS Project/` layout with zero hardcoded machine paths. |
 
@@ -46,7 +46,7 @@ Cloning `KS-Suite` + `ks-suite-private` on any fresh computer reproduces the ent
 
 - **Host caps:** `org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC`, `kotlin.daemon.jvmargs=-Xmx2g`, `org.gradle.caching=true`, `org.gradle.configuration-cache=true`, `ksp.incremental=true`; `~/.cargo/config.toml` sets `rustc-wrapper = "sccache"`, `jobs = 4`; Rust `[profile.release]` uses `opt-level = 3`, `lto = "thin"`, `codegen-units = 4`, `strip = "symbols"`, `panic = "abort"` (never in `[profile.dev]`/`[profile.test]`).
 - **Build & device locks:** `scripts/ks-lock.sh` (`fcntl.flock`) serializes `/tmp/ks-build.lock` and `$HOME/aiDevTest/locks/device-<name>.lock`. `quiet-build.sh` automatically stops `GradleDaemon` processes before `cargo` / `tauri` builds.
-- **Canonical AVDs (Single Emulator Rule):** `ks-phone-36`, `ks-tv-36` (1080p), `ks-tv-55in` (4K). `scripts/emulators.sh start` kills any other running KS AVD first unless `--allow-multi`.
+- **Canonical AVDs (Single Emulator Rule):** `ks-phone-36`, `ks-tv-36` (1080p Google TV 16), `ludo-android17` (Android 17 phone), `lumio-9-55in-tv14` (Lumio Vision 9 55" Google TV 14, 3 GB RAM). `scripts/emulators.sh start` kills any other running KS AVD first unless `--allow-multi`.
 - **Quality Pyramid:**
   - **Tier 1 (Host):** `testDebugUnitTest` (incl. `runComposeUiTest`), `cargo test --workspace`, `cargo clippy --all-targets -- -D warnings`, `ps-parse.mjs`.
   - **Tier 2 (Zero-Disruption BG):** Headless AVDs (`scripts/test-android-bg.sh`), app-native macOS self-tests/headless (`scripts/test-macos-bg.sh`), `windows-2025` CI.
