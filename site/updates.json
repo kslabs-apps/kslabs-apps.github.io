@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-28T09:01:18.468Z",
+  "generated": "2026-12-28T14:44:19.661Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -90,36 +90,58 @@
     "jaiplayer": {
       "app": {
         "android": {
-          "version": "1.18.0",
-          "tag": "v1.18.0",
-          "asset": "ks-jaiplayer-v1.18.0.apk",
-          "sha256": "3105c21a99eab022c44a8910bf432914171f7caa801e9786cc2e8c61b37524e2"
+          "version": "1.19.0",
+          "tag": "android-v1.19.0",
+          "asset": "ks-jaiplayer-v1.19.0.apk",
+          "sha256": "418bccac0221a07d89a8e426f5f2b57461534993cc95a176587e539515da5035",
+          "summary": [
+            "Desktop window fits the video (Spec 51, J1)",
+            "Audio & subtitle timing controls (J2, J3, J4)",
+            "Cleaner, calmer Settings",
+            "Responsive UI test suite & own-computer desktop releases",
+            "Clock and battery stay readable after turning the phone"
+          ],
+          "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/android-v1.19.0"
         },
         "google-tv": {
-          "version": "1.18.0",
-          "tag": "v1.18.0",
-          "asset": "ks-jaiplayer-v1.18.0-google-tv.apk",
-          "sha256": "87ec8d50ada3c65a43f21c7dd7a26fdf0e8f519fbfe86e920fea14f8f4f14a79"
+          "version": "1.19.0",
+          "tag": "google-tv-v1.19.0",
+          "asset": "ks-jaiplayer-v1.19.0-google-tv.apk",
+          "sha256": "1dd207561c53c84b556dead14ee249651a0bf0c8c895d31d573f04b452fab8e6",
+          "summary": [
+            "Desktop window fits the video (Spec 51, J1)",
+            "Audio & subtitle timing controls (J2, J3, J4)",
+            "Cleaner, calmer Settings",
+            "Responsive UI test suite & own-computer desktop releases",
+            "Clock and battery stay readable after turning the phone"
+          ],
+          "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/google-tv-v1.19.0"
         },
         "macos": {
           "version": "1.18.0",
           "tag": "v1.18.0",
           "asset": "ks-jaiplayer-v1.18.0-macos-arm64.dmg",
-          "sha256": "3f39e36c2a38552da63186c50835561737ba5465102e61ac20dc12ecc1650e6d"
+          "sha256": "3f39e36c2a38552da63186c50835561737ba5465102e61ac20dc12ecc1650e6d",
+          "summary": [
+            "Updates that ask first",
+            "Safer updates on a Mac",
+            "Smoother updates on Windows"
+          ],
+          "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.18.0"
         },
         "windows": {
           "version": "1.18.0",
           "tag": "v1.18.0",
           "asset": "ks-jaiplayer-v1.18.0-windows-x64.msi",
-          "sha256": "2c6dab1b63049ae504d5cdd69aa820925a656a95275bbcb0783d7a79899ba250"
+          "sha256": "2c6dab1b63049ae504d5cdd69aa820925a656a95275bbcb0783d7a79899ba250",
+          "summary": [
+            "Updates that ask first",
+            "Safer updates on a Mac",
+            "Smoother updates on Windows"
+          ],
+          "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.18.0"
         }
-      },
-      "summary": [
-        "Updates that ask first",
-        "Safer updates on a Mac",
-        "Smoother updates on Windows"
-      ],
-      "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.18.0"
+      }
     },
     "griha-hub": {
       "client": {
