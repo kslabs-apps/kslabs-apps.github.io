@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-29T02:15:30.296Z",
+  "generated": "2026-12-29T11:07:47.136Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -70,22 +70,26 @@
     "karya-code": {
       "app": {
         "macos": {
-          "version": "1.6.2",
-          "tag": "v1.6.2",
-          "asset": "ks-code-v1.6.2-macos-arm64.dmg",
-          "sha256": "7b1ce670a98192d3f41d45988264257d10eedfba3619fa24e2acf2d6d1de0b7f"
+          "version": "1.7.0",
+          "tag": "v1.7.0",
+          "asset": "ks-code-v1.7.0-macos-arm64.dmg",
+          "sha256": "5b7f5143820f45cb7d4f512aa629200fe1e08c8aa374e4711ac018aad04241b1"
         },
         "windows": {
-          "version": "1.6.2",
-          "tag": "v1.6.2",
-          "asset": "ks-code-v1.6.2-windows-x64.msi",
-          "sha256": "f5b082f0e1658451488a8f5ce29c788dcbc426cc0ef30971cc22e7f120f7afca"
+          "version": "1.7.0",
+          "tag": "v1.7.0",
+          "asset": "ks-code-v1.7.0-windows-x64.msi",
+          "sha256": "85035fd323801f55486694189cebcc14cc6b742f82e50b4e2ae838c773efdf74"
         }
       },
       "summary": [
-        "The Mac no longer asks for the Keychain password at each start or after each update"
+        "Files pane on the right",
+        "An empty chat offers three examples",
+        "New look",
+        "Answers are easier to read",
+        "The message box grows"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.6.2"
+      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.7.0"
     },
     "jaiplayer": {
       "app": {
