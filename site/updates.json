@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-29T11:07:47.136Z",
+  "generated": "2026-12-29T16:18:22.128Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -154,28 +154,60 @@
     "griha-hub": {
       "client": {
         "android": {
-          "version": "1.13.0",
-          "tag": "v1.13.0",
-          "asset": "ks-streamflix-v1.13.0.apk",
-          "sha256": "188b55e188468d72ac43ae962687a9a8efd2f66392badf8a62bacf9f9a32ed54"
+          "version": "1.14.0",
+          "tag": "android-v1.14.0",
+          "asset": "ks-streamflix-v1.14.0.apk",
+          "sha256": "67179f07f8321a9de0235f0a224089b78d018bc404d95ca51705b4e96b7bfbbb",
+          "summary": [
+            "KS Core v0.39.0 shared updater",
+            "Simplified Settings",
+            "Problem journal & \"Report a problem\"",
+            "Local \"Ends at\" clock",
+            "Performance & reliability"
+          ],
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/android-v1.14.0"
         },
         "google-tv": {
-          "version": "1.13.0",
-          "tag": "v1.13.0",
-          "asset": "ks-streamflix-v1.13.0-google-tv.apk",
-          "sha256": "ae15a1439ecd76d24144d8d31dad5b42fa171b190553a74da676c9d098a95de0"
+          "version": "1.14.0",
+          "tag": "google-tv-v1.14.0",
+          "asset": "ks-streamflix-v1.14.0-google-tv.apk",
+          "sha256": "9ad68c9ec93d1c73877487fe253cc99a3929eaabc21a6f7947d9b663ea415266",
+          "summary": [
+            "KS Core v0.39.0 shared updater",
+            "Simplified Settings",
+            "Problem journal & \"Report a problem\"",
+            "Local \"Ends at\" clock",
+            "Performance & reliability"
+          ],
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/google-tv-v1.14.0"
         },
         "macos": {
           "version": "1.13.0",
           "tag": "v1.13.0",
           "asset": "ks-streamflix-v1.13.0-macos-arm64.dmg",
-          "sha256": "7e3a9e916fdebcaf3f3ed846fe289a52a9fe4e0942befd0d21b1c1ff8d47cdc9"
+          "sha256": "7e3a9e916fdebcaf3f3ed846fe289a52a9fe4e0942befd0d21b1c1ff8d47cdc9",
+          "summary": [
+            "Circular profiles & boxed Settings",
+            "Encrypted offline downloads",
+            "Complete .ksbackup export & safe data clearing",
+            "Lower idle CPU & faster server responses",
+            "Zero-403 updater & ks-core"
+          ],
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.13.0"
         },
         "windows": {
           "version": "1.13.0",
           "tag": "v1.13.0",
           "asset": "ks-streamflix-v1.13.0-windows-x64.msi",
-          "sha256": "ee50d9515e078e211a073ba4c208e303ada44b0be241b701b952909e003a7cd4"
+          "sha256": "ee50d9515e078e211a073ba4c208e303ada44b0be241b701b952909e003a7cd4",
+          "summary": [
+            "Circular profiles & boxed Settings",
+            "Encrypted offline downloads",
+            "Complete .ksbackup export & safe data clearing",
+            "Lower idle CPU & faster server responses",
+            "Zero-403 updater & ks-core"
+          ],
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.13.0"
         }
       },
       "server": {
@@ -183,23 +215,31 @@
           "version": "1.13.0",
           "tag": "v1.13.0",
           "asset": "ks-streamflix-v1.13.0-server-macos-arm64.dmg",
-          "sha256": "b6f9f6f596ea683e3c0f088ae65959ba9fa1b207f6d617ae1d17c02f3b3b5e49"
+          "sha256": "b6f9f6f596ea683e3c0f088ae65959ba9fa1b207f6d617ae1d17c02f3b3b5e49",
+          "summary": [
+            "Circular profiles & boxed Settings",
+            "Encrypted offline downloads",
+            "Complete .ksbackup export & safe data clearing",
+            "Lower idle CPU & faster server responses",
+            "Zero-403 updater & ks-core"
+          ],
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.13.0"
         },
         "windows": {
           "version": "1.13.0",
           "tag": "v1.13.0",
           "asset": "ks-streamflix-v1.13.0-server-windows-x64.msi",
-          "sha256": "ae356558eec86a5b989a54324d371f322fe5435da4b152842e798c463d294d29"
+          "sha256": "ae356558eec86a5b989a54324d371f322fe5435da4b152842e798c463d294d29",
+          "summary": [
+            "Circular profiles & boxed Settings",
+            "Encrypted offline downloads",
+            "Complete .ksbackup export & safe data clearing",
+            "Lower idle CPU & faster server responses",
+            "Zero-403 updater & ks-core"
+          ],
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.13.0"
         }
-      },
-      "summary": [
-        "Circular profiles & boxed Settings",
-        "Encrypted offline downloads",
-        "Complete .ksbackup export & safe data clearing",
-        "Lower idle CPU & faster server responses",
-        "Zero-403 updater & ks-core"
-      ],
-      "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.13.0"
+      }
     },
     "kiran-beam": {
       "app": {
