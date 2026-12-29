@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-28T15:11:28.782Z",
+  "generated": "2026-12-29T02:15:30.296Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -118,16 +118,18 @@
           "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/google-tv-v1.19.0"
         },
         "macos": {
-          "version": "1.18.0",
-          "tag": "v1.18.0",
-          "asset": "ks-jaiplayer-v1.18.0-macos-arm64.dmg",
-          "sha256": "3f39e36c2a38552da63186c50835561737ba5465102e61ac20dc12ecc1650e6d",
+          "version": "1.19.0",
+          "tag": "mac-v1.19.0",
+          "asset": "jaiplayer-v1.19.0-macos-arm64.dmg",
+          "sha256": "adf214fea0cb02cfafda56ef42d02beb79cf7d161d7f72e2830fa274940eaec4",
           "summary": [
-            "Updates that ask first",
-            "Safer updates on a Mac",
-            "Smoother updates on Windows"
+            "Desktop window fits the video (Spec 51, J1)",
+            "Audio & subtitle timing controls (J2, J3, J4)",
+            "Cleaner, calmer Settings",
+            "Responsive UI test suite & own-computer desktop releases",
+            "Clock and battery stay readable after turning the phone"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.18.0"
+          "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/mac-v1.19.0"
         },
         "windows": {
           "version": "1.19.0",
