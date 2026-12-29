@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-29T16:18:22.128Z",
+  "generated": "2026-12-29T16:43:21.266Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -182,18 +182,14 @@
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/google-tv-v1.14.0"
         },
         "macos": {
-          "version": "1.13.0",
-          "tag": "v1.13.0",
-          "asset": "ks-streamflix-v1.13.0-macos-arm64.dmg",
-          "sha256": "7e3a9e916fdebcaf3f3ed846fe289a52a9fe4e0942befd0d21b1c1ff8d47cdc9",
+          "version": "1.14.1",
+          "tag": "mac-v1.14.1",
+          "asset": "ks-streamflix-v1.14.1-macos-arm64.dmg",
+          "sha256": "5312d8503ecae4a995da49978223ddbb3d5dcb08b0be2b753a2029c2e6e122a5",
           "summary": [
-            "Circular profiles & boxed Settings",
-            "Encrypted offline downloads",
-            "Complete .ksbackup export & safe data clearing",
-            "Lower idle CPU & faster server responses",
-            "Zero-403 updater & ks-core"
+            "Mac"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.13.0"
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.14.1"
         },
         "windows": {
           "version": "1.13.0",
@@ -212,18 +208,14 @@
       },
       "server": {
         "macos": {
-          "version": "1.13.0",
-          "tag": "v1.13.0",
-          "asset": "ks-streamflix-v1.13.0-server-macos-arm64.dmg",
-          "sha256": "b6f9f6f596ea683e3c0f088ae65959ba9fa1b207f6d617ae1d17c02f3b3b5e49",
+          "version": "1.14.1",
+          "tag": "mac-v1.14.1",
+          "asset": "ks-streamflix-v1.14.1-server-macos-arm64.dmg",
+          "sha256": "bed39e21344c0149f5920d0c2752a6fdfa7a7371a01f9497cd7a2c3c8771af98",
           "summary": [
-            "Circular profiles & boxed Settings",
-            "Encrypted offline downloads",
-            "Complete .ksbackup export & safe data clearing",
-            "Lower idle CPU & faster server responses",
-            "Zero-403 updater & ks-core"
+            "Mac"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.13.0"
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.14.1"
         },
         "windows": {
           "version": "1.13.0",
