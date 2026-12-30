@@ -250,6 +250,7 @@ const PART_OF_FILE = {
 };
 const SUMMARY_ITEMS = 5;
 const SUMMARY_CHARS = 400;
+const SUMMARY_ITEM_CHARS = 100;
 
 /** One safe path segment (D67 spec 4.4): 1-200 characters, none of / \ .. ? # % or a control character, no space at an end. */
 export function isSafeSegment(s) {
@@ -317,32 +318,74 @@ export function changelogSection(text, version, platform) {
 
 const plain = (s) => String(s)
   .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/`+/g, "").replace(/(\*\*|__)/g, "")
-  .replace(/\s*\((?:[A-Z]{2,4}-\d+(?:,\s*)?)+\)/g, "") // issue ids, (JP-031) or (JP-034, JP-035): nothing to a reader
+  // issue ids and spec numbers, (JP-031), (JP-034, JP-035), (Spec 51, J1) or (J5): nothing to a reader
+  .replace(/\s*\((?:(?:Spec \d+|[A-Z]{2,4}-\d+|[A-Z]\d{1,2})(?:,\s*)?)+\)/g, "")
   .replace(/\s+/g, " ").trim().replace(/[:.\s]+$/, "");
 
-function cutWords(s, max) {
-  if (s.length <= max) return s;
-  const cut = s.slice(0, max + 1);
-  const i = cut.lastIndexOf(" ");
-  return (i > 0 ? cut.slice(0, i) : cut.slice(0, max)).replace(/[:.,;\s]+$/, "");
+/** The top-level bullets of a section, each with its wrapped lines (a nested list is left out). */
+function bulletsOf(section) {
+  const bullets = [];
+  let open = false;
+  for (const line of section.split(/\r?\n/)) {
+    const m = /^[-*+]\s+(\S.*)$/.exec(line);
+    if (m) { bullets.push(m[1]); open = true; }
+    else if (open && /^\s+\S/.test(line) && !/^\s+(?:[-*+]|\d+\.)\s/.test(line)) bullets[bullets.length - 1] += ` ${line.trim()}`;
+    else open = false;
+  }
+  return bullets;
 }
 
-/** Plain-text highlights of a changelog section (D67 spec section 3): bold lead words, else the first 1-3 plain bullets. */
+/** Up to the first ".", "!" or "?" that ends a sentence: not one in "1.14.2", "e.g." or before a small letter. */
+function firstSentence(s) {
+  const end = /[.!?]["'”’)]*(?=\s+[^a-z\s]|\s*$)/g;
+  for (let m; (m = end.exec(s)); ) {
+    const stop = m.index + m[0].length;
+    if (!/\b(?:e\.g|i\.e|vs|approx|incl|Mr|Mrs|Dr|St)\.$/i.test(s.slice(0, stop))) return s.slice(0, stop);
+  }
+  return s;
+}
+
+const PLATFORM_LABEL = /^(?:mac(?:os)?|windows|android|google tv)$/i;
+const VERSION_BUMP = /^(?:moved|updated|bumped|pinned|upgraded)\s+`?ks[- ](?:utility|core)\b/i; // for developers only
+
+/** One changelog line as plain text: its bold lead and the first sentence after it; "" for nothing to tell. */
+function highlightOf(bullet) {
+  const m = /^\*\*(.+?)\*\*(.*)$/.exec(bullet);
+  if (!m) return VERSION_BUMP.test(bullet) ? "" : plain(firstSentence(bullet));
+  const [, bold, after] = m;
+  const colon = /[:：]\s*$/.test(bold) || /^\s*[:.—–]/.test(after);
+  const rest = after.replace(/^[\s:.—–-]+/, "");
+  const lead = plain(bold);
+  if (!lead || PLATFORM_LABEL.test(lead)) return plain(firstSentence(rest));
+  const sentence = plain(firstSentence(rest));
+  if (!sentence) return lead;
+  // A lead that is a sentence of its own keeps its mark; "**The computer stays awake** while …" is one sentence.
+  const mark = /[.!?]\s*$/.exec(bold)?.[0].trim();
+  if (mark) return `${mark === "." ? `${lead}.` : lead} ${sentence}`;
+  return `${lead}${colon ? ":" : ""} ${sentence}`;
+}
+
+/** At most max characters, cut between words: at a comma or the like when one is near the end, marked with "…". */
+function cutWords(s, max) {
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max); // one character is kept for the "…"
+  const clause = Math.max(...[/[,;:](?=\s)/g, /\s(?=\()/g].flatMap((re) => [...cut.matchAll(re)].map((m) => m.index)), -1);
+  const space = cut.lastIndexOf(" ");
+  const i = clause >= max * 0.7 ? clause : space > 0 ? space : max - 1;
+  return `${cut.slice(0, i).replace(/(?:\s+(?:a|an|the|and|or|but|to|of|in|on|at|for|with|by))+$/i, "").replace(/[:.,;(\s]+$/, "")}…`;
+}
+
+/**
+ * Plain-text highlights of a changelog section (D67 spec section 3), one for each of its first five lines. The apps
+ * take at most 5 items and 400 characters in all (SUMMARY_MAX_* in KS Core), so long items are cut: each to
+ * about 100 characters, and to less when that keeps all of them.
+ */
 export function summaryOf(section) {
   if (section == null) return [];
-  const bullets = section.split(/\r?\n/).filter((l) => /^[-*+]\s+\S/.test(l)).map((l) => l.replace(/^[-*+]\s+/, ""));
-  const leads = bullets.map((b) => /^\*\*(.+?)\*\*/.exec(b)?.[1]).filter(Boolean).map(plain).filter(Boolean);
-  const items = leads.length ? leads.slice(0, SUMMARY_ITEMS) : bullets.slice(0, 3).map(plain).filter(Boolean);
-  const out = [];
-  let total = 0;
-  for (const item of items) {
-    const room = SUMMARY_CHARS - total;
-    if (item.length <= room) { out.push(item); total += item.length; continue; }
-    const cut = cutWords(item, room);
-    if (cut) out.push(cut);
-    break;
-  }
-  return out;
+  const items = bulletsOf(section).map(highlightOf).filter(Boolean).slice(0, SUMMARY_ITEMS);
+  let cap = SUMMARY_ITEM_CHARS;
+  while (items.reduce((n, s) => n + Math.min(s.length, cap), 0) > SUMMARY_CHARS) cap--;
+  return items.map((s) => cutWords(s, cap));
 }
 
 /** Shapes parts into the manifest's app entry: summary and notesUrl at app level when every entry shares one tag, else per entry. */

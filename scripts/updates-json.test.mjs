@@ -76,7 +76,7 @@ test("updates.json: app -> part -> platform with version, tag, asset and the dig
   assert.deepEqual(j.app["google-tv"], { version: "1.17.1", tag: "v1.17.1", asset: "ks-jaiplayer-v1.17.1-google-tv.apk" });
   assert.equal(j.app.windows.asset, "ks-jaiplayer-v1.17.1-windows-x64.msi");
   assert.equal(j.app.macos.sha256, HEX("a"));
-  assert.deepEqual(j.summary, ["Sound", "Windows"]);
+  assert.deepEqual(j.summary, ["Sound: Dolby on 16 KB phones", "smaller window"]);
   assert.equal(j.notesUrl, "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1");
   assert.equal(apps.apps[0].builds.windows.file, "ks-jaiplayer-v1.17.1-windows-x64.msi");
   assert.ok(!("digest" in apps.apps[0].builds.windows) && !("sha256" in apps.apps[0].builds.windows));
@@ -127,21 +127,21 @@ test("updates.json: the newest build per part and platform; one tag puts summary
     changelogs: { "android-v1.5.0": log("1.5.0", "Android news"), "mac-v1.4.0": "## [macOS 1.4.0] - 2026-12-01\n\n- **Mac news:** x\n\n## [Windows 1.4.0] - 2026-12-01\n\n- **Win news:** y\n", "windows-v1.4.0": "## [macOS 1.4.0] - d\n\n- **Mac news:** x\n\n## [Windows 1.4.0] - d\n\n- **Win news:** y\n" } }]);
   const k = updates.apps["kavach-vault"];
   assert.deepEqual(Object.keys(k), ["app"], "tags differ: no app-level summary");
-  assert.deepEqual(k.app.android.summary, ["Android news"]);
+  assert.deepEqual(k.app.android.summary, ["Android news: x"]);
   assert.equal(k.app.android.notesUrl, "https://github.com/kslabs-apps/kavach-vault/releases/tag/android-v1.5.0");
   assert.equal(k.app.macos.version, "1.4.0");
-  assert.deepEqual(k.app.macos.summary, ["Mac news"], "the section of the platform's own tag");
-  assert.deepEqual(k.app.windows.summary, ["Win news"]);
+  assert.deepEqual(k.app.macos.summary, ["Mac news: x"], "the section of the platform's own tag");
+  assert.deepEqual(k.app.windows.summary, ["Win news: y"]);
 });
 
 test("summaryOf: bold leads, plain fallback, limits, plain text only", () => {
-  assert.deepEqual(summaryOf("- **Sound:** a\n- **Windows.** b\n- plain\n"), ["Sound", "Windows"]);
-  assert.deepEqual(summaryOf("- **[Link](http://x) and `code`:** a\n"), ["Link and code"]);
-  assert.deepEqual(summaryOf("- One [site](http://x) thing.\n- Two `b`:\n- Three **bold** here\n- Four\n"), ["One site thing", "Two b", "Three bold here"], "first three plain bullets");
+  assert.deepEqual(summaryOf("- **Sound:** a\n- **Windows.** b\n- plain\n"), ["Sound: a", "b", "plain"]);
+  assert.deepEqual(summaryOf("- **[Link](http://x) and `code`:** a\n"), ["Link and code: a"]);
+  assert.deepEqual(summaryOf("- One [site](http://x) thing.\n- Two `b`:\n- Three **bold** here\n- Four\n"), ["One site thing", "Two b", "Three bold here", "Four"], "plain bullets");
   assert.equal(summaryOf("- **a**\n- **b**\n- **c**\n- **d**\n- **e**\n- **f**\n").length, 5);
   const long = summaryOf(`- ${"word ".repeat(100)}\n`);
   assert.equal(long.length, 1);
-  assert.ok(long[0].length <= 400 && !long[0].endsWith(" ") && /word$/.test(long[0]));
+  assert.ok(long[0].length <= 100 && /word…$/.test(long[0]));
   const many = summaryOf(Array.from({ length: 5 }, (_, i) => `- **${"x".repeat(90)}${i}**`).join("\n"));
   assert.ok(many.join("").length <= 400 && many.length >= 4);
   assert.deepEqual(summaryOf(null), []);
@@ -150,11 +150,11 @@ test("summaryOf: bold leads, plain fallback, limits, plain text only", () => {
 
 test("changelogSection reads every heading style and never the [Unreleased] section", () => {
   const text = "# Changelog\n\n## [Unreleased]\n\n- **Held:** x\n\n## 1.1.0 · 2026-12-18\n\n- **Dot:** a\n\n## [0.7.0] - 2026-12-18\n\n- **Bracket:** b\n\n## [macOS 0.2.1] - 2026-12-14\n\n- **Mac:** c\n\n## [Windows 0.2.1] - d\n\n- **Win:** e\n\n## v1.10.0\n\n- **Tenth:** f\n";
-  assert.deepEqual(summaryOf(changelogSection(text, "1.1.0")), ["Dot"]);
-  assert.deepEqual(summaryOf(changelogSection(text, "0.7.0")), ["Bracket"]);
-  assert.deepEqual(summaryOf(changelogSection(text, "0.2.1", "macos")), ["Mac"]);
-  assert.deepEqual(summaryOf(changelogSection(text, "0.2.1", "windows")), ["Win"]);
-  assert.deepEqual(summaryOf(changelogSection(text, "1.10.0")), ["Tenth"]);
+  assert.deepEqual(summaryOf(changelogSection(text, "1.1.0")), ["Dot: a"]);
+  assert.deepEqual(summaryOf(changelogSection(text, "0.7.0")), ["Bracket: b"]);
+  assert.deepEqual(summaryOf(changelogSection(text, "0.2.1", "macos")), ["c"]);
+  assert.deepEqual(summaryOf(changelogSection(text, "0.2.1", "windows")), ["Win: e"]);
+  assert.deepEqual(summaryOf(changelogSection(text, "1.10.0")), ["Tenth: f"]);
   assert.equal(changelogSection(text, "1.1"), null);
   assert.equal(changelogSection(text, "9.9.9"), null, "released notes still under [Unreleased]: no section, no summary");
   assert.equal(changelogSection(text, "1.10.0").includes("Dot"), false);
@@ -236,7 +236,7 @@ test("pages.yml: one job may write, and it commits only site/updates.json with [
 });
 
 test("issue ids are left out of the summary", () => {
-  assert.deepEqual(summaryOf("- **Settings in drop-downs (JP-031):** all of them\n- **Update checks (JP-034, JP-035):** once"), ["Settings in drop-downs", "Update checks"]);
+  assert.deepEqual(summaryOf("- **Settings in drop-downs (JP-031):** all of them\n- **Update checks (JP-034, JP-035):** once"), ["Settings in drop-downs: all of them", "Update checks: once"]);
 });
 
 test("updates.json: withdrawn releases (<!-- ks-withdrawn -->) are excluded so the last good release is offered", () => {
@@ -268,4 +268,56 @@ test("collect-apps: listReleases paginates past page 1 so rarely-released platfo
   assert.equal(all.length, 101);
   const { parts } = buildUpdates(all, { repo: "kslabs-apps/app", platforms: ["android", "google-tv"] });
   assert.equal(parts.app["google-tv"].tag, "google-tv-v0.1.0");
+});
+
+// Page 65 R1: the bold words alone said too little ("Mac", "Continue"). Lines from the apps' changelogs.
+test("summaryOf: a platform label is dropped and the sentence stands alone (Griha Hub 1.14.2)", () => {
+  const line = "- **Mac:** Griha Hub Server can convert films and read their details again. In 1.14.1 macOS refused to start the bundled ffmpeg and ffprobe.";
+  assert.deepEqual(summaryOf(line), ["Griha Hub Server can convert films and read their details again"]);
+  for (const label of ["**Windows**:", "**Android.**", "**Google TV:**"]) assert.deepEqual(summaryOf(`- ${label} Sound works again in 1.14.2. More.`), ["Sound works again in 1.14.2"]);
+});
+
+test("summaryOf: bold lead plus its first sentence (Karya 1.8.0)", () => {
+  const text = `### Added
+- **Work goes on without the window:** close it while an agent works, and Karya hides and finishes the work. Click it to come back. When all is done, it closes itself.
+- **Updates wait:** "Install when finished" installs an update after the last answer.
+- **Continue:** an answer that was cut off by a restart, a crash or an update goes on with one click.
+- **The computer stays awake** while an agent works. The screen may go dark.
+
+### Fixed
+- **Installing an update** no longer cuts off running answers without asking.
+- **Notices on Windows** also come when Karya is minimised and no other window is open.
+`;
+  assert.deepEqual(summaryOf(text), [
+    "Work goes on without the window: close it while an agent works, and Karya hides and finishes…",
+    "Updates wait: \"Install when finished\" installs an update after the last answer",
+    "Continue: an answer that was cut off by a restart, a crash or an update goes on with one click",
+    "The computer stays awake while an agent works",
+    "Installing an update no longer cuts off running answers without asking",
+  ]);
+});
+
+test("summaryOf: a lead that is its own sentence keeps its mark (Ludo 1.4.0, Potli Zip 1.3.0, Griha Hub 1.14.0)", () => {
+  assert.deepEqual(summaryOf("- **The hiss is back:** a cut token hisses again. More.\n- **A real celebration:** a golden 3D cup drops in."),
+    ["The hiss is back: a cut token hisses again", "A real celebration: a golden 3D cup drops in"]);
+  assert.deepEqual(summaryOf("- **Updates that ask first:** the app looks for a new version only when you press Check for updates, or every 3 days if you turn that on. It shows what is new."),
+    ["Updates that ask first: the app looks for a new version only when you press Check for updates…"]);
+  assert.deepEqual(summaryOf("- **Forgot your PIN?** Set a new one. Your data stays.\n- **Restoring a backup works again.** In version 0.8.0 it always failed."),
+    ["Forgot your PIN? Set a new one", "Restoring a backup works again. In version 0.8.0 it always failed"]);
+  assert.deepEqual(summaryOf("- **Local \"Ends at\" clock:** Formats finish times, e.g. In the device's zone (JP-031). Next."),
+    ["Local \"Ends at\" clock: Formats finish times, e.g. In the device's zone"]);
+});
+
+test("summaryOf: lines without bold, wrapped lines, version bumps and spec numbers", () => {
+  assert.deepEqual(summaryOf("- An update waits while a download runs. Then it installs.\n- Moved `ks-utility` to `v0.33.1`.\n- Updated `ks-utility` to `v0.36.0` (more)."),
+    ["An update waits while a download runs"]);
+  assert.deepEqual(summaryOf("- **Sound:** plays\n  again after a pause. More.\n  - nested detail"), ["Sound: plays again after a pause"]);
+  assert.deepEqual(summaryOf("- **Desktop window fits the video (Spec 51, J1):** yes\n- **Timing controls (J2, J3, J4):** new"), ["Desktop window fits the video: yes", "Timing controls: new"]);
+});
+
+test("summaryOf: at most 5 items, about 100 characters each and 400 in all, cut between words", () => {
+  const out = summaryOf(Array.from({ length: 7 }, (_, i) => `- **Item ${i}:** ${"word ".repeat(40)}`).join("\n"));
+  assert.equal(out.length, 5);
+  assert.ok(out.join("").length <= 400);
+  for (const item of out) assert.ok(item.length <= 100 && item.endsWith("word…"), item);
 });
