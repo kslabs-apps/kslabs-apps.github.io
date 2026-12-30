@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-30T12:24:20.767Z",
+  "generated": "2026-12-30T12:43:07.949Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -182,14 +182,14 @@
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/google-tv-v1.14.0"
         },
         "macos": {
-          "version": "1.14.1",
-          "tag": "mac-v1.14.1",
-          "asset": "ks-streamflix-v1.14.1-macos-arm64.dmg",
-          "sha256": "5312d8503ecae4a995da49978223ddbb3d5dcb08b0be2b753a2029c2e6e122a5",
+          "version": "1.14.2",
+          "tag": "mac-v1.14.2",
+          "asset": "ks-streamflix-v1.14.2-macos-arm64.dmg",
+          "sha256": "1a8f97c84807925d070d7417387c833b4ed8e4a219e04870ee2f27168d8becc5",
           "summary": [
             "Mac"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.14.1"
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.14.2"
         },
         "windows": {
           "version": "1.13.0",
@@ -208,14 +208,14 @@
       },
       "server": {
         "macos": {
-          "version": "1.14.1",
-          "tag": "mac-v1.14.1",
-          "asset": "ks-streamflix-v1.14.1-server-macos-arm64.dmg",
-          "sha256": "bed39e21344c0149f5920d0c2752a6fdfa7a7371a01f9497cd7a2c3c8771af98",
+          "version": "1.14.2",
+          "tag": "mac-v1.14.2",
+          "asset": "ks-streamflix-v1.14.2-server-macos-arm64.dmg",
+          "sha256": "4f5a01790e4c80af257a276ab5fd0e4de0025bf3b70b3d5a2f57920aab670c81",
           "summary": [
             "Mac"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.14.1"
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.14.2"
         },
         "windows": {
           "version": "1.13.0",
