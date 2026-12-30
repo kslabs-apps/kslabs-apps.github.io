@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-30T13:04:51.491Z",
+  "generated": "2026-12-30T14:16:51.127Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -18,8 +18,8 @@
         }
       },
       "summary": [
-        "Run a command in a new tab",
-        "Smoother typing and pasting"
+        "Run a command in a new tab: open a command directly in a new tab via --cmd <program> <arguments…>…",
+        "Smoother typing and pasting: typing and large pastes no longer hold up the window"
       ],
       "notesUrl": "https://github.com/kslabs-apps/agni-forge/releases/tag/v0.8.0"
     },
@@ -39,8 +39,9 @@
         }
       },
       "summary": [
-        "Updates you control",
-        "Safer updates"
+        "Updates you control: automatic checks are now off until you turn them on in Settings…",
+        "Safer updates: every update must carry the KS Labs signature, on Windows too…",
+        "An update waits while a download runs that could not be continued afterwards"
       ],
       "notesUrl": "https://github.com/kslabs-apps/garuda-downloader/releases/tag/v0.8.0"
     },
@@ -60,10 +61,10 @@
         }
       },
       "summary": [
-        "Updates that ask first",
-        "Safer updates on a Mac",
-        "Smoother updates on Windows",
-        "Install always closes the app"
+        "Updates that ask first: the app looks for a new version only when you press Check for updates…",
+        "Safer updates on a Mac: if a new version cannot start, the previous one comes back by itself…",
+        "Smoother updates on Windows: the app closes before the installer starts, so no file is in use",
+        "Install always closes the app: once an update is handed over, Potli Zip closes by itself even if…"
       ],
       "notesUrl": "https://github.com/kslabs-apps/potli-zip/releases/tag/v1.3.0"
     },
@@ -83,11 +84,11 @@
         }
       },
       "summary": [
-        "Work goes on without the window",
-        "Updates wait",
-        "Continue",
-        "The computer stays awake",
-        "Installing an update"
+        "Work goes on without the window: close it while an agent works, and Karya hides and finishes…",
+        "Updates wait: \"Install when finished\" installs an update after the last answer",
+        "Continue: an answer that was cut off by a restart, a crash or an update goes on with one click",
+        "The computer stays awake while an agent works",
+        "Installing an update no longer cuts off running answers without asking"
       ],
       "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.8.0"
     },
@@ -99,11 +100,11 @@
           "asset": "ks-jaiplayer-v1.19.0.apk",
           "sha256": "418bccac0221a07d89a8e426f5f2b57461534993cc95a176587e539515da5035",
           "summary": [
-            "Desktop window fits the video (Spec 51, J1)",
-            "Audio & subtitle timing controls (J2, J3, J4)",
-            "Cleaner, calmer Settings",
-            "Responsive UI test suite & own-computer desktop releases",
-            "Clock and battery stay readable after turning the phone"
+            "Desktop window fits the video: the player window automatically matches…",
+            "Audio & subtitle timing controls: added persistent per-file audio/subtitle…",
+            "Cleaner, calmer Settings: merged Language and Theme under General…",
+            "Responsive UI test suite & own-computer desktop releases…",
+            "Clock and battery stay readable after turning the phone: status and navigation…"
           ],
           "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/android-v1.19.0"
         },
@@ -113,11 +114,11 @@
           "asset": "ks-jaiplayer-v1.19.0-google-tv.apk",
           "sha256": "1dd207561c53c84b556dead14ee249651a0bf0c8c895d31d573f04b452fab8e6",
           "summary": [
-            "Desktop window fits the video (Spec 51, J1)",
-            "Audio & subtitle timing controls (J2, J3, J4)",
-            "Cleaner, calmer Settings",
-            "Responsive UI test suite & own-computer desktop releases",
-            "Clock and battery stay readable after turning the phone"
+            "Desktop window fits the video: the player window automatically matches…",
+            "Audio & subtitle timing controls: added persistent per-file audio/subtitle…",
+            "Cleaner, calmer Settings: merged Language and Theme under General…",
+            "Responsive UI test suite & own-computer desktop releases…",
+            "Clock and battery stay readable after turning the phone: status and navigation…"
           ],
           "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/google-tv-v1.19.0"
         },
@@ -127,11 +128,11 @@
           "asset": "jaiplayer-v1.19.0-macos-arm64.dmg",
           "sha256": "adf214fea0cb02cfafda56ef42d02beb79cf7d161d7f72e2830fa274940eaec4",
           "summary": [
-            "Desktop window fits the video (Spec 51, J1)",
-            "Audio & subtitle timing controls (J2, J3, J4)",
-            "Cleaner, calmer Settings",
-            "Responsive UI test suite & own-computer desktop releases",
-            "Clock and battery stay readable after turning the phone"
+            "Desktop window fits the video: the player window automatically matches…",
+            "Audio & subtitle timing controls: added persistent per-file audio/subtitle…",
+            "Cleaner, calmer Settings: merged Language and Theme under General…",
+            "Responsive UI test suite & own-computer desktop releases…",
+            "Clock and battery stay readable after turning the phone: status and navigation…"
           ],
           "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/mac-v1.19.0"
         },
@@ -141,11 +142,11 @@
           "asset": "jaiplayer-v1.19.0-windows-x64.msi",
           "sha256": "1ab626aba32a4269edfbc3565fd771ee233f1fc498d5eeb45bc357d5d18f3813",
           "summary": [
-            "Desktop window fits the video (Spec 51, J1)",
-            "Audio & subtitle timing controls (J2, J3, J4)",
-            "Cleaner, calmer Settings",
-            "Responsive UI test suite & own-computer desktop releases",
-            "Clock and battery stay readable after turning the phone"
+            "Desktop window fits the video: the player window automatically matches…",
+            "Audio & subtitle timing controls: added persistent per-file audio/subtitle…",
+            "Cleaner, calmer Settings: merged Language and Theme under General…",
+            "Responsive UI test suite & own-computer desktop releases…",
+            "Clock and battery stay readable after turning the phone: status and navigation…"
           ],
           "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/windows-v1.19.0"
         }
@@ -159,11 +160,11 @@
           "asset": "ks-streamflix-v1.14.0.apk",
           "sha256": "67179f07f8321a9de0235f0a224089b78d018bc404d95ca51705b4e96b7bfbbb",
           "summary": [
-            "KS Core v0.39.0 shared updater",
-            "Simplified Settings",
-            "Problem journal & \"Report a problem\"",
-            "Local \"Ends at\" clock",
-            "Performance & reliability"
+            "KS Core v0.39.0 shared updater: Migrated server and client (macOS, Windows…",
+            "Simplified Settings: Replaced bordered section boxes and decorative icons…",
+            "Problem journal & \"Report a problem\": Added local-only sealed offline queue…",
+            "Local \"Ends at\" clock: Formats finish times in the device's local time zone…",
+            "Performance & reliability: Lowered macOS folder-scan churn…"
           ],
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/android-v1.14.0"
         },
@@ -173,11 +174,11 @@
           "asset": "ks-streamflix-v1.14.0-google-tv.apk",
           "sha256": "9ad68c9ec93d1c73877487fe253cc99a3929eaabc21a6f7947d9b663ea415266",
           "summary": [
-            "KS Core v0.39.0 shared updater",
-            "Simplified Settings",
-            "Problem journal & \"Report a problem\"",
-            "Local \"Ends at\" clock",
-            "Performance & reliability"
+            "KS Core v0.39.0 shared updater: Migrated server and client (macOS, Windows…",
+            "Simplified Settings: Replaced bordered section boxes and decorative icons…",
+            "Problem journal & \"Report a problem\": Added local-only sealed offline queue…",
+            "Local \"Ends at\" clock: Formats finish times in the device's local time zone…",
+            "Performance & reliability: Lowered macOS folder-scan churn…"
           ],
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/google-tv-v1.14.0"
         },
@@ -187,7 +188,7 @@
           "asset": "ks-streamflix-v1.14.2-macos-arm64.dmg",
           "sha256": "1a8f97c84807925d070d7417387c833b4ed8e4a219e04870ee2f27168d8becc5",
           "summary": [
-            "Mac"
+            "Griha Hub Server can convert films and read their details again"
           ],
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.14.2"
         },
@@ -197,11 +198,11 @@
           "asset": "ks-streamflix-v1.14.0-windows-x64.msi",
           "sha256": "513efa90c2260f7ac62cca9ffffcb5755221200a018fbc78b17f65926ca4ef17",
           "summary": [
-            "KS Core v0.40.0 with the shared updater",
-            "Simplified Settings",
-            "Problem journal & \"Report a problem\"",
-            "Local \"Ends at\" clock",
-            "Performance & reliability"
+            "KS Core v0.40.0 with the shared updater: Migrated server and client (macOS…",
+            "Simplified Settings: Replaced bordered section boxes and decorative icons…",
+            "Problem journal & \"Report a problem\": Added local-only sealed offline queue…",
+            "Local \"Ends at\" clock: Formats finish times in the device's local time zone…",
+            "Performance & reliability: Lowered macOS folder-scan churn…"
           ],
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/windows-v1.14.0"
         }
@@ -213,7 +214,7 @@
           "asset": "ks-streamflix-v1.14.2-server-macos-arm64.dmg",
           "sha256": "4f5a01790e4c80af257a276ab5fd0e4de0025bf3b70b3d5a2f57920aab670c81",
           "summary": [
-            "Mac"
+            "Griha Hub Server can convert films and read their details again"
           ],
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.14.2"
         },
@@ -223,11 +224,11 @@
           "asset": "ks-streamflix-v1.14.0-server-windows-x64.msi",
           "sha256": "073cefb083b291c4a283b403d096906f85a01b9000bcb210e26e791b0aa67221",
           "summary": [
-            "KS Core v0.40.0 with the shared updater",
-            "Simplified Settings",
-            "Problem journal & \"Report a problem\"",
-            "Local \"Ends at\" clock",
-            "Performance & reliability"
+            "KS Core v0.40.0 with the shared updater: Migrated server and client (macOS…",
+            "Simplified Settings: Replaced bordered section boxes and decorative icons…",
+            "Problem journal & \"Report a problem\": Added local-only sealed offline queue…",
+            "Local \"Ends at\" clock: Formats finish times in the device's local time zone…",
+            "Performance & reliability: Lowered macOS folder-scan churn…"
           ],
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/windows-v1.14.0"
         }
@@ -241,8 +242,8 @@
           "asset": "ks-beam-v1.9.1.apk",
           "sha256": "c8f47b9f084fec077946a81079d0958098d9a0ad7bad98b1a8d7cee481e7ab2b",
           "summary": [
-            "Simpler Settings",
-            "Shared app updater"
+            "Simpler Settings: combined Updates and Language into a single Settings view with Light, Dark…",
+            "Shared app updater: moved Mac, Windows, Android phone, and Google TV to the suite's shared updater…"
           ],
           "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/android-v1.9.1"
         },
@@ -252,8 +253,8 @@
           "asset": "ks-beam-v1.9.1-google-tv.apk",
           "sha256": "0c14ae2dd71d792b858a925d8b4e6efb69af251ee2057b79fc9e293c9130ae17",
           "summary": [
-            "Simpler Settings",
-            "Shared app updater"
+            "Simpler Settings: combined Updates and Language into a single Settings view with Light, Dark…",
+            "Shared app updater: moved Mac, Windows, Android phone, and Google TV to the suite's shared updater…"
           ],
           "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/google-tv-v1.9.1"
         },
@@ -263,8 +264,8 @@
           "asset": "ks-beam-v1.9.1-macos-arm64.dmg",
           "sha256": "f40be53fef4e74b3dc7621558dfc01022537169a9f62fe866445c37dfd5e3f22",
           "summary": [
-            "Simpler Settings",
-            "Shared app updater"
+            "Simpler Settings: combined Updates and Language into a single Settings view with Light, Dark…",
+            "Shared app updater: moved Mac, Windows, Android phone, and Google TV to the suite's shared updater…"
           ],
           "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/mac-v1.9.1"
         },
@@ -274,8 +275,8 @@
           "asset": "ks-beam-v1.9.1-windows-x64.msi",
           "sha256": "dc003bfdbce0ad9e036631aa992ea3d3a51fc0988c3ce1914d9fd14139552cf7",
           "summary": [
-            "Simpler Settings",
-            "Shared app updater"
+            "Simpler Settings: combined Updates and Language into a single Settings view with Light, Dark…",
+            "Shared app updater: moved Mac, Windows, Android phone, and Google TV to the suite's shared updater…"
           ],
           "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/windows-v1.9.1"
         }
@@ -291,11 +292,11 @@
         }
       },
       "summary": [
-        "PIN lock",
-        "Forgot your PIN, pattern or password?",
-        "You decide",
-        "Safer when something is damaged",
-        "Erasing the vault"
+        "PIN lock: the vault can now be locked with a 4-digit or 6-digit PIN…",
+        "Forgot your PIN, pattern or password? On Android 11 or newer…",
+        "You decide: whoever knows the phone's PIN can open the vault this way",
+        "Safer when something is damaged: if the vault's key file is damaged or missing…",
+        "Erasing the vault is now a separate choice with its own question…"
       ],
       "notesUrl": "https://github.com/kslabs-apps/kavach-vault/releases/tag/android-v1.8.0"
     },
@@ -309,10 +310,10 @@
         }
       },
       "summary": [
-        "Restoring a backup works again",
-        "Forgot your PIN or pattern?",
-        "You decide",
-        "Smaller download"
+        "Restoring a backup works again. In version 0.8.0 it always failed and changed nothing…",
+        "Forgot your PIN or pattern? On Android 11 or newer, the phone's own lock (its PIN, pattern…",
+        "You decide: whoever knows the phone's PIN can open the app this way",
+        "Smaller download: a part that only very old Intel devices used is left out"
       ],
       "notesUrl": "https://github.com/kslabs-apps/dhan-khata/releases/tag/android-v0.9.0"
     },
@@ -326,11 +327,11 @@
         }
       },
       "summary": [
-        "No more extra chance out of nowhere",
-        "The hiss is back",
-        "A real celebration",
-        "Clearer settings",
-        "Nine new boards, each built differently"
+        "No more extra chance out of nowhere: a six that none of your tokens can use now…",
+        "The hiss is back: a cut token hisses again, a token home and the win sound far…",
+        "A real celebration: a golden 3D cup drops in and turns for the winner…",
+        "Clearer settings: everything in groups, one tap instead of drop-down lists…",
+        "Nine new boards, each built differently: Classic (now the default)…"
       ],
       "notesUrl": "https://github.com/kslabs-apps/pachisi-ludo/releases/tag/v1.4.0"
     }
