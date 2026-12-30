@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-30T12:43:07.949Z",
+  "generated": "2026-12-30T13:04:51.491Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -192,18 +192,18 @@
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.14.2"
         },
         "windows": {
-          "version": "1.13.0",
-          "tag": "v1.13.0",
-          "asset": "ks-streamflix-v1.13.0-windows-x64.msi",
-          "sha256": "ee50d9515e078e211a073ba4c208e303ada44b0be241b701b952909e003a7cd4",
+          "version": "1.14.0",
+          "tag": "windows-v1.14.0",
+          "asset": "ks-streamflix-v1.14.0-windows-x64.msi",
+          "sha256": "513efa90c2260f7ac62cca9ffffcb5755221200a018fbc78b17f65926ca4ef17",
           "summary": [
-            "Circular profiles & boxed Settings",
-            "Encrypted offline downloads",
-            "Complete .ksbackup export & safe data clearing",
-            "Lower idle CPU & faster server responses",
-            "Zero-403 updater & ks-core"
+            "KS Core v0.40.0 with the shared updater",
+            "Simplified Settings",
+            "Problem journal & \"Report a problem\"",
+            "Local \"Ends at\" clock",
+            "Performance & reliability"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.13.0"
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/windows-v1.14.0"
         }
       },
       "server": {
@@ -218,18 +218,18 @@
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.14.2"
         },
         "windows": {
-          "version": "1.13.0",
-          "tag": "v1.13.0",
-          "asset": "ks-streamflix-v1.13.0-server-windows-x64.msi",
-          "sha256": "ae356558eec86a5b989a54324d371f322fe5435da4b152842e798c463d294d29",
+          "version": "1.14.0",
+          "tag": "windows-v1.14.0",
+          "asset": "ks-streamflix-v1.14.0-server-windows-x64.msi",
+          "sha256": "073cefb083b291c4a283b403d096906f85a01b9000bcb210e26e791b0aa67221",
           "summary": [
-            "Circular profiles & boxed Settings",
-            "Encrypted offline downloads",
-            "Complete .ksbackup export & safe data clearing",
-            "Lower idle CPU & faster server responses",
-            "Zero-403 updater & ks-core"
+            "KS Core v0.40.0 with the shared updater",
+            "Simplified Settings",
+            "Problem journal & \"Report a problem\"",
+            "Local \"Ends at\" clock",
+            "Performance & reliability"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/v1.13.0"
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/windows-v1.14.0"
         }
       }
     },
