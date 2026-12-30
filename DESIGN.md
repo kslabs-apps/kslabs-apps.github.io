@@ -59,7 +59,8 @@ One short page for every UI task (decision D54). Values are taken from the suite
 | React, Tailwind, Next.js, shadcn install, Google Fonts or icon CDNs | Section 6 and 2: CSS variables or the native toolkit, bundled fonts and icons |
 | Serif plus cream plus terracotta looks, "pick a bold new palette" | The tokens of section 3 for the site and new apps; shipped apps keep their palette |
 | Ask the client and wait; take screenshots to review | Report open questions in the final report; read the accessibility tree or the UI dump, screenshots only for an explicit visual gate |
-| Image generation, page snapshot tools, Python search scripts | Not shipped, never run |
+| Image generation | Only for ideas and large artwork, as a trial with the Kosh Explorer icon (owner, 2026-12-30). Final icons are drawn as shapes; no app creates or loads such pictures |
+| Page snapshot tools, Python search scripts | Not shipped, never run |
 | English-only copy rules | English and Hindi in the same change |
 
 ## 9. When to run what

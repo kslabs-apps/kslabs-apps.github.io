@@ -11,6 +11,10 @@ tags: [handoff, relay, lock, state]
 
 The record of who may write is the table below, nothing else. It is per repository, names the provider **and** the session, and changes only by an explicit transfer (next section). A session that is not the writer of a repository is read-only there. The private review record (`ks-suite-private/astra-architect-review.md`) is kept by the single writer of `ks-suite-private`; the independent reviewer may write only that record, under its standing permission, and nothing else.
 
+## Sprint 30 December 2026 to 3 January 2027 (newest, read this first)
+
+The owner named Claude Code as builder and coordinator, Neon as architect and reviewer. Live state with worktrees, branches and commits: `../ks-suite-private/neon-specs/status-board.md`; rules: `../ks-suite-private/neon-specs/sprint-2026-12-30-rules.md`. The tables below are of 18 December. When Claude's quota ends, Neon takes over from the commits on that board. Merges, tags, releases and new repositories need the owner's own yes.
+
 ## Writer locks (per repository)
 
 Times are IST from `date`. A row is `none` when nobody holds the repository; the checkpoint link says where its last holder stopped. "Head" is `origin/dev` (`origin/main` for `ks-suite-private`) when the row was written, not necessarily where the writer started: a writer records its own base SHA in its row when it takes the repository. Unknown is written as `unknown`, never guessed.
