@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-29T16:43:21.266Z",
+  "generated": "2026-12-30T12:24:20.767Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -70,26 +70,26 @@
     "karya-code": {
       "app": {
         "macos": {
-          "version": "1.7.0",
-          "tag": "v1.7.0",
-          "asset": "ks-code-v1.7.0-macos-arm64.dmg",
-          "sha256": "5b7f5143820f45cb7d4f512aa629200fe1e08c8aa374e4711ac018aad04241b1"
+          "version": "1.8.0",
+          "tag": "v1.8.0",
+          "asset": "ks-code-v1.8.0-macos-arm64.dmg",
+          "sha256": "f132602e443d3e3c0f6cbe3e306da8a39de52aa55d3e3f26ef7b9327c191c501"
         },
         "windows": {
-          "version": "1.7.0",
-          "tag": "v1.7.0",
-          "asset": "ks-code-v1.7.0-windows-x64.msi",
-          "sha256": "85035fd323801f55486694189cebcc14cc6b742f82e50b4e2ae838c773efdf74"
+          "version": "1.8.0",
+          "tag": "v1.8.0",
+          "asset": "ks-code-v1.8.0-windows-x64.msi",
+          "sha256": "2e655b8c52d8f2c3590596de038b5f5f20799fde2f7f7ceddb30e9ad29398053"
         }
       },
       "summary": [
-        "Files pane on the right",
-        "An empty chat offers three examples",
-        "New look",
-        "Answers are easier to read",
-        "The message box grows"
+        "Work goes on without the window",
+        "Updates wait",
+        "Continue",
+        "The computer stays awake",
+        "Installing an update"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.7.0"
+      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.8.0"
     },
     "jaiplayer": {
       "app": {
