@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T09:53:08.945Z",
+  "generated": "2026-12-31T10:39:24.427Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -177,14 +177,15 @@
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/google-tv-v1.15.0"
         },
         "macos": {
-          "version": "1.14.2",
-          "tag": "mac-v1.14.2",
-          "asset": "ks-streamflix-v1.14.2-macos-arm64.dmg",
-          "sha256": "1a8f97c84807925d070d7417387c833b4ed8e4a219e04870ee2f27168d8becc5",
+          "version": "1.15.0",
+          "tag": "mac-v1.15.0",
+          "asset": "ks-streamflix-v1.15.0-macos-arm64.dmg",
+          "sha256": "689ee977f158ad89f97500852b47da8939eb7ec9daf4bf2e02daa477d491f3bf",
           "summary": [
-            "Griha Hub Server can convert films and read their details again"
+            "Much faster Home, library, and Continue Watching: the server now checks library permissions once…",
+            "Desktop player dropped-frames counter: Mac and Windows clients now report dropped video frames live…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.14.2"
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.15.0"
         },
         "windows": {
           "version": "1.15.0",
@@ -200,14 +201,15 @@
       },
       "server": {
         "macos": {
-          "version": "1.14.2",
-          "tag": "mac-v1.14.2",
-          "asset": "ks-streamflix-v1.14.2-server-macos-arm64.dmg",
-          "sha256": "4f5a01790e4c80af257a276ab5fd0e4de0025bf3b70b3d5a2f57920aab670c81",
+          "version": "1.15.0",
+          "tag": "mac-v1.15.0",
+          "asset": "ks-streamflix-v1.15.0-server-macos-arm64.dmg",
+          "sha256": "c792794a6759918222737e2400c5196bc0d273ba630a569370825b2653dec123",
           "summary": [
-            "Griha Hub Server can convert films and read their details again"
+            "Much faster Home, library, and Continue Watching: the server now checks library permissions once…",
+            "Desktop player dropped-frames counter: Mac and Windows clients now report dropped video frames live…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.14.2"
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.15.0"
         },
         "windows": {
           "version": "1.15.0",
