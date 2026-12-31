@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T14:54:11.313Z",
+  "generated": "2026-12-31T15:26:07.512Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -194,15 +194,18 @@
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.15.0"
         },
         "windows": {
-          "version": "1.15.0",
-          "tag": "windows-v1.15.0",
-          "asset": "ks-streamflix-v1.15.0-windows-x64.msi",
-          "sha256": "ea188959f4eb499d0e5365b8dd749908e505cf2c71f7ec343016564c9dd7c2bb",
+          "version": "1.16.0",
+          "tag": "windows-v1.16.0",
+          "asset": "ks-streamflix-v1.16.0-windows-x64.msi",
+          "sha256": "aa249d79378ab7c310bc5a6da9f6ecf9df09446c2d94335a6dfb813113fd961f",
           "summary": [
-            "Much faster Home, library, and Continue Watching: the server now checks library permissions once…",
-            "Desktop player dropped-frames counter: Mac and Windows clients now report dropped video frames live…"
+            "Slim left navigation rail: Desktop and Google TV now feature a slim left…",
+            "Compact Continue Watching Spotlight: Home opens with a compact spotlight…",
+            "Unwatched episode badges: Series posters now display unwatched episode counts…",
+            "Pre-play pickers: Choose the season, audio track, and subtitles right from…",
+            "Slimmer, faster Mac and Windows apps: Desktop builds are smaller and launch…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/windows-v1.15.0"
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/windows-v1.16.0"
         }
       },
       "server": {
@@ -218,15 +221,18 @@
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.15.0"
         },
         "windows": {
-          "version": "1.15.0",
-          "tag": "windows-v1.15.0",
-          "asset": "ks-streamflix-v1.15.0-server-windows-x64.msi",
-          "sha256": "4b3f21c1e34c5bdbe999453afa8c7ea6d392efac6f7c948b22452ea14c335243",
+          "version": "1.16.0",
+          "tag": "windows-v1.16.0",
+          "asset": "ks-streamflix-v1.16.0-server-windows-x64.msi",
+          "sha256": "901344630f42c3818f41d5be9e4461a176a0cc37024889d8d4f38962eb184f18",
           "summary": [
-            "Much faster Home, library, and Continue Watching: the server now checks library permissions once…",
-            "Desktop player dropped-frames counter: Mac and Windows clients now report dropped video frames live…"
+            "Slim left navigation rail: Desktop and Google TV now feature a slim left…",
+            "Compact Continue Watching Spotlight: Home opens with a compact spotlight…",
+            "Unwatched episode badges: Series posters now display unwatched episode counts…",
+            "Pre-play pickers: Choose the season, audio track, and subtitles right from…",
+            "Slimmer, faster Mac and Windows apps: Desktop builds are smaller and launch…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/windows-v1.15.0"
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/windows-v1.16.0"
         }
       }
     },
