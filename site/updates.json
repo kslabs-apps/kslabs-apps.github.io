@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T14:41:58.515Z",
+  "generated": "2026-12-31T14:44:18.400Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -237,14 +237,17 @@
           "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/android-v1.10.0"
         },
         "google-tv": {
-          "version": "1.10.0",
-          "tag": "google-tv-v1.10.0",
-          "asset": "ks-beam-v1.10.0-google-tv.apk",
-          "sha256": "77bb2698c557506c9d95f1ee00c67fb988a57c3f84b373d58ab0be9aa962bb80",
+          "version": "1.11.0",
+          "tag": "google-tv-v1.11.0",
+          "asset": "ks-beam-v1.11.0-google-tv.apk",
+          "sha256": "38c79798bc810c8ed3aeb0565a8752aa3e2bd3cedf05443737bb11608bc6519d",
           "summary": [
-            "Smoother casting on weak Wi-Fi: the picture adjusts its quality automatically when the Wi-Fi slows…"
+            "Crisp vector icons: refreshed icons across Cast, Mirror, Playback, and Settings controls so they…",
+            "Lower idle CPU and Wi-Fi use on Windows: while mirroring a still screen…",
+            "Lower Google TV latency: asks the TV's video decoder to run at its fastest live rate for more…",
+            "Gentler background device discovery: spaces out network searches (2s → 5s → 15s) and stops active…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/google-tv-v1.10.0"
+          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/google-tv-v1.11.0"
         },
         "macos": {
           "version": "1.10.0",
