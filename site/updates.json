@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T07:38:01.875Z",
+  "generated": "2026-12-31T08:06:36.105Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -169,18 +169,15 @@
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/android-v1.14.0"
         },
         "google-tv": {
-          "version": "1.14.0",
-          "tag": "google-tv-v1.14.0",
-          "asset": "ks-streamflix-v1.14.0-google-tv.apk",
-          "sha256": "9ad68c9ec93d1c73877487fe253cc99a3929eaabc21a6f7947d9b663ea415266",
+          "version": "1.15.0",
+          "tag": "google-tv-v1.15.0",
+          "asset": "ks-streamflix-v1.15.0-google-tv.apk",
+          "sha256": "19693538c4a89fa3826d486c74d381dc2652b6103513834eb6d864b96cafcf2f",
           "summary": [
-            "KS Core v0.39.0 shared updater: Migrated server and client (macOS, Windows…",
-            "Simplified Settings: Replaced bordered section boxes and decorative icons…",
-            "Problem journal & \"Report a problem\": Added local-only sealed offline queue…",
-            "Local \"Ends at\" clock: Formats finish times in the device's local time zone…",
-            "Performance & reliability: Lowered macOS folder-scan churn…"
+            "Much faster Home, library, and Continue Watching: the server now checks library permissions once…",
+            "Desktop player dropped-frames counter: Mac and Windows clients now report dropped video frames live…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/google-tv-v1.14.0"
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/google-tv-v1.15.0"
         },
         "macos": {
           "version": "1.14.2",
