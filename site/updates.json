@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T08:10:26.031Z",
+  "generated": "2026-12-31T09:53:08.945Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -187,18 +187,15 @@
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.14.2"
         },
         "windows": {
-          "version": "1.14.0",
-          "tag": "windows-v1.14.0",
-          "asset": "ks-streamflix-v1.14.0-windows-x64.msi",
-          "sha256": "513efa90c2260f7ac62cca9ffffcb5755221200a018fbc78b17f65926ca4ef17",
+          "version": "1.15.0",
+          "tag": "windows-v1.15.0",
+          "asset": "ks-streamflix-v1.15.0-windows-x64.msi",
+          "sha256": "ea188959f4eb499d0e5365b8dd749908e505cf2c71f7ec343016564c9dd7c2bb",
           "summary": [
-            "KS Core v0.40.0 with the shared updater: Migrated server and client (macOS…",
-            "Simplified Settings: Replaced bordered section boxes and decorative icons…",
-            "Problem journal & \"Report a problem\": Added local-only sealed offline queue…",
-            "Local \"Ends at\" clock: Formats finish times in the device's local time zone…",
-            "Performance & reliability: Lowered macOS folder-scan churn…"
+            "Much faster Home, library, and Continue Watching: the server now checks library permissions once…",
+            "Desktop player dropped-frames counter: Mac and Windows clients now report dropped video frames live…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/windows-v1.14.0"
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/windows-v1.15.0"
         }
       },
       "server": {
@@ -213,18 +210,15 @@
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/mac-v1.14.2"
         },
         "windows": {
-          "version": "1.14.0",
-          "tag": "windows-v1.14.0",
-          "asset": "ks-streamflix-v1.14.0-server-windows-x64.msi",
-          "sha256": "073cefb083b291c4a283b403d096906f85a01b9000bcb210e26e791b0aa67221",
+          "version": "1.15.0",
+          "tag": "windows-v1.15.0",
+          "asset": "ks-streamflix-v1.15.0-server-windows-x64.msi",
+          "sha256": "4b3f21c1e34c5bdbe999453afa8c7ea6d392efac6f7c948b22452ea14c335243",
           "summary": [
-            "KS Core v0.40.0 with the shared updater: Migrated server and client (macOS…",
-            "Simplified Settings: Replaced bordered section boxes and decorative icons…",
-            "Problem journal & \"Report a problem\": Added local-only sealed offline queue…",
-            "Local \"Ends at\" clock: Formats finish times in the device's local time zone…",
-            "Performance & reliability: Lowered macOS folder-scan churn…"
+            "Much faster Home, library, and Continue Watching: the server now checks library permissions once…",
+            "Desktop player dropped-frames counter: Mac and Windows clients now report dropped video frames live…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/windows-v1.14.0"
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/windows-v1.15.0"
         }
       }
     },
