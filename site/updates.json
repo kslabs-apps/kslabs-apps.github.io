@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T07:27:09.232Z",
+  "generated": "2026-12-31T07:32:41.860Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -268,15 +268,14 @@
           "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/mac-v1.9.1"
         },
         "windows": {
-          "version": "1.9.1",
-          "tag": "windows-v1.9.1",
-          "asset": "ks-beam-v1.9.1-windows-x64.msi",
-          "sha256": "dc003bfdbce0ad9e036631aa992ea3d3a51fc0988c3ce1914d9fd14139552cf7",
+          "version": "1.10.0",
+          "tag": "windows-v1.10.0",
+          "asset": "ks-beam-v1.10.0-windows-x64.msi",
+          "sha256": "b61bc05f3697ae7f906789d3bd6446bc08bea1c9d5b139ad4313a2ecd130d63d",
           "summary": [
-            "Simpler Settings: combined Updates and Language into a single Settings view with Light, Dark…",
-            "Shared app updater: moved Mac, Windows, Android phone, and Google TV to the suite's shared updater…"
+            "Smoother casting on weak Wi-Fi: the picture adjusts its quality automatically when the Wi-Fi slows…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/windows-v1.9.1"
+          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/windows-v1.10.0"
         }
       }
     },
