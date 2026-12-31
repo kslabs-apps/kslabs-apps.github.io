@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T07:26:23.611Z",
+  "generated": "2026-12-31T07:27:09.232Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -237,15 +237,14 @@
     "kiran-beam": {
       "app": {
         "android": {
-          "version": "1.9.1",
-          "tag": "android-v1.9.1",
-          "asset": "ks-beam-v1.9.1.apk",
-          "sha256": "c8f47b9f084fec077946a81079d0958098d9a0ad7bad98b1a8d7cee481e7ab2b",
+          "version": "1.10.0",
+          "tag": "android-v1.10.0",
+          "asset": "ks-beam-v1.10.0.apk",
+          "sha256": "a627125525ae14ce4a71fc9fd3f54a3e3d8ece62f03d79025e6a15b9d7743f6b",
           "summary": [
-            "Simpler Settings: combined Updates and Language into a single Settings view with Light, Dark…",
-            "Shared app updater: moved Mac, Windows, Android phone, and Google TV to the suite's shared updater…"
+            "Smoother casting on weak Wi-Fi: the picture adjusts its quality automatically when the Wi-Fi slows…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/android-v1.9.1"
+          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/android-v1.10.0"
         },
         "google-tv": {
           "version": "1.10.0",
