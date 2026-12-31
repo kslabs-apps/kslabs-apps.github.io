@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T10:39:24.427Z",
+  "generated": "2026-12-31T14:41:58.515Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -95,18 +95,18 @@
     "jaiplayer": {
       "app": {
         "android": {
-          "version": "1.19.0",
-          "tag": "android-v1.19.0",
-          "asset": "ks-jaiplayer-v1.19.0.apk",
-          "sha256": "418bccac0221a07d89a8e426f5f2b57461534993cc95a176587e539515da5035",
+          "version": "1.20.0",
+          "tag": "android-v1.20.0",
+          "asset": "ks-jaiplayer-v1.20.0.apk",
+          "sha256": "e6f1866e3a4dbde31e0fdd4c4f55fee82a79415354d76a5fa76c9665493f65cf",
           "summary": [
-            "Desktop window fits the video: the player window automatically matches…",
-            "Audio & subtitle timing controls: added persistent per-file audio/subtitle…",
-            "Cleaner, calmer Settings: merged Language and Theme under General…",
-            "Responsive UI test suite & own-computer desktop releases…",
-            "Clock and battery stay readable after turning the phone: status and navigation…"
+            "Softer-landing Night mode: quieter booms and clearer dialogue…",
+            "Night mode on Dolby & DTS movies (Android / Google TV): added a TV audio output…",
+            "Sound & Audio Enhancer in Settings: full drop-down controls for Movies…",
+            "Direct player bar controls & Playback Inspector: added one-click Sound…",
+            "Faster startup & preserved Home state: on Mac, JaiPlayer now bundles Temurin 25…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/android-v1.19.0"
+          "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/android-v1.20.0"
         },
         "google-tv": {
           "version": "1.19.0",
