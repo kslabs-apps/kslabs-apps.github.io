@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T14:50:44.505Z",
+  "generated": "2026-12-31T14:54:11.313Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -169,15 +169,18 @@
           "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/android-v1.16.0"
         },
         "google-tv": {
-          "version": "1.15.0",
-          "tag": "google-tv-v1.15.0",
-          "asset": "ks-streamflix-v1.15.0-google-tv.apk",
-          "sha256": "19693538c4a89fa3826d486c74d381dc2652b6103513834eb6d864b96cafcf2f",
+          "version": "1.16.0",
+          "tag": "google-tv-v1.16.0",
+          "asset": "ks-streamflix-v1.16.0-google-tv.apk",
+          "sha256": "f07710028c17ece95457dcbf841230e4b8f133bfd958fb17b4602f8e878fa8c2",
           "summary": [
-            "Much faster Home, library, and Continue Watching: the server now checks library permissions once…",
-            "Desktop player dropped-frames counter: Mac and Windows clients now report dropped video frames live…"
+            "Slim left navigation rail: Desktop and Google TV now feature a slim left…",
+            "Compact Continue Watching Spotlight: Home opens with a compact spotlight…",
+            "Unwatched episode badges: Series posters now display unwatched episode counts…",
+            "Pre-play pickers: Choose the season, audio track, and subtitles right from…",
+            "Slimmer, faster Mac and Windows apps: Desktop builds are smaller and launch…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/google-tv-v1.15.0"
+          "notesUrl": "https://github.com/kslabs-apps/griha-hub/releases/tag/google-tv-v1.16.0"
         },
         "macos": {
           "version": "1.15.0",
