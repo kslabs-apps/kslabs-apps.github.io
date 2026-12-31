@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-30T14:16:51.127Z",
+  "generated": "2026-12-31T07:26:23.611Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -248,15 +248,14 @@
           "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/android-v1.9.1"
         },
         "google-tv": {
-          "version": "1.9.1",
-          "tag": "google-tv-v1.9.1",
-          "asset": "ks-beam-v1.9.1-google-tv.apk",
-          "sha256": "0c14ae2dd71d792b858a925d8b4e6efb69af251ee2057b79fc9e293c9130ae17",
+          "version": "1.10.0",
+          "tag": "google-tv-v1.10.0",
+          "asset": "ks-beam-v1.10.0-google-tv.apk",
+          "sha256": "77bb2698c557506c9d95f1ee00c67fb988a57c3f84b373d58ab0be9aa962bb80",
           "summary": [
-            "Simpler Settings: combined Updates and Language into a single Settings view with Light, Dark…",
-            "Shared app updater: moved Mac, Windows, Android phone, and Google TV to the suite's shared updater…"
+            "Smoother casting on weak Wi-Fi: the picture adjusts its quality automatically when the Wi-Fi slows…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/google-tv-v1.9.1"
+          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/google-tv-v1.10.0"
         },
         "macos": {
           "version": "1.9.1",
