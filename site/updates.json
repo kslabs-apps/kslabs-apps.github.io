@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T15:26:07.512Z",
+  "generated": "2026-12-31T15:44:33.535Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -275,14 +275,17 @@
           "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/mac-v1.10.0"
         },
         "windows": {
-          "version": "1.10.0",
-          "tag": "windows-v1.10.0",
-          "asset": "ks-beam-v1.10.0-windows-x64.msi",
-          "sha256": "b61bc05f3697ae7f906789d3bd6446bc08bea1c9d5b139ad4313a2ecd130d63d",
+          "version": "1.11.0",
+          "tag": "windows-v1.11.0",
+          "asset": "ks-beam-v1.11.0-windows-x64.msi",
+          "sha256": "e0bbb41849ae7bcb762b55e0ea72495578dc00cdc77212d33ba9980a8c0b75fb",
           "summary": [
-            "Smoother casting on weak Wi-Fi: the picture adjusts its quality automatically when the Wi-Fi slows…"
+            "Crisp vector icons: refreshed icons across Cast, Mirror, Playback, and Settings controls so they…",
+            "Lower idle CPU and Wi-Fi use on Windows: while mirroring a still screen…",
+            "Lower Google TV latency: asks the TV's video decoder to run at its fastest live rate for more…",
+            "Gentler background device discovery: spaces out network searches (2s → 5s → 15s) and stops active…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/windows-v1.10.0"
+          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/windows-v1.11.0"
         }
       }
     },
