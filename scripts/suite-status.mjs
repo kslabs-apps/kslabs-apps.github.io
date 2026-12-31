@@ -129,8 +129,8 @@ export function parseDeclarations(text, file) {
   } else if (file.endsWith('Cargo.toml')) {
     let inTable = false;
     for (const line of text.split(/\r?\n/)) {
-      if (/^\s*\[/.test(line)) inTable = /^\s*\[[\w.-]*dependencies\.ks-utility\]/.test(line);
-      if (!inTable && !/^\s*ks-utility\s*=/.test(line)) continue;
+      if (/^\s*\[/.test(line)) inTable = /^\s*\[[\w.-]*dependencies\.ks-(?:core|utility)\]/.test(line);
+      if (!inTable && !/^\s*ks-(?:core|utility)\s*=/.test(line)) continue;
       if (!inTable && !/git\s*=/.test(line)) continue;
       const m = /\b(?:tag|rev|branch)\s*=\s*"([^"]+)"/.exec(line);
       if (m) out.push({ file, ref: m[1] });
@@ -139,14 +139,14 @@ export function parseDeclarations(text, file) {
   return out;
 }
 
-/** ks-utility resolutions in a lockfile: package-lock.json or Cargo.lock text. */
+/** ks-core/ks-utility resolutions in a lockfile: package-lock.json or Cargo.lock text. */
 export function parseLocks(text, file) {
   const out = [];
   if (file.endsWith('package-lock.json')) {
-    for (const m of text.matchAll(/"ks-utility"\s*:\s*"[^"]*ks-utility(?:\.git)?#([^"\s]+)"/g)) out.push({ file, ref: m[1], sha: null });
-    for (const m of text.matchAll(/"resolved"\s*:\s*"[^"]*ks-utility(?:\.git)?#([0-9a-f]{40})"/g)) out.push({ file, ref: null, sha: m[1] });
+    for (const m of text.matchAll(/"ks-(?:core|utility)"\s*:\s*"[^"]*ks-(?:core|utility)(?:\.git)?#([^"\s]+)"/g)) out.push({ file, ref: m[1], sha: null });
+    for (const m of text.matchAll(/"resolved"\s*:\s*"[^"]*ks-(?:core|utility)(?:\.git)?#([0-9a-f]{40})"/g)) out.push({ file, ref: null, sha: m[1] });
   } else if (file.endsWith('Cargo.lock')) {
-    for (const m of text.matchAll(/source\s*=\s*"git\+https:\/\/github\.com\/[\w.-]+\/ks-utility(?:\.git)?(?:\?(?:tag|rev|branch)=([^"#]+))?#([0-9a-f]{40})"/g)) out.push({ file, ref: m[1] || null, sha: m[2] });
+    for (const m of text.matchAll(/source\s*=\s*"git\+https:\/\/github\.com\/[\w.-]+\/ks-(?:core|utility)(?:\.git)?(?:\?(?:tag|rev|branch)=([^"#]+))?#([0-9a-f]{40})"/g)) out.push({ file, ref: m[1] || null, sha: m[2] });
   }
   return out;
 }
