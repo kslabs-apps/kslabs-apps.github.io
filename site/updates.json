@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2027-01-01T09:04:26.806Z",
+  "generated": "2027-01-01T09:06:12.049Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -272,14 +272,18 @@
           "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/google-tv-v1.11.0"
         },
         "macos": {
-          "version": "1.10.0",
-          "tag": "mac-v1.10.0",
-          "asset": "ks-beam-v1.10.0-macos-arm64.dmg",
-          "sha256": "5372668cdb108f7dc40994f6862ea034622256216ac33d5efde4ef639c815236",
+          "version": "1.11.1",
+          "tag": "mac-v1.11.1",
+          "asset": "ks-beam-v1.11.1-macos-arm64.dmg",
+          "sha256": "b002ff2d4071772615f064aa4361a0676ffd4af13e3640307ed3b3aa45476956",
           "summary": [
-            "Smoother casting on weak Wi-Fi: the picture adjusts its quality automatically when the Wi-Fi slows…"
+            "Crisp vector icons: refreshed icons across Cast, Mirror, Playback…",
+            "Lower idle CPU and Wi-Fi use on Windows: while mirroring a still screen…",
+            "Lower Google TV latency: asks the TV's video decoder to run at its fastest live…",
+            "Gentler background device discovery: spaces out network searches…",
+            "Release build update: updated the shared ks-core pin to v0.42.1…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/mac-v1.10.0"
+          "notesUrl": "https://github.com/kslabs-apps/kiran-beam/releases/tag/mac-v1.11.1"
         },
         "windows": {
           "version": "1.11.0",
