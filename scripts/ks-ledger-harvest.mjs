@@ -260,9 +260,15 @@ function readRemoteWinHost(winHost, winLedgerDir, execFn) {
       notesText: "",
     };
   }
-  const dirExpr = winLedgerDir
-    ? `"${winLedgerDir.replace(/([`"\\])/g, "`$1")}"`
-    : `(Join-Path $env:LOCALAPPDATA 'KSLabs\\ledger')`;
+  let dirExpr;
+  if (!winLedgerDir) {
+    dirExpr = `(Join-Path $env:LOCALAPPDATA 'KSLabs\\ledger')`;
+  } else if (winLedgerDir.startsWith("$env:LOCALAPPDATA\\")) {
+    const rest = winLedgerDir.slice("$env:LOCALAPPDATA\\".length).replace(/'/g, "''");
+    dirExpr = `(Join-Path $env:LOCALAPPDATA '${rest}')`;
+  } else {
+    dirExpr = `'${winLedgerDir.replace(/'/g, "''")}'`;
+  }
   const ps = [
     "$ErrorActionPreference='SilentlyContinue'",
     `$d=${dirExpr}`,

@@ -368,6 +368,22 @@ test("D80 command safety: win-host expands $env:LOCALAPPDATA and adbRemoteDir re
   assert.ok(psCmd.includes("(Join-Path $env:LOCALAPPDATA 'KSLabs\\ledger')"), psCmd);
   assert.ok(!psCmd.includes("'$env:LOCALAPPDATA"), psCmd);
 
+  // Custom winLedgerDir with backslashes and $() must be single-quoted (no mangling or PS injection).
+  calls.length = 0;
+  harvestLedgers({ winHost: "win-test", winLedgerDir: "C:\\Users\\foo\\ledger", execFn });
+  const psCustom = calls[0].args[calls[0].args.length - 1];
+  assert.ok(psCustom.includes("$d='C:\\Users\\foo\\ledger';"), psCustom);
+
+  calls.length = 0;
+  harvestLedgers({ winHost: "win-test", winLedgerDir: "C:\\tmp\\$(calc.exe)'s", execFn });
+  const psInject = calls[0].args[calls[0].args.length - 1];
+  assert.ok(psInject.includes("$d='C:\\tmp\\$(calc.exe)''s';"), psInject);
+
+  calls.length = 0;
+  harvestLedgers({ winHost: "win-test", winLedgerDir: "$env:LOCALAPPDATA\\MyApp\\ledger", execFn });
+  const psEnvSub = calls[0].args[calls[0].args.length - 1];
+  assert.ok(psEnvSub.includes("$d=(Join-Path $env:LOCALAPPDATA 'MyApp\\ledger');"), psEnvSub);
+
   // Unsafe adbRemoteDir values must be rejected before spawning adb.
   assert.equal(isSafeAdbRemoteDir("/sdcard/Android/data/com.ks/files/ledger"), true);
   assert.equal(isSafeAdbRemoteDir("/sdcard/Android/../etc/passwd"), false);
