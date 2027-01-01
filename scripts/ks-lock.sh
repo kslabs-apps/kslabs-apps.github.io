@@ -13,7 +13,7 @@ LOCK_NAME=""
 TIMEOUT="${KS_LOCK_TIMEOUT:-900}"
 
 usage() {
-  echo "Usage: scripts/ks-lock.sh (--build | --device <name>) [--timeout <sec>] -- <cmd...>" >&2
+  echo "Usage: scripts/ks-lock.sh (--build | --device <name>) [--timeout <sec> | --nonblock] -- <cmd...>" >&2
   exit 2
 }
 
@@ -31,6 +31,10 @@ while [[ $# -gt 0 ]]; do
     --timeout)
       TIMEOUT="${2:?Timeout seconds required}"
       shift 2
+      ;;
+    --nonblock)
+      TIMEOUT=0
+      shift
       ;;
     --)
       shift
