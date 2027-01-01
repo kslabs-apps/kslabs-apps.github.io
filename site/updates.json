@@ -1,27 +1,28 @@
 {
   "schema": 1,
-  "generated": "2027-01-01T09:14:44.367Z",
+  "generated": "2027-01-01T10:37:09.023Z",
   "apps": {
     "agni-forge": {
       "app": {
         "macos": {
-          "version": "0.8.0",
-          "tag": "v0.8.0",
-          "asset": "ks-forge-v0.8.0-macos-arm64.dmg",
-          "sha256": "78f66dcb891cd093656addceb02a79e70f974e0b850e57c99af2e43bab3eaeee"
+          "version": "0.9.0",
+          "tag": "v0.9.0",
+          "asset": "ks-forge-v0.9.0-macos-arm64.dmg",
+          "sha256": "9b7818c7834f30d080871d1e2ad572aab64cea1c64404574647eae74da6db6bf"
         },
         "windows": {
-          "version": "0.8.0",
-          "tag": "v0.8.0",
-          "asset": "ks-forge-v0.8.0-windows-x64-setup.exe",
-          "sha256": "b9506f610dc1f8d0541e2ae4d21314167c652a84025c653a75624b3334b8e068"
+          "version": "0.9.0",
+          "tag": "v0.9.0",
+          "asset": "ks-forge-v0.9.0-windows-x64-setup.exe",
+          "sha256": "3a8c052d00f40d359106de814e992b5fcee71a3838101c2ece8313321b464f4d"
         }
       },
       "summary": [
-        "Run a command in a new tab: open a command directly in a new tab via --cmd <program> <arguments…>…",
-        "Smoother typing and pasting: typing and large pastes no longer hold up the window"
+        "Offline command cheat-sheet: press Cmd+/ (macOS) or Ctrl+/ (Windows) to search common shell and git…",
+        "More reliable updates: updates now retry and resume downloads through the shared updater engine…",
+        "Smaller macOS download: the Mac disk image now uses tighter LZMA compression (ULMO)"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/agni-forge/releases/tag/v0.8.0"
+      "notesUrl": "https://github.com/kslabs-apps/agni-forge/releases/tag/v0.9.0"
     },
     "garuda-downloader": {
       "app": {
