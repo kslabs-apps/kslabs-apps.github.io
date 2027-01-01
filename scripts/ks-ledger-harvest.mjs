@@ -200,8 +200,17 @@ function stableNoteKey(note) {
   if (note.id) return String(note.id);
   const ts = String(note.ts ?? note.timestamp ?? note.createdAt ?? "");
   const app = String(note.app ?? "");
-  const msg = String(note.note ?? note.message ?? note.summary ?? "");
+  const msg = String(note.text ?? note.note ?? note.message ?? note.summary ?? "");
   return `${app}|${ts}|${msg}`;
+}
+
+function toEpochSeconds(ts) {
+  if (typeof ts === "number" && Number.isFinite(ts)) {
+    return ts >= 1e12 ? Math.floor(ts / 1000) : Math.floor(ts);
+  }
+  const parsed = Date.parse(String(ts));
+  if (Number.isFinite(parsed)) return Math.floor(parsed / 1000);
+  return Math.floor(Date.now() / 1000);
 }
 
 function defaultExec(cmd, args, options = {}) {
@@ -251,10 +260,12 @@ function readRemoteWinHost(winHost, winLedgerDir, execFn) {
       notesText: "",
     };
   }
-  const baseDir = winLedgerDir || "$env:LOCALAPPDATA\\KSLabs\\ledger";
+  const dirExpr = winLedgerDir
+    ? `"${winLedgerDir.replace(/([`"\\])/g, "`$1")}"`
+    : `(Join-Path $env:LOCALAPPDATA 'KSLabs\\ledger')`;
   const ps = [
     "$ErrorActionPreference='SilentlyContinue'",
-    `$d='${baseDir.replace(/'/g, "''")}'`,
+    `$d=${dirExpr}`,
     `if (Test-Path (Join-Path $d '${FAULT_JOURNAL_FILE}')) { Write-Output '<<<FAULT>>>'; Get-Content -Raw (Join-Path $d '${FAULT_JOURNAL_FILE}') }`,
     `if (Test-Path (Join-Path $d '${USER_NOTES_FILE}')) { Write-Output '<<<NOTES>>>'; Get-Content -Raw (Join-Path $d '${USER_NOTES_FILE}') }`,
   ].join("; ");
@@ -287,9 +298,23 @@ function readRemoteWinHost(winHost, winLedgerDir, execFn) {
   return { source: `win:${winHost}`, status: "ok", faultText, notesText };
 }
 
+export function isSafeAdbRemoteDir(remoteDir) {
+  if (typeof remoteDir !== "string" || !/^\/[A-Za-z0-9._/-]+$/.test(remoteDir)) return false;
+  return !remoteDir.split("/").some((seg) => seg === "..");
+}
+
 function readAdbLedger({ adbSerial, lockName, lockScript, adbRemoteDir, execFn }) {
   const safeLockName = (lockName || (adbSerial ? `adb-${adbSerial}` : "pixel")).replace(/[^A-Za-z0-9_.-]/g, "_");
   const remoteDir = adbRemoteDir || "/sdcard/Android/data/com.ks/files/ledger";
+  if (!isSafeAdbRemoteDir(remoteDir)) {
+    return {
+      source: `adb:${safeLockName}`,
+      status: "skipped-error",
+      reason: `Unsafe adbRemoteDir rejected: ${remoteDir}`,
+      faultText: "",
+      notesText: "",
+    };
+  }
   const adbArgs = [];
   if (adbSerial) adbArgs.push("-s", adbSerial);
   adbArgs.push(
@@ -351,7 +376,10 @@ function escapeCell(value) {
 
 function formatDate(ts) {
   if (typeof ts === "string" && /^\d{4}-\d{2}-\d{2}/.test(ts)) return ts.slice(0, 10);
-  if (typeof ts === "number" && Number.isFinite(ts)) return new Date(ts).toISOString().slice(0, 10);
+  if (typeof ts === "number" && Number.isFinite(ts)) {
+    const ms = ts >= 1e12 ? ts : ts * 1000;
+    return new Date(ms).toISOString().slice(0, 10);
+  }
   return new Date().toISOString().slice(0, 10);
 }
 
@@ -393,11 +421,12 @@ function insertRowsIntoIssuesMd(existingMd, newRows) {
 }
 
 function markNotesHarvested(parsed, harvestedLineIndices, harvestedAt) {
+  const harvestedAtSecs = toEpochSeconds(harvestedAt);
   const lines = [...parsed.rawLines];
   for (const idx of harvestedLineIndices) {
     const rec = parsed.records.find((r) => r.lineIndex === idx);
     if (!rec) continue;
-    const updated = { ...rec.data, status: "harvested", harvestedAt };
+    const updated = { ...rec.data, status: "harvested", harvested_at: harvestedAtSecs };
     lines[idx] = JSON.stringify(updated);
   }
   return `${lines.join("\n")}${lines.length > 0 && !lines[lines.length - 1].endsWith("\n") ? "\n" : ""}`;
@@ -567,7 +596,7 @@ export function harvestLedgers(options = {}) {
       const found = formatDate(item.ts ?? item.timestamp ?? now);
       const platform = escapeCell(item.platform ?? "unknown");
       const kind = escapeCell(item.kind ?? item.type ?? (item.file === FAULT_JOURNAL_FILE ? "fault" : "note"));
-      const msg = escapeCell(item.note ?? item.message ?? item.eventCode ?? item.code ?? "ledger entry");
+      const msg = escapeCell(item.text ?? item.note ?? item.message ?? item.eventCode ?? item.code ?? "ledger entry");
       const screen = item.screen_id ? ` (${escapeCell(item.screen_id)})` : "";
       const appTag = item.app ? `[${escapeCell(item.app)}] ` : "";
       return `| ${id} | ${found} | ${platform} | [${lane}/${kind}] ${appTag}${msg}${screen} | open | | pending D80 test |`;

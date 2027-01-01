@@ -10,6 +10,7 @@ import {
   assertContainedNoSymlink,
   harvestLedgers,
   isP0Entry,
+  isSafeAdbRemoteDir,
   parseArgs,
 } from "./ks-ledger-harvest.mjs";
 
@@ -139,7 +140,8 @@ test("apply writes specs/issues.md and marks user-notes.jsonl harvested atomical
       .split("\n")
       .map((l) => JSON.parse(l));
     assert.equal(notesLines[0].status, "harvested");
-    assert.equal(notesLines[0].harvestedAt, "2027-01-01T12:00:00Z");
+    assert.equal(notesLines[0].harvested_at, Math.floor(Date.parse("2027-01-01T12:00:00Z") / 1000));
+    assert.equal(notesLines[0].harvestedAt, undefined);
     assert.equal(notesLines[1].status, "harvested");
     assert.equal(notesLines[2].status, "harvested");
 
@@ -183,7 +185,7 @@ test("user-notes.jsonl stays open if writing specs/issues.md fails", () => {
 
     const notesAfter = JSON.parse(readFileSync(join(ledgerDir, "user-notes.jsonl"), "utf8").trim());
     assert.equal(notesAfter.status, "open");
-    assert.equal(notesAfter.harvestedAt, undefined);
+    assert.equal(notesAfter.harvested_at, undefined);
   });
 });
 
@@ -300,4 +302,85 @@ finally:
     assert.equal(res.status, 0, res.stderr);
     assert.equal(res.stdout.trim(), "75");
   });
+});
+
+test("D80 schema parity: Rust/Kotlin text field, harvested_at i64, and epoch-seconds ts", () => {
+  withTempDir((tmp) => {
+    const ledgerDir = join(tmp, "ledger");
+    const issuesFile = join(tmp, "specs", "issues.md");
+    mkdirSync(dirname(issuesFile), { recursive: true });
+    writeFileSync(
+      issuesFile,
+      "# Issues\n\n| ID | Found | Platform | Issue | Status | Fixed in | Test |\n|---|---|---|---|---|---|---|\n",
+      "utf8",
+    );
+
+    const tsSecs = 1798797600; // 2027-01-01T10:00:00Z
+    const nowIso = "2027-01-01T12:00:00Z";
+    const expectedHarvestedAt = Math.floor(Date.parse(nowIso) / 1000);
+    writeJsonl(join(ledgerDir, "user-notes.jsonl"), [
+      {
+        id: "note-1",
+        ts: tsSecs,
+        kind: "ux_polish",
+        status: "open",
+        app: "dhan-khata",
+        version: "2.5.0",
+        platform: "android",
+        screen_id: "home",
+        text: "Round card corners slightly more",
+      },
+    ]);
+
+    const report = harvestLedgers({
+      localDirs: [ledgerDir],
+      allowedLocalRoots: [tmp],
+      targetRoot: tmp,
+      issuesFile: "specs/issues.md",
+      apply: true,
+      now: nowIso,
+    });
+    assert.equal(report.writtenIssues, 1);
+
+    const md = readFileSync(issuesFile, "utf8");
+    assert.match(md, /\| KS-001 \| 2027-01-01 \| android \| \[routine\/ux_polish\] \[dhan-khata\] Round card corners slightly more \(home\) \|/);
+    assert.ok(!md.includes("ledger entry"));
+
+    const persisted = JSON.parse(readFileSync(join(ledgerDir, "user-notes.jsonl"), "utf8").trim());
+    assert.equal(persisted.status, "harvested");
+    assert.equal(persisted.harvested_at, expectedHarvestedAt);
+    assert.equal(Number.isInteger(persisted.harvested_at), true);
+    assert.equal("harvestedAt" in persisted, false);
+  });
+});
+
+test("D80 command safety: win-host expands $env:LOCALAPPDATA and adbRemoteDir rejects metacharacters/traversal", () => {
+  const calls = [];
+  const execFn = (cmd, args) => {
+    calls.push({ cmd, args });
+    return { status: 0, stdout: "", stderr: "" };
+  };
+
+  // Valid win-host default path must NOT single-quote $env:LOCALAPPDATA.
+  const okReport = harvestLedgers({ winHost: "win-test", execFn });
+  assert.equal(okReport.sources[0].status, "ok");
+  const psCmd = calls[0].args[calls[0].args.length - 1];
+  assert.ok(psCmd.includes("(Join-Path $env:LOCALAPPDATA 'KSLabs\\ledger')"), psCmd);
+  assert.ok(!psCmd.includes("'$env:LOCALAPPDATA"), psCmd);
+
+  // Unsafe adbRemoteDir values must be rejected before spawning adb.
+  assert.equal(isSafeAdbRemoteDir("/sdcard/Android/data/com.ks/files/ledger"), true);
+  assert.equal(isSafeAdbRemoteDir("/sdcard/Android/../etc/passwd"), false);
+  assert.equal(isSafeAdbRemoteDir("/sdcard/ledger; rm -rf /"), false);
+  assert.equal(isSafeAdbRemoteDir("/sdcard/$(id)"), false);
+  assert.equal(isSafeAdbRemoteDir("relative/path"), false);
+
+  calls.length = 0;
+  const badAdbReport = harvestLedgers({
+    adb: true,
+    adbRemoteDir: "/sdcard/ledger;id",
+    execFn,
+  });
+  assert.equal(badAdbReport.sources[0].status, "skipped-error");
+  assert.equal(calls.length, 0);
 });
