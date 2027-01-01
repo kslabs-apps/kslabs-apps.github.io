@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2027-01-01T10:54:04.260Z",
+  "generated": "2027-01-01T14:59:26.468Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -27,26 +27,26 @@
     "garuda-downloader": {
       "app": {
         "macos": {
-          "version": "0.9.0",
-          "tag": "v0.9.0",
-          "asset": "ks-download-manager-v0.9.0-macos-arm64.dmg",
-          "sha256": "1a58c8db3b653d2a097a495f6c0f765c29a96c32e3d7e3c7e321dad30d97dab1"
+          "version": "0.10.0",
+          "tag": "v0.10.0",
+          "asset": "ks-download-manager-v0.10.0-macos-arm64.dmg",
+          "sha256": "f5a49b9e272e145866fce6de7c7d0ed80ef3be1f8273ca6ee0a45c7a0815f828"
         },
         "windows": {
-          "version": "0.9.0",
-          "tag": "v0.9.0",
-          "asset": "ks-download-manager-v0.9.0-windows-x64-setup.exe",
-          "sha256": "53bb4bd5b63c460dd9fc3f4712f661abbb1cb42d7f64baa981d390a5f444cb1d"
+          "version": "0.10.0",
+          "tag": "v0.10.0",
+          "asset": "ks-download-manager-v0.10.0-windows-x64-setup.exe",
+          "sha256": "df52386d3bf579a7298536f81bac96f5dc7f8739063a13abc6f0e51902a973ce"
         }
       },
       "summary": [
-        "Smaller Mac download: the macOS disk image is 45.5% smaller…",
-        "More reliable updates: the app updater now uses the shared update engine…",
-        "Less idle work: the app sleeps its progress timer when nothing is downloading…",
-        "Gentler on servers: download throttling now updates its connection backoff when…",
-        "Chrome extension version tracking: reads the latest extension version from…"
+        "Dramatically smaller Mac download (70.7 MB -> 27.7 MB, -60.9% vs v0.9.0, -78.2% vs v0.8.0)…",
+        "Replaced Deno with quickjs-ng v0.19.0: JavaScript runtime sidecar shrank from 81.5 MB ->…",
+        "Replaced ffprobe with ks_utility::media::probe_file: removed the 22.4 MB ffprobe sidecar…",
+        "Mux-only LGPL static ffmpeg: replaced the full 22.6 MB binary with a lean 7.40 MB mux-only…",
+        "Bumped ks-utility pin to v0.43.0"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/garuda-downloader/releases/tag/v0.9.0"
+      "notesUrl": "https://github.com/kslabs-apps/garuda-downloader/releases/tag/v0.10.0"
     },
     "potli-zip": {
       "app": {
