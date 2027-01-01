@@ -11,7 +11,7 @@
 //
 // No dependencies; needs Node 20+.
 
-import { realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -407,13 +407,40 @@ export function buildAppJsonLd(app, groupTitle) {
   return { "@context": "https://schema.org", "@graph": graph };
 }
 
-/** Generates a crisp branded 1200x630 SVG OpenGraph share card per app. */
+function wrapSvgLines(text, maxChars = 58, maxLines = 2) {
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+  const lines = [];
+  let cur = "";
+  for (let idx = 0; idx < words.length; idx++) {
+    const w = words[idx];
+    const next = cur ? `${cur} ${w}` : w;
+    if (next.length <= maxChars) {
+      cur = next;
+    } else {
+      if (cur) lines.push(cur);
+      if (lines.length === maxLines - 1) {
+        const rest = words.slice(idx).join(" ");
+        cur = rest.length > maxChars ? `${rest.slice(0, maxChars - 1).trimEnd()}…` : rest;
+        break;
+      }
+      cur = w;
+    }
+  }
+  if (cur && lines.length < maxLines) lines.push(cur);
+  return lines;
+}
+
+/** Generates a crisp branded 1200x630 SVG OpenGraph share card per app (source for .png rasterization). */
 export function renderAppOgSvg(app) {
   const colors = APP_COLORS[app.id] || { fg: "#0f766e", bg: "#ccfbf1", dark: "#083330" };
   const iconBody = LUCIDE_SVG[app.icon] || LUCIDE_SVG.box;
   const platforms = platformList(app);
   const version = newestVersion(app);
   const badgeText = version ? `v${version} · ${platforms}` : platforms;
+  const lines = wrapSvgLines(app.tagline.en || "", 58, 2);
+  const taglineText = lines
+    .map((line, i) => `<text x="112" y="${336 + i * 40}" font-family="system-ui, -apple-system, sans-serif" font-size="30" fill="#334155">${esc(line)}</text>`)
+    .join("\n  ");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="${esc(app.name)} by KS Labs">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -427,16 +454,22 @@ export function renderAppOgSvg(app) {
   <g transform="translate(144 160) scale(2.67)" fill="none" stroke="${colors.fg}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${iconBody}</g>
   <text x="280" y="182" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="700" fill="${colors.fg}">KS LABS</text>
   <text x="280" y="246" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="800" fill="#0f172a">${esc(app.name)}</text>
-  <text x="112" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="30" fill="#334155">${esc((app.tagline.en || "").slice(0, 74))}</text>
-  <rect x="112" y="420" width="460" height="62" rx="31" fill="${colors.fg}"/>
-  <text x="148" y="460" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700" fill="#ffffff">Free · Open Source · Zero Ads</text>
-  <text x="608" y="460" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#475569">${esc(badgeText)}</text>
+  ${taglineText}
+  <rect x="112" y="432" width="460" height="62" rx="31" fill="${colors.fg}"/>
+  <text x="148" y="472" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700" fill="#ffffff">Free · Open Source · Zero Ads</text>
+  <text x="608" y="472" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#475569">${esc(badgeText)}</text>
 </svg>
 `;
 }
 
+/** Resolves the social share card URL strictly as a raster PNG (never SVG). */
+export function appOgImageUrl(app, siteDir = SITE) {
+  const rel = `icons/og/${app.id}.png`;
+  return existsSync(join(siteDir, rel)) ? `${PAGE}${rel}` : `${PAGE}icons/og-card.png`;
+}
+
 /** Renders the rich, bright rounded Bento HTML page for a single non-restricted app. */
-export function renderAppPage(app, groupTitle, allApps = []) {
+export function renderAppPage(app, groupTitle, allApps = [], siteDir = SITE) {
   const url = appPageUrl(app);
   const title = appSeoTitle(app);
   const desc = appSeoDescription(app);
@@ -448,7 +481,7 @@ export function renderAppPage(app, groupTitle, allApps = []) {
   const sumsUrls = [...new Set(builds.map(([, b]) => b.sums).filter(Boolean))];
   const ld = JSON.stringify(buildAppJsonLd(app, groupTitle)).replace(/</g, "\\u003c");
   const iconBody = LUCIDE_SVG[app.icon] || LUCIDE_SVG.box;
-  const ogImg = `${PAGE}icons/og/${app.id}.svg`;
+  const ogImg = appOgImageUrl(app, siteDir);
   const keywords = [
     app.name,
     ...profile.alternateName,
@@ -820,14 +853,14 @@ async function main() {
   }
   await writeFile(`${SITE}/index.html`, page);
 
-  // Emit standalone per-app Bento SEO pages + branded 1200x630 SVG OpenGraph cards.
+  // Emit standalone per-app Bento SEO pages + branded 1200x630 SVG OpenGraph sources (HTML uses .png only).
   const ogDir = join(SITE, "icons", "og");
   await mkdir(ogDir, { recursive: true });
   for (const app of apps) {
     const dir = join(SITE, app.id);
     await mkdir(dir, { recursive: true });
-    await writeFile(join(dir, "index.html"), renderAppPage(app, pillar[app.group], apps));
     await writeFile(join(ogDir, `${app.id}.svg`), renderAppOgSvg(app));
+    await writeFile(join(dir, "index.html"), renderAppPage(app, pillar[app.group], apps, SITE));
   }
 
   // Emit canonical redirect alias pages (/ludo/, /griha/, /jai-player/).

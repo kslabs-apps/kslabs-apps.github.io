@@ -127,7 +127,9 @@ test("Spec 97: standalone pages carry >=250 words, FAQPage JSON-LD, squircles, O
       assert.match(html, /class="bento-grid"/);
       assert.match(html, /class="related-grid"/);
       assert.match(html, /obtainium:\/\/add\/https:\/\/github\.com\/kslabs-apps\//);
-      assert.match(html, new RegExp(`icons/og/${id}\\.svg`));
+      assert.match(html, /<meta property="og:image" content="https:\/\/kslabs-apps\.github\.io\/icons\/(?:og\/[^"]+|og-card)\.png">/);
+      assert.match(html, /<meta name="twitter:image" content="https:\/\/kslabs-apps\.github\.io\/icons\/(?:og\/[^"]+|og-card)\.png">/);
+      assert.doesNotMatch(html, /og:image"[^>]*\.svg|twitter:image"[^>]*\.svg/);
       assert.match(html, /Content-Security-Policy" content="default-src 'self';/);
 
       const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
@@ -137,6 +139,19 @@ test("Spec 97: standalone pages carry >=250 words, FAQPage JSON-LD, squircles, O
       assert.ok(Array.isArray(sw.alternateName) && sw.alternateName.length >= 2, `${id} missing alternateName`);
 
       assert.ok(existsSync(join(dir, `icons/og/${id}.svg`)), `missing OG SVG for ${id}`);
+      assert.ok(existsSync(join(ROOT, `site/icons/og/${id}.png`)), `missing raster OG PNG for ${id}`);
+    }
+
+    // Verify every committed standalone page points og:image & twitter:image strictly to an existing .png on disk.
+    const allApps = JSON.parse(readFileSync(join(ROOT, "site/apps.json"), "utf8")).apps.filter((a) => !a.restricted);
+    for (const app of allApps) {
+      const pageHtml = readFileSync(join(ROOT, `site/${app.id}/index.html`), "utf8");
+      const ogMatch = pageHtml.match(/<meta property="og:image" content="https:\/\/kslabs-apps\.github\.io\/([^"]+)">/);
+      const twMatch = pageHtml.match(/<meta name="twitter:image" content="https:\/\/kslabs-apps\.github\.io\/([^"]+)">/);
+      assert.ok(ogMatch && ogMatch[1].endsWith(".png"), `${app.id} og:image must end in .png`);
+      assert.ok(twMatch && twMatch[1].endsWith(".png"), `${app.id} twitter:image must end in .png`);
+      assert.ok(existsSync(join(ROOT, "site", ogMatch[1])), `${app.id} missing ${ogMatch[1]} on disk`);
+      assert.ok(existsSync(join(ROOT, "site", twMatch[1])), `${app.id} missing ${twMatch[1]} on disk`);
     }
 
     for (const [slug, target] of [["ludo", "pachisi-ludo"], ["griha", "griha-hub"], ["jai-player", "jaiplayer"]]) {
