@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2027-01-01T15:20:43.548Z",
+  "generated": "2027-01-01T15:52:25.577Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -352,6 +352,26 @@
         "Nine new boards, each built differently: Classic (now the default)…"
       ],
       "notesUrl": "https://github.com/kslabs-apps/pachisi-ludo/releases/tag/v1.4.0"
+    },
+    "kosh-explorer": {
+      "app": {
+        "macos": {
+          "version": "0.1.1",
+          "tag": "v0.1.1",
+          "asset": "kosh-explorer-v0.1.1-macos-arm64.dmg",
+          "sha256": "98cffc7f5049990d529f5fa32b7d6114d5e1a37993c1761b4808c045eedd6b7e"
+        },
+        "windows": {
+          "version": "0.1.1",
+          "tag": "v0.1.1",
+          "asset": "kosh-explorer-v0.1.1-windows-x64.msi",
+          "sha256": "0d68c3bef76cfbab9c0157c1aa9ab9eeea4fbf4f1192ea50a7a6800cc6a54863"
+        }
+      },
+      "summary": [
+        "Windows MSI now installs the main GUI binary as Kosh Explorer.exe (alongside kosh-shell.exe) so…"
+      ],
+      "notesUrl": "https://github.com/kslabs-apps/kosh-explorer/releases/tag/v0.1.1"
     }
   }
 }
