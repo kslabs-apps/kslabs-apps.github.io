@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2027-01-01T07:47:46.345Z",
+  "generated": "2027-01-01T08:23:19.971Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -138,18 +138,18 @@
           "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/mac-v1.19.0"
         },
         "windows": {
-          "version": "1.19.0",
-          "tag": "windows-v1.19.0",
-          "asset": "jaiplayer-v1.19.0-windows-x64.msi",
-          "sha256": "1ab626aba32a4269edfbc3565fd771ee233f1fc498d5eeb45bc357d5d18f3813",
+          "version": "1.20.1",
+          "tag": "windows-v1.20.1",
+          "asset": "jaiplayer-v1.20.1-windows-x64.msi",
+          "sha256": "4db887c20649550d02f12d22c396241450289a4cf45d48b0a866e671f0eef6b8",
           "summary": [
-            "Desktop window fits the video: the player window automatically matches…",
-            "Audio & subtitle timing controls: added persistent per-file audio/subtitle…",
-            "Cleaner, calmer Settings: merged Language and Theme under General…",
-            "Responsive UI test suite & own-computer desktop releases…",
-            "Clock and battery stay readable after turning the phone: status and navigation…"
+            "Softer-landing Night mode: quieter booms and clearer dialogue…",
+            "Sound & Audio Enhancer in Settings: full drop-down controls for Movies…",
+            "Direct player bar controls & Playback Inspector: added one-click Sound…",
+            "Faster startup & preserved Home state: on Mac, JaiPlayer bundles Temurin 25…",
+            "macOS video layer fix & release pin update: sets @rpath/libjaivideolayer.dylib…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/windows-v1.19.0"
+          "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/windows-v1.20.1"
         }
       }
     },
