@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2027-01-01T10:37:09.023Z",
+  "generated": "2027-01-01T10:54:04.260Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -27,24 +27,26 @@
     "garuda-downloader": {
       "app": {
         "macos": {
-          "version": "0.8.0",
-          "tag": "v0.8.0",
-          "asset": "ks-download-manager-v0.8.0-macos-arm64.dmg",
-          "sha256": "fc5ec8c67ec0a7dfc49043770c6e45a56790c9f85d0cbb0e7f266a44774bedaf"
+          "version": "0.9.0",
+          "tag": "v0.9.0",
+          "asset": "ks-download-manager-v0.9.0-macos-arm64.dmg",
+          "sha256": "1a58c8db3b653d2a097a495f6c0f765c29a96c32e3d7e3c7e321dad30d97dab1"
         },
         "windows": {
-          "version": "0.8.0",
-          "tag": "v0.8.0",
-          "asset": "ks-download-manager-v0.8.0-windows-x64-setup.exe",
-          "sha256": "120d6cd1719a25c3a2f8b3bc06bb411df3c4bddf72422b71d4a59e7cd10e6853"
+          "version": "0.9.0",
+          "tag": "v0.9.0",
+          "asset": "ks-download-manager-v0.9.0-windows-x64-setup.exe",
+          "sha256": "53bb4bd5b63c460dd9fc3f4712f661abbb1cb42d7f64baa981d390a5f444cb1d"
         }
       },
       "summary": [
-        "Updates you control: automatic checks are now off until you turn them on in Settings…",
-        "Safer updates: every update must carry the KS Labs signature, on Windows too…",
-        "An update waits while a download runs that could not be continued afterwards"
+        "Smaller Mac download: the macOS disk image is 45.5% smaller…",
+        "More reliable updates: the app updater now uses the shared update engine…",
+        "Less idle work: the app sleeps its progress timer when nothing is downloading…",
+        "Gentler on servers: download throttling now updates its connection backoff when…",
+        "Chrome extension version tracking: reads the latest extension version from…"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/garuda-downloader/releases/tag/v0.8.0"
+      "notesUrl": "https://github.com/kslabs-apps/garuda-downloader/releases/tag/v0.9.0"
     },
     "potli-zip": {
       "app": {
