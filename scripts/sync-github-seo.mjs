@@ -351,6 +351,14 @@ export function buildSeoPlan(only = null) {
   return actions;
 }
 
+const SCOPE_REFRESH_HINT = "gh auth refresh -h github.com -s user,admin:org";
+
+function isMissingScopeError(message) {
+  return /\b(?:403|404)\b|not accessible|insufficient|missing.*scope|needs?\s+(?:the\s+)?.*scope|admin:org|read:org/i.test(
+    String(message || ""),
+  );
+}
+
 /** Runs the SEO sync plan; strictly read-only dry-run unless opts.apply === true. */
 export function runSync(opts = {}, exec = spawnSync) {
   const apply = opts.apply === true;
@@ -378,14 +386,31 @@ export function runSync(opts = {}, exec = spawnSync) {
       input: action.stdin,
     });
     if (res.status !== 0) {
-      throw new Error(`Failed ${action.id}: ${res.stderr || res.stdout || `exit ${res.status}`}`);
+      const errText = res.stderr || res.stdout || `exit ${res.status}`;
+      if ((action.id === "user" || action.id === "org") && isMissingScopeError(errText)) {
+        results.push({
+          id: action.id,
+          status: "skipped-missing-scope",
+          summary: action.summary,
+          hint: SCOPE_REFRESH_HINT,
+        });
+        continue;
+      }
+      throw new Error(`Failed ${action.id}: ${errText}`);
     }
     results.push({ id: action.id, status: "applied", summary: action.summary });
   }
 
+  const counts = {
+    applied: results.filter((a) => a.status === "applied").length,
+    skippedMissingScope: results.filter((a) => a.status === "skipped-missing-scope").length,
+    dryRun: results.filter((a) => a.status === "dry-run").length,
+  };
+
   return {
     mode: apply ? "apply" : "dry-run",
     actions: results,
+    counts,
     manualSteps: [
       `Update kumasumit/kumasumit/README.md from generated template (no dead kumasumit/ks-suite links).`,
       `Pin repos on github.com/kumasumit: ${PERSONAL_PROFILE.pinnedRepos.join(", ")}`,
@@ -405,7 +430,15 @@ function main() {
   const out = runSync(opts);
   console.log(`Mode: ${out.mode.toUpperCase()} (${out.actions.length} API action(s))`);
   for (const a of out.actions) {
-    console.log(`  [${a.status}] ${a.summary}`);
+    console.log(`  [${a.status}] ${a.summary}${a.hint ? ` — run: ${a.hint}` : ""}`);
+  }
+  if (out.mode === "apply") {
+    console.log(
+      `\nSummary: ${out.counts.applied} applied, ${out.counts.skippedMissingScope} skipped (missing scope).`,
+    );
+    if (out.counts.skippedMissingScope > 0) {
+      console.log(`Remediation: ${SCOPE_REFRESH_HINT}`);
+    }
   }
   console.log("\nManual / Template Steps:");
   for (const step of out.manualSteps) {

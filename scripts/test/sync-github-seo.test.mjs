@@ -49,6 +49,34 @@ test("runSync with explicit --apply dispatches through gh-ks.sh using sanitized 
   assert.deepEqual(JSON.parse(calls[3].opts.input).names.slice(0, 2), ["ks-labs", "kslabs"]);
 });
 
+test("runSync with explicit --apply continues repo/topics updates when user/org return 403/404 missing scope", () => {
+  const calls = [];
+  const fakeExec = (_cmd, args) => {
+    calls.push(args);
+    if (args.includes("user")) {
+      return { status: 1, stdout: "", stderr: "gh: HTTP 403: Resource not accessible by integration" };
+    }
+    if (args.includes("orgs/kslabs-apps")) {
+      return { status: 1, stdout: "", stderr: "gh: HTTP 404: Not Found (missing admin:org scope)" };
+    }
+    return { status: 0, stdout: "", stderr: "" };
+  };
+  const res = runSync({ apply: true }, fakeExec);
+  assert.equal(res.mode, "apply");
+  assert.equal(calls.length, 30);
+  const user = res.actions.find((a) => a.id === "user");
+  const org = res.actions.find((a) => a.id === "org");
+  assert.equal(user.status, "skipped-missing-scope");
+  assert.equal(org.status, "skipped-missing-scope");
+  assert.equal(user.hint, "gh auth refresh -h github.com -s user,admin:org");
+  assert.equal(org.hint, "gh auth refresh -h github.com -s user,admin:org");
+  assert.equal(res.counts.skippedMissingScope, 2);
+  assert.equal(res.counts.applied, 28);
+  assert.ok(
+    res.actions.filter((a) => a.id.startsWith("repo:") || a.id.startsWith("topics:")).every((a) => a.status === "applied"),
+  );
+});
+
 test("every repo SEO entry carries ks-labs + kslabs topics and non-stale descriptions", () => {
   assert.ok(REPO_SEO_CONFIG.length >= 13);
   for (const cfg of REPO_SEO_CONFIG) {
