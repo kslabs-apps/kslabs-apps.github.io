@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2027-01-01T14:59:26.468Z",
+  "generated": "2027-01-01T15:09:46.273Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -75,26 +75,26 @@
     "karya-code": {
       "app": {
         "macos": {
-          "version": "1.8.0",
-          "tag": "v1.8.0",
-          "asset": "ks-code-v1.8.0-macos-arm64.dmg",
-          "sha256": "f132602e443d3e3c0f6cbe3e306da8a39de52aa55d3e3f26ef7b9327c191c501"
+          "version": "1.10.0",
+          "tag": "v1.10.0",
+          "asset": "ks-code-v1.10.0-macos-arm64.dmg",
+          "sha256": "85f8baa5aa3324e103b3cb684f21c7e3280e75ad30abe86772148d2a05886071"
         },
         "windows": {
-          "version": "1.8.0",
-          "tag": "v1.8.0",
-          "asset": "ks-code-v1.8.0-windows-x64.msi",
-          "sha256": "2e655b8c52d8f2c3590596de038b5f5f20799fde2f7f7ceddb30e9ad29398053"
+          "version": "1.10.0",
+          "tag": "v1.10.0",
+          "asset": "ks-code-v1.10.0-windows-x64.msi",
+          "sha256": "a043a8d890cabf0f1e70cb3db6c3e705f075f3cb71f004eddc04bbef0fdf63c8"
         }
       },
       "summary": [
-        "Work goes on without the window: close it while an agent works, and Karya hides and finishes…",
-        "Updates wait: \"Install when finished\" installs an update after the last answer",
-        "Continue: an answer that was cut off by a restart, a crash or an update goes on with one click",
-        "The computer stays awake while an agent works",
-        "Installing an update no longer cuts off running answers without asking"
+        "Multi-folder workspaces: open and work across multiple project folders…",
+        "Local MLX / llama-server tok/s presets: built-in speed and context presets…",
+        "Read-only Live Pill AI Quota card: view remaining AI quota right from the live…",
+        "Skill / MCP Supply-Chain Shield: inspects local skills and MCP configurations…",
+        "6-Edit Circuit Breaker: automatically pauses runaway edit loops after six…"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.8.0"
+      "notesUrl": "https://github.com/kslabs-apps/karya-code/releases/tag/v1.10.0"
     },
     "jaiplayer": {
       "app": {
