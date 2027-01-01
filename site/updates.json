@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2027-01-01T15:09:46.273Z",
+  "generated": "2027-01-01T15:20:43.548Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -324,19 +324,16 @@
     "dhan-khata": {
       "app": {
         "android": {
-          "version": "0.9.0",
-          "tag": "android-v0.9.0",
-          "asset": "ks-expense-manager-v0.9.0.apk",
-          "sha256": "e842903caa938b7c3e8d0fc2aeeef424ecc4723c426923c03ff51b3591be78f7"
+          "version": "2.5.1",
+          "tag": "android-v2.5.1",
+          "asset": "ks-expense-manager-v2.5.1.apk",
+          "sha256": "82e2825619afef4fa10a7235e21a092549c235d70745d5d68d906808a3d64405"
         }
       },
       "summary": [
-        "Restoring a backup works again. In version 0.8.0 it always failed and changed nothing…",
-        "Forgot your PIN or pattern? On Android 11 or newer, the phone's own lock (its PIN, pattern…",
-        "You decide: whoever knows the phone's PIN can open the app this way",
-        "Smaller download: a part that only very old Intel devices used is left out"
+        "Full Hindi chart localization & Pixel 11 self-test: localized all v2.5 Canvas chart labels…"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/dhan-khata/releases/tag/android-v0.9.0"
+      "notesUrl": "https://github.com/kslabs-apps/dhan-khata/releases/tag/android-v2.5.1"
     },
     "pachisi-ludo": {
       "app": {
