@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T15:44:33.535Z",
+  "generated": "2027-01-01T07:47:46.345Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -48,25 +48,26 @@
     "potli-zip": {
       "app": {
         "macos": {
-          "version": "1.3.0",
-          "tag": "v1.3.0",
-          "asset": "ks-zipextractor-v1.3.0-macos-arm64.dmg",
-          "sha256": "c2312dca0a247883902917201110254d8c5de1f57364615ac3159d5066d146ed"
+          "version": "1.4.1",
+          "tag": "v1.4.1",
+          "asset": "ks-zipextractor-v1.4.1-macos-arm64.dmg",
+          "sha256": "c50ac247e31e128559574f4bc20307e7765e7099b7a015ae2f8b38b48652014d"
         },
         "windows": {
-          "version": "1.3.0",
-          "tag": "v1.3.0",
-          "asset": "ks-zipextractor-v1.3.0-windows-x64.msi",
-          "sha256": "132f1c7fbbb37a3b1ef03e7a5d77f585417e3df7b40eee01dd1c86c42bb9be30"
+          "version": "1.4.1",
+          "tag": "v1.4.1",
+          "asset": "ks-zipextractor-v1.4.1-windows-x64.msi",
+          "sha256": "b46641428ab1d59e14371615a8e9ba74183b45a333ec27d5026142bdc4da8061"
         }
       },
       "summary": [
-        "Updates that ask first: the app looks for a new version only when you press Check for updates…",
-        "Safer updates on a Mac: if a new version cannot start, the previous one comes back by itself…",
-        "Smoother updates on Windows: the app closes before the installer starts, so no file is in use",
-        "Install always closes the app: once an update is handed over, Potli Zip closes by itself even if…"
+        "Much faster ZIP files: creating and extracting ZIP archives now uses multiple…",
+        "Responsive Hindi toolbar: on medium and split-screen windows…",
+        "Smaller Mac app icon: the macOS app icon is losslessly repacked under 150 KB…",
+        "Better handling of huge archives: archives over 20 GiB are checked against your…",
+        "Release build update: builds macOS packages on the updated ks-core v0.42.1…"
       ],
-      "notesUrl": "https://github.com/kslabs-apps/potli-zip/releases/tag/v1.3.0"
+      "notesUrl": "https://github.com/kslabs-apps/potli-zip/releases/tag/v1.4.1"
     },
     "karya-code": {
       "app": {
