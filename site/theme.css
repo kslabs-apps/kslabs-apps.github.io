@@ -1,14 +1,9 @@
-/* KS Labs theme (the tokens of DESIGN.md in the KS-Suite root): every colour, font, size, space and motion value of the page.
-   Restyle the page here; style.css uses these variables only.
+/* KS Labs Storefront v2 theme (Spec 97): bright daylight & deep midnight surfaces,
+   generous rounded Bento geometry, 4 colored product pillars, and 12 dedicated app
+   brand palettes keyed strictly by app ID (never array index).
 
-   Direction (unslop pass, 2026-12-08; carried over to the KS Labs site, 2026-12-16): homely, exact, unfussy. A family's living-room
-   shelf: warm paper neutrals, one deep teal accent used only where it means something
-   (the download for this computer, links, focus). Each app keeps its own icon colour.
-
-   Colours are written once as light-dark(LIGHT, DARK). The page follows the system
-   (color-scheme: light dark); the theme switch sets data-theme="light" or "dark" on
-   <html>, which forces one side. Colour pairs are checked for WCAG AA
-   (4.5:1 text, 3:1 large text and focus ring). */
+   All color pairs are defined once via light-dark(LIGHT, DARK) and checked for WCAG AA
+   (>= 4.5:1 text, >= 3:1 UI borders/icons/focus ring). */
 
 :root {
   color-scheme: light dark;
@@ -19,14 +14,14 @@
   --font-size-body: 1rem;
   --font-size-large: 1.25rem;
   --font-size-lead: 1.125rem;
-  --font-size-hero: clamp(2.25rem, 3vw + 1.25rem, 3.5rem);
+  --font-size-hero: clamp(2.25rem, 3.2vw + 1.25rem, 3.6rem);
   --font-size-xs: 0.75rem;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-weight-strong: 500;
-  --font-weight-hero: 500;
-  --letter-spacing-hero: -0.02em;
+  --font-weight-strong: 600;
+  --font-weight-hero: 700;
+  --letter-spacing-hero: -0.025em;
   --line-height: 1.55;
-  --line-height-tight: 1.1;
+  --line-height-tight: 1.12;
 
   /* Spacing: a 4 px grid */
   --space-1: 0.25rem;
@@ -37,64 +32,172 @@
   --space-6: 2rem;
   --space-7: 3rem;
   --space-8: 5rem;
-  --page-width: 76rem;
-  --card-min: 22rem;
+  --page-width: 78rem;
+  --card-min: 21.5rem;
   --touch: 2.75rem; /* 44 px minimum tap target */
 
-  /* Shape: controls 8, small buttons 6, cards 12 */
-  --radius-small: 0.375rem;
-  --radius: 0.5rem;
-  --radius-large: 0.75rem;
+  /* Bright rounded Bento shape tokens */
+  --radius-small: 0.5rem;
+  --radius: 0.75rem;
+  --radius-large: 1.375rem;   /* 22 px cards, pillars, feature panels */
+  --radius-card: 1.375rem;    /* 22 px alias */
+  --radius-squircle: 1rem;    /* 16 px for 52 px app squircles */
   --radius-pill: 999px;
   --border-width: 1px;
   --focus-width: 2px;
-  --icon-app: 2.5rem;
-  --avatar-size: 4rem;
+  --icon-app: 3.25rem;        /* 52 px squircle */
+  --avatar-size: 4.25rem;
   --toggle-width: 2.5rem;
   --toggle-height: 1.5rem;
   --toggle-gap: 0.25rem;
 
-  /* Motion (turned off under prefers-reduced-motion in style.css) */
-  --motion: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Motion (disabled under prefers-reduced-motion in style.css) */
+  --motion: 180ms cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Colours: one warm neutral ramp, three text roles, one teal accent */
-  --color-bg: light-dark(#f7f4ee, #161513);
-  --color-surface: light-dark(#fdfbf7, #1c1a18);
-  --color-surface-2: light-dark(#efe9df, #262421);
-  --color-header: light-dark(rgb(247 244 238 / 0.9), rgb(22 21 19 / 0.9));
-  --color-border: light-dark(rgb(31 27 22 / 0.1), rgb(239 233 222 / 0.1));
-  --color-border-strong: light-dark(rgb(31 27 22 / 0.22), rgb(239 233 222 / 0.22));
-  --color-text: light-dark(#1f1b16, #efe9de);
+  /* Crisp Daylight & Deep Midnight surfaces */
+  --color-bg: light-dark(#f4f7fb, #0b0f17);
+  --color-surface: light-dark(#ffffff, #131a26);
+  --color-surface-2: light-dark(#eef3f9, #1b2434);
+  --color-header: light-dark(rgb(244 247 251 / 0.88), rgb(11 15 23 / 0.88));
+  --color-border: light-dark(rgb(15 23 42 / 0.08), rgb(248 250 252 / 0.10));
+  --color-border-strong: light-dark(rgb(15 23 42 / 0.18), rgb(248 250 252 / 0.22));
+  --color-text: light-dark(#0f172a, #f1f5f9);
   --color-heading: var(--color-text);
-  --color-subtle: light-dark(#5e554a, #aaa398); /* secondary text */
-  --color-muted: light-dark(#6e655a, #8f897f);  /* meta and captions, 4.5:1 on the page */
-  --color-link: light-dark(#0f6b63, #5fd4c4);
-  --color-focus: light-dark(#0f6b63, #5fd4c4);
-  --color-icon-box: light-dark(#efe9df, #262421);
+  --color-subtle: light-dark(#334155, #cbd5e1);
+  --color-muted: light-dark(#475569, #94a3b8);  /* >= 4.6:1 contrast */
+  --color-link: light-dark(#0f766e, #2dd4bf);
+  --color-focus: light-dark(#0d9488, #2dd4bf);
+  --color-icon-box: light-dark(#e2e8f0, #1e293b);
 
-  --color-accent: light-dark(#0f6b63, #5fd4c4);
-  --color-accent-hover: light-dark(#0b554f, #7fe0d3);
-  --color-on-accent: light-dark(#ffffff, #0d201e);
-  --toggle-off: light-dark(#8a8073, #5e5850);   /* switch track when off, 3:1 on the surface */
-  --toggle-knob: light-dark(#fdfbf7, #efe9de);
+  /* High-contrast vibrant teal accent */
+  --color-accent: light-dark(#0f766e, #2dd4bf);
+  --color-accent-bright: light-dark(#0d9488, #5eead4);
+  --color-accent-hover: light-dark(#115e59, #5eead4);
+  --color-on-accent: light-dark(#ffffff, #042f2e);
+  --toggle-off: light-dark(#64748b, #475569);
+  --toggle-knob: light-dark(#ffffff, #f8fafc);
 
-  /* One colour per app, given in apps.json order: icon colour and icon backdrop */
-  --hue-0-fg: light-dark(#2563eb, #60a5fa); --hue-0-bg: light-dark(#dbeafe, #14234d);
-  --hue-1-fg: light-dark(#047857, #34d399); --hue-1-bg: light-dark(#d1fae5, #062e22);
-  --hue-2-fg: light-dark(#c2410c, #fb923c); --hue-2-bg: light-dark(#ffedd5, #3a1708);
-  --hue-3-fg: light-dark(#7c3aed, #a78bfa); --hue-3-bg: light-dark(#ede9fe, #2a1563);
-  --hue-4-fg: light-dark(#be185d, #f472b6); --hue-4-bg: light-dark(#fce7f3, #4a0f2e);
-  --hue-5-fg: light-dark(#0e7490, #22d3ee); --hue-5-bg: light-dark(#cffafe, #08333f);
+  /* Legacy array-index hue fallbacks (used only if an unknown future app ID arrives) */
+  --hue-0-fg: light-dark(#1d4ed8, #60a5fa); --hue-0-bg: light-dark(#dbeafe, #13265c);
+  --hue-1-fg: light-dark(#047857, #34d399); --hue-1-bg: light-dark(#d1fae5, #063224);
+  --hue-2-fg: light-dark(#c2410c, #fb923c); --hue-2-bg: light-dark(#ffedd5, #3a1608);
+  --hue-3-fg: light-dark(#6d28d9, #a78bfa); --hue-3-bg: light-dark(#ede9fe, #271556);
+  --hue-4-fg: light-dark(#be185d, #f472b6); --hue-4-bg: light-dark(#fce7f3, #450d29);
+  --hue-5-fg: light-dark(#0284c7, #38bdf8); --hue-5-bg: light-dark(#e0f2fe, #082f49);
 
-  --shadow-card: light-dark(0 1px 2px rgb(0 0 0 / 0.05), none);
-  --shadow-hover: light-dark(0 8px 24px rgb(0 0 0 / 0.06), none);
+  /* Ambient tactile Bento elevation */
+  --shadow-card: light-dark(0 4px 16px -2px rgb(15 23 42 / 0.06), 0 4px 18px -2px rgb(0 0 0 / 0.35));
+  --shadow-hover: light-dark(0 12px 28px -4px rgb(15 23 42 / 0.11), 0 14px 32px -4px rgb(0 0 0 / 0.5));
+  --shadow-squircle: light-dark(0 2px 8px rgb(15 23 42 / 0.08), 0 2px 10px rgb(0 0 0 / 0.35));
 
-  /* Status: a small dot before quiet text */
-  --status-released: light-dark(#16a34a, #4cc38a);
-  --status-beta: light-dark(#b45309, #e0a33a);
-  --status-soon: light-dark(#6e655a, #8f897f);
-  --color-warning-text: light-dark(#92400e, #e0a33a);
+  /* Status tokens */
+  --status-released: light-dark(#059669, #34d399);
+  --status-beta: light-dark(#d97706, #fbbf24);
+  --status-soon: light-dark(#64748b, #94a3b8);
+  --color-warning-text: light-dark(#92400e, #fbbf24);
+
+  /* Trust badge semantic colors (WCAG AA on light & dark) */
+  --trust-green-fg: light-dark(#065f46, #6ee7b7); --trust-green-bg: light-dark(#d1fae5, #064e3b);
+  --trust-blue-fg: light-dark(#1e40af, #93c5fd);  --trust-blue-bg: light-dark(#dbeafe, #1e3a8a);
+  --trust-violet-fg: light-dark(#5b21b6, #c4b5fd); --trust-violet-bg: light-dark(#ede9fe, #4c1d95);
+  --trust-amber-fg: light-dark(#9a3412, #fdba74);  --trust-amber-bg: light-dark(#ffedd5, #7c2d12);
 }
 
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
+
+/* 4 Colored Product Pillars */
+[data-pillar="devtools"], [data-group="devtools"] {
+  --pillar-fg: light-dark(#2563eb, #60a5fa);
+  --pillar-bg: light-dark(#dbeafe, #172554);
+  --pillar-ring: light-dark(rgb(37 99 235 / 0.22), rgb(96 165 250 / 0.28));
+}
+[data-pillar="media-home"], [data-group="media-home"] {
+  --pillar-fg: light-dark(#7c3aed, #a78bfa);
+  --pillar-bg: light-dark(#ede9fe, #2e1065);
+  --pillar-ring: light-dark(rgb(124 58 237 / 0.22), rgb(167 139 250 / 0.28));
+}
+[data-pillar="personal-privacy"], [data-group="personal-privacy"] {
+  --pillar-fg: light-dark(#059669, #34d399);
+  --pillar-bg: light-dark(#d1fae5, #064e3b);
+  --pillar-ring: light-dark(rgb(5 150 105 / 0.22), rgb(52 211 153 / 0.28));
+}
+[data-pillar="offline-games"], [data-group="offline-games"] {
+  --pillar-fg: light-dark(#ea580c, #fb923c);
+  --pillar-bg: light-dark(#ffedd5, #431407);
+  --pillar-ring: light-dark(rgb(234 88 12 / 0.24), rgb(251 146 60 / 0.28));
+}
+
+/* Dedicated 12-App Signature Color Identities (keyed by app.id, never array index) */
+[data-app="pachisi-ludo"] {
+  --app-fg: light-dark(#ea580c, #fb923c);
+  --app-bg: light-dark(#ffedd5, #3b1806);
+  --app-ring: light-dark(rgb(234 88 12 / 0.28), rgb(251 146 60 / 0.34));
+  --hue-fg: var(--app-fg); --hue-bg: var(--app-bg);
+}
+[data-app="griha-hub"] {
+  --app-fg: light-dark(#6d28d9, #a78bfa);
+  --app-bg: light-dark(#ede9fe, #271556);
+  --app-ring: light-dark(rgb(109 40 217 / 0.28), rgb(167 139 250 / 0.34));
+  --hue-fg: var(--app-fg); --hue-bg: var(--app-bg);
+}
+[data-app="jaiplayer"] {
+  --app-fg: light-dark(#0284c7, #38bdf8);
+  --app-bg: light-dark(#e0f2fe, #082f49);
+  --app-ring: light-dark(rgb(2 132 199 / 0.28), rgb(56 189 248 / 0.34));
+  --hue-fg: var(--app-fg); --hue-bg: var(--app-bg);
+}
+[data-app="karya-code"] {
+  --app-fg: light-dark(#1d4ed8, #60a5fa);
+  --app-bg: light-dark(#dbeafe, #13265c);
+  --app-ring: light-dark(rgb(29 78 216 / 0.28), rgb(96 165 250 / 0.34));
+  --hue-fg: var(--app-fg); --hue-bg: var(--app-bg);
+}
+[data-app="dhan-khata"] {
+  --app-fg: light-dark(#047857, #34d399);
+  --app-bg: light-dark(#d1fae5, #063224);
+  --app-ring: light-dark(rgb(4 120 87 / 0.28), rgb(52 211 153 / 0.34));
+  --hue-fg: var(--app-fg); --hue-bg: var(--app-bg);
+}
+[data-app="kavach-vault"] {
+  --app-fg: light-dark(#0f766e, #2dd4bf);
+  --app-bg: light-dark(#ccfbf1, #083330);
+  --app-ring: light-dark(rgb(15 118 110 / 0.28), rgb(45 212 191 / 0.34));
+  --hue-fg: var(--app-fg); --hue-bg: var(--app-bg);
+}
+[data-app="garuda-downloader"] {
+  --app-fg: light-dark(#0369a1, #38bdf8);
+  --app-bg: light-dark(#e0f2fe, #0a2d48);
+  --app-ring: light-dark(rgb(3 105 161 / 0.28), rgb(56 189 248 / 0.34));
+  --hue-fg: var(--app-fg); --hue-bg: var(--app-bg);
+}
+[data-app="agni-forge"] {
+  --app-fg: light-dark(#c2410c, #fb923c);
+  --app-bg: light-dark(#ffedd5, #3a1608);
+  --app-ring: light-dark(rgb(194 65 12 / 0.28), rgb(251 146 60 / 0.34));
+  --hue-fg: var(--app-fg); --hue-bg: var(--app-bg);
+}
+[data-app="potli-zip"] {
+  --app-fg: light-dark(#b45309, #fbbf24);
+  --app-bg: light-dark(#fef3c7, #382005);
+  --app-ring: light-dark(rgb(180 83 9 / 0.28), rgb(251 191 36 / 0.34));
+  --hue-fg: var(--app-fg); --hue-bg: var(--app-bg);
+}
+[data-app="kiran-beam"] {
+  --app-fg: light-dark(#be185d, #f472b6);
+  --app-bg: light-dark(#fce7f3, #450d29);
+  --app-ring: light-dark(rgb(190 24 93 / 0.28), rgb(244 114 182 / 0.34));
+  --hue-fg: var(--app-fg); --hue-bg: var(--app-bg);
+}
+[data-app="sushma-tv"] {
+  --app-fg: light-dark(#7e22ce, #c084fc);
+  --app-bg: light-dark(#f3e8ff, #2f1152);
+  --app-ring: light-dark(rgb(126 34 206 / 0.28), rgb(192 132 252 / 0.34));
+  --hue-fg: var(--app-fg); --hue-bg: var(--app-bg);
+}
+[data-app="kosh-explorer"] {
+  --app-fg: light-dark(#4338ca, #818cf8);
+  --app-bg: light-dark(#e0e7ff, #1e1b4b);
+  --app-ring: light-dark(rgb(67 56 202 / 0.28), rgb(129 140 248 / 0.34));
+  --hue-fg: var(--app-fg); --hue-bg: var(--app-bg);
+}

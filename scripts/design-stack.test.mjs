@@ -28,7 +28,7 @@ test("DESIGN.md is compact, offline, linked from AGENTS.md, and covers every too
   assert.doesNotMatch(d, /fonts\.googleapis|fonts\.gstatic|cdn\.|unpkg|jsdelivr/i);
   // the token values come from site/theme.css, not from memory
   const theme = read("site/theme.css");
-  for (const hex of ["#f7f4ee", "#161513", "#fdfbf7", "#1c1a18", "#0f6b63", "#5fd4c4", "#1f1b16", "#efe9de"]) {
+  for (const hex of ["#f4f7fb", "#0b0f17", "#ffffff", "#131a26", "#0f766e", "#2dd4bf", "#0f172a", "#f1f5f9"]) {
     assert.ok(d.includes(hex) && theme.includes(hex), `${hex} is in DESIGN.md and site/theme.css`);
   }
 });

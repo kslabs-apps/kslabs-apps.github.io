@@ -41,7 +41,7 @@ The new repositories have no release yet; the home page says "Coming soon" for a
 
 | App | Description | Platforms | Links |
 |---|---|---|---|
-| **Pachisi Ludo** | Offline Ludo for 2–4 players and 2v2 teams with 1-Token-Out mode. Zero ads, zero internet permission. | Android | In development |
+| **Pachisi Ludo** | Offline Ludo for 2–4 players and 2v2 teams with 1-Token-Out mode. Zero ads, zero internet permission. | Android | [Repository](https://github.com/kslabs-apps/pachisi-ludo) · [Releases](https://github.com/kslabs-apps/pachisi-ludo/releases) · [Page](https://kslabs-apps.github.io/pachisi-ludo/) |
 
 Every app is maintained in its own repository. The home page links directly to the latest platform downloads and each app's full release history once a release exists.
 

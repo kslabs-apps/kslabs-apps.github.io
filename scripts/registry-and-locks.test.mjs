@@ -195,6 +195,7 @@ const NEW_NAMES = {
   "ks-expense-manager": ["Dhan Khata", "kslabs-apps/dhan-khata"],
   "ks-code": ["Karya Code", "kslabs-apps/karya-code"],
   "ks-ludo": ["Pachisi Ludo", "kslabs-apps/pachisi-ludo"],
+  "kosh-explorer": ["Kosh Explorer", "kslabs-apps/kosh-explorer"],
   "ks-utility": ["ks-utility", "kslabs-apps/ks-core"],
 };
 
@@ -249,7 +250,20 @@ test("bootstrap.sh clones every non-planned registry entry from its own reposito
     assert.match(res.stdout, /DRY-RUN: git clone --recursive https:\/\/github\.com\/kslabs-apps\/potli-zip\.git .*\/ks-zipextractor$/m);
     assert.match(res.stdout, /DRY-RUN: git clone https:\/\/github\.com\/kslabs-apps\/garuda-downloader\.git .*\/ks-download-manager$/m);
     assert.match(res.stdout, /DRY-RUN: git clone https:\/\/github\.com\/kslabs-apps\/karya-code\.git .*\/ks-code$/m);
-    assert.doesNotMatch(res.stdout, /pachisi-ludo/, "a planned app is not cloned");
+    const liveReg = loadRegistry(ROOT);
+    for (const app of liveReg.apps) {
+      if (app.state === "planned") {
+        assert.doesNotMatch(res.stdout, new RegExp(`git clone .*\\/${app.id}$`, "m"), `planned app ${app.id} is not cloned`);
+      } else {
+        assert.match(res.stdout, new RegExp(`DRY-RUN: git clone .*https:\\/\\/github\\.com\\/${app.repo.replace("/", "\\/")}\\.git .*\\/${app.id}$`, "m"), `${app.id} is cloned`);
+      }
+    }
+    // Verify planned-app skip behavior against a synthetic registry even when no live app is planned.
+    const plannedReg = { ...liveReg, apps: [{ id: "ks-planned-sample", name: "Planned Sample", repo: "kslabs-apps/planned-sample", kind: "kotlin", state: "planned", platforms: ["android"] }] };
+    writeFileSync(join(tmp, "suite-registry.json"), JSON.stringify(plannedReg));
+    const plannedRes = spawnSync("bash", [join(tmp, "scripts/bootstrap.sh"), "--dry-run"], { encoding: "utf8", env: { ...process.env, KS_PRIVATE_DIR: join(tmp, "none") } });
+    assert.equal(plannedRes.status, 0, plannedRes.stderr);
+    assert.doesNotMatch(plannedRes.stdout, /planned-sample/, "a planned app is not cloned");
     assert.match(res.stdout, /git clone https:\/\/github\.com\/kumasumit\/ks-suite-private\.git/);
     assert.doesNotMatch(res.stdout, /github\.com\/kumasumit\/ks-(?!suite-private)/);
   } finally {

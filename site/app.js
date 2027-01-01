@@ -274,16 +274,89 @@
     return el("span", { class: "badges" }, el("span", { class: `badge badge-${status}` }, t(statusKey(status))));
   }
 
-  // ---------- Search and filters ----------
+  // ---------- Search and filters (fuzzy, phonetic, Hindi & rival-intent aliases) ----------
+
+  const APP_SEARCH_INDEX = {
+    "pachisi-ludo": ["ludo", "ks ludo", "ks labs ludo", "pachisi", "board game", "dice", "2v2", "offline game", "no ads game", "ludo king alternative", "लूडो", "पचीसी", "गेम"],
+    "griha-hub": ["griha", "griha hub", "ghub", "streamflix", "media server", "home server", "jellyfin", "plex", "emby", "kodi", "lan stream", "movies", "tv server", "गृह", "मीडिया सर्वर"],
+    "jaiplayer": ["jaiplayer", "jai player", "japlayer", "jabler", "jplayer", "video player", "media player", "mpv", "vlc", "iina", "mx player", "4k player", "mkv", "iptv", "जय प्लेयर", "वीडियो"],
+    "dhan-khata": ["dhan", "khata", "hisab", "easy hisab", "gist money", "expense", "split bill", "budget", "money", "udhar", "धन खाता", "हिसाब", "खर्च"],
+    "karya-code": ["karya", "karya code", "code editor", "ai editor", "rust editor", "gpui", "vscode", "cursor", "windsurf", "zed", "ide", "claude", "gemini", "कोड एडिटर"],
+    "kosh-explorer": ["kosh", "kosh explorer", "kagaz", "file manager", "file explorer", "dual pane", "finder", "explorer", "receipt", "ocr", "pdf search", "फ़ाइल मैनेजर"],
+    "garuda-downloader": ["garuda", "download manager", "idm", "ytdlp", "video downloader", "audio downloader", "fast download", "chrome extension", "डाउनलोड मैनेजर"],
+    "agni-forge": ["agni", "forge", "terminal", "shell", "iterm", "warp", "ghostty", "alacritty", "split panes", "टर्मिनल"],
+    "potli-zip": ["potli", "zip", "unzip", "7z", "tar", "rar", "archive", "extractor", "winrar", "keka", "आर्काइव"],
+    "kavach-vault": ["kavach", "vault", "notes", "ids", "tickets", "password", "encrypted", "offline vault", "safe", "वॉल्ट"],
+    "kiran-beam": ["kiran", "beam", "cast", "chromecast", "dlna", "mirror", "projector", "tv cast", "कास्ट"],
+    "sushma-tv": ["sushma", "tv launcher", "google tv", "android tv", "launcher", "weather", "subscriptions", "no ads tv", "टीवी लॉन्चर"],
+  };
+
+  function editDistanceAtMostOne(a, b) {
+    if (a === b) return true;
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 1) return false;
+    let i = 0, j = 0, edits = 0;
+    while (i < la && j < lb) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      edits++;
+      if (edits > 1) return false;
+      if (la > lb) i++;
+      else if (lb > la) j++;
+      else { i++; j++; }
+    }
+    return edits + (la - i) + (lb - j) <= 1;
+  }
+
+  function phoneticFold(s) {
+    return String(s).toLowerCase()
+      .replace(/ph/g, "f").replace(/bh/g, "b").replace(/jh/g, "j").replace(/gh/g, "g")
+      .replace(/kh/g, "k").replace(/th/g, "t").replace(/dh/g, "d")
+      .replace(/[aeiou]+/g, "a").replace(/(.)\1+/g, "$1");
+  }
+
+  function haystackTokens(app, rawText) {
+    const aliases = APP_SEARCH_INDEX[app.id] || [];
+    const base = [rawText, ...aliases].join(" ").toLowerCase();
+    const tokens = base.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    return { base, aliases, tokens };
+  }
+
+  function tokenMatchesApp(tok, info) {
+    if (info.base.includes(tok)) return true;
+    if (tok.length < 4) return false;
+    const pf = phoneticFold(tok);
+    for (const candidate of info.tokens) {
+      if (candidate.length < 4) continue;
+      if (editDistanceAtMostOne(tok, candidate)) return true;
+      if (pf.length >= 3 && phoneticFold(candidate).startsWith(pf)) return true;
+    }
+    return false;
+  }
 
   function haystack(app) {
     const g = groupOf(app);
-    const words = [app.name, app.id, app.stack || "", ...LANGUAGES.map((l) => app.tagline[l]), ...LANGUAGES.map((l) => g?.title[l] || "")];
+    const words = [
+      app.name, app.id, app.stack || "",
+      ...(APP_SEARCH_INDEX[app.id] || []),
+      ...LANGUAGES.map((l) => app.tagline[l]),
+      ...LANGUAGES.map((l) => g?.title[l] || ""),
+    ];
     for (const p of app.platforms) {
       words.push(p, state.text.en?.[PLATFORMS[p].key] || "", state.text.hi?.[PLATFORMS[p].key] || "");
     }
     for (const b of Object.values(app.builds)) words.push(b.version);
     return words.join(" ").toLowerCase();
+  }
+
+  function matchesQuery(app, rawQuery, rawText) {
+    const q = String(rawQuery || "").trim().toLowerCase();
+    if (!q) return true;
+    const info = haystackTokens(app, rawText);
+    if (info.aliases.some((a) => a.toLowerCase() === q || q.includes(a.toLowerCase()))) {
+      return true;
+    }
+    const parts = q.split(/\s+/).filter(Boolean);
+    return parts.every((w) => tokenMatchesApp(w, info));
   }
 
   function matches(app) {
@@ -292,8 +365,7 @@
     if (pillar !== "all" && app.group !== pillar) return false;
     if (platform !== "all" && !app.platforms.includes(platform)) return false;
     if (!q.trim()) return true;
-    const text = haystack(app);
-    return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => text.includes(w));
+    return matchesQuery(app, q, haystack(app));
   }
 
   // ---------- Drawing: the landing page ----------
@@ -330,7 +402,7 @@
       const n = groupApps.length;
       if (!n) return null;
       const live = groupApps.filter((a) => statusOf(a) !== "coming-soon").length;
-      const link = el("a", { class: "pillar", href: `#${g.id}` },
+      const link = el("a", { class: "pillar", href: `#${g.id}`, "data-pillar": g.id },
         el("span", { class: "pillar-icon" }, icon(g.icon in LUCIDE ? g.icon : "layers")),
         el("span", { class: "pillar-text" },
           el("span", { class: "pillar-title" }, g.title[state.language]),
@@ -357,6 +429,7 @@
     const primaryPlatform = (own && app.builds[own]) ? own : ordered.find((p) => app.builds[p]);
     const primaryBuild = primaryPlatform ? app.builds[primaryPlatform] : null;
     const primaryLabel = primaryPlatform ? withPlatformStatus(app, primaryPlatform) : "";
+    const primarySize = primaryBuild ? formatSize(primaryBuild.size) : "";
     const primaryPill = primaryBuild
       ? el("a", {
           class: primaryPlatform === own ? "vpill is-own" : "vpill",
@@ -366,9 +439,9 @@
             app: app.name,
             platform: primaryLabel,
             version: primaryBuild.version,
-            size: formatSize(primaryBuild.size),
+            size: primarySize,
           }),
-        }, icon("download"), el("span", { class: "vpill-name" }, primaryLabel), el("span", { class: "vpill-version" }, `v${primaryBuild.version}`))
+        }, icon("download"), el("span", { class: "vpill-name" }, primaryLabel), el("span", { class: "vpill-version" }, primarySize ? `v${primaryBuild.version} · ${primarySize}` : `v${primaryBuild.version}`))
       : null;
 
     return el("li", { "data-app": app.id, class: hueOf(app) },
@@ -424,7 +497,9 @@
       ...FILTER_PLATFORMS.filter((p) => state.apps.some((a) => a.platforms.includes(p)))
         .map((p) => chip("platform", p, platformName(p), platform === p, PLATFORMS[p].icon)));
     const search = document.getElementById("store-search");
+    const homeSearch = document.getElementById("home-search");
     if (search && search.value !== state.filter.q) search.value = state.filter.q;
+    if (homeSearch && homeSearch.value !== state.filter.q) homeSearch.value = state.filter.q;
   }
 
   // One pill per platform: a released build downloads its exact file; a platform without one is a quiet label.
@@ -742,17 +817,50 @@
     const search = document.getElementById("store-search");
     search?.addEventListener("input", () => { state.filter.q = search.value; drawStore(); });
 
-    // "/" (or Ctrl/Cmd+K) jumps to the search box in the store.
+    const homeSearch = document.getElementById("home-search");
+    const openSearchInStore = (q) => {
+      state.filter.q = q;
+      state.filter.pillar = "all";
+      if (state.view !== "store") {
+        location.hash = "#store";
+        drawStore();
+      } else {
+        drawStore();
+      }
+      if (search && document.activeElement !== search) {
+        search.value = q;
+        search.focus({ preventScroll: true });
+      }
+    };
+    homeSearch?.addEventListener("input", () => {
+      const q = homeSearch.value;
+      state.filter.q = q;
+      if (q.trim()) openSearchInStore(q);
+      else drawStore();
+    });
+    homeSearch?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        openSearchInStore(homeSearch.value);
+      }
+    });
+
+    // "/" (or Ctrl/Cmd+K) jumps to the active view's search box.
     document.addEventListener("keydown", (e) => {
       const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || "");
       if ((e.key === "/" && !typing) || (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey))) {
-        if (state.view !== "store" || document.getElementById("app-dialog")?.open) return;
+        if (document.getElementById("app-dialog")?.open) return;
         e.preventDefault();
-        search?.focus();
+        (state.view === "store" ? search : homeSearch)?.focus();
       }
     });
 
     document.addEventListener("click", (e) => {
+      const quick = e.target.closest?.("[data-quick-query]");
+      if (quick) {
+        openSearchInStore(quick.dataset.quickQuery || "");
+        return;
+      }
       const filter = e.target.closest?.("[data-filter]");
       if (filter) {
         const group = filter.dataset.filter;
@@ -845,5 +953,15 @@
     route(Boolean(location.hash));
   }
 
-  start();
+  // Expose pure search matcher for automated Node unit testing (no network or DOM side effects).
+  if (typeof globalThis !== "undefined") {
+    globalThis.__KS_SEARCH__ = {
+      APP_SEARCH_INDEX,
+      editDistanceAtMostOne,
+      phoneticFold,
+      matchesQuery: (app, q) => matchesQuery(app, q, [app.name || "", app.id || "", app.stack || "", app.tagline?.en || "", app.tagline?.hi || ""].join(" ")),
+    };
+  }
+
+  if (typeof document !== "undefined") start();
 })();

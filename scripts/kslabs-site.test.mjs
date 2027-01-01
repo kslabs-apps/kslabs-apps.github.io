@@ -24,9 +24,10 @@ const APPS = {
   "agni-forge": "Agni Forge", "garuda-downloader": "Garuda Downloader", "potli-zip": "Potli Zip", "karya-code": "Karya Code",
   jaiplayer: "JaiPlayer", "griha-hub": "Griha Hub", "kiran-beam": "Kiran Beam", "sushma-tv": "Sushma TV",
   "kavach-vault": "Kavach Vault", "dhan-khata": "Dhan Khata", "pachisi-ludo": "Pachisi Ludo",
+  "kosh-explorer": "Kosh Explorer",
 };
 
-test("apps.json: the four KS Labs sections, the eleven KS Labs apps with their repositories, English and Hindi text", () => {
+test("apps.json: the four KS Labs sections, the twelve KS Labs apps with their repositories, English and Hindi text", () => {
   const data = json("site/apps.json");
   assert.deepEqual(data.groups.map((g) => g.id), PILLARS);
   assert.deepEqual(data.groups.map((g) => g.title.en), ["Developer & desktop tools", "Google TV and media", "Personal and local tools", "Offline games"]);
@@ -95,8 +96,12 @@ test("the page loads nothing from another site, and every address in it is the o
   const html = read("site/index.html");
   assert.match(html, /Content-Security-Policy" content="default-src 'self'; connect-src 'self' https:\/\/api\.github\.com;/);
   assert.doesNotMatch(html, /<(?:script|img|link)\b[^>]*\b(?:src|href)="https?:\/\/(?!kslabs-apps\.github\.io\/)/, "no remote script, image or stylesheet");
-  const hosts = new Set([...(html + read("site/app.js")).matchAll(/https?:\/\/([\w.-]+)/g)].map((m) => m[1]));
+  const pageNoLd = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
+  const hosts = new Set([...(pageNoLd + read("site/app.js")).matchAll(/https?:\/\/([\w.-]+)/g)].map((m) => m[1]));
   for (const h of hosts) assert.ok(["kslabs-apps.github.io", "github.com", "api.github.com", "www.linkedin.com"].includes(h), `unexpected host ${h}`);
+  const ldBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
+  const ldHosts = new Set([...ldBlocks.matchAll(/https?:\/\/([\w.-]+)/g)].map((m) => m[1]));
+  for (const h of ldHosts) assert.ok(["kslabs-apps.github.io", "github.com", "www.linkedin.com", "schema.org", "opensource.org"].includes(h), `unexpected JSON-LD host ${h}`);
 });
 
 test("the workflow publishes on a push to main (site paths), on app-released, and by hand, never on a timer", () => {
@@ -232,20 +237,22 @@ test("render-static writes labels, no dead download link, JSON-LD with GitHub an
     const res = spawnSync(process.execPath, [RENDER, dir], { encoding: "utf8" });
     assert.equal(res.status, 0, res.stderr);
     const html = readFileSync(join(dir, "index.html"), "utf8");
-    assert.match(html, /<h4>Agni Forge<\/h4>[^]*?Platforms: macOS, Windows \(Beta\)\. Released\./);
+    assert.match(html, /<h4><a href="https:\/\/kslabs-apps\.github\.io\/agni-forge\/">Agni Forge<\/a><\/h4>[^]*?Platforms: macOS, Windows \(Beta\)\. Released\./);
     assert.match(html, /<a href="https:\/\/github\.com\/kslabs-apps\/agni-forge\/releases">Download Agni Forge<\/a>/);
-    assert.match(html, /<h4>Potli Zip<\/h4>[^]*?Coming soon\.[^]*?No release yet/);
+    assert.match(html, /<h4><a href="https:\/\/kslabs-apps\.github\.io\/potli-zip\/">Potli Zip<\/a><\/h4>[^]*?Coming soon\.[^]*?No release yet/);
     assert.doesNotMatch(html, /potli-zip\/releases|Download Potli Zip|karya-code\/releases/);
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
     const org = ld["@graph"].find((n) => n["@type"] === "Organization");
     assert.deepEqual(org.sameAs, ["https://github.com/kslabs-apps", "https://www.linkedin.com/in/ks-kumarsumit/"]);
+    assert.equal(org.founder.url, "https://github.com/kumasumit");
+    assert.deepEqual(org.founder.sameAs, ["https://github.com/kumasumit", "https://www.linkedin.com/in/ks-kumarsumit/"]);
     const sw = ld["@graph"].find((n) => n["@type"] === "ItemList").itemListElement.map((i) => i.item);
     assert.ok(sw.find((a) => a.name === "Agni Forge").downloadUrl);
     assert.equal(sw.find((a) => a.name === "Potli Zip").downloadUrl, undefined);
     assert.equal(sw.find((a) => a.name === "Karya Code").downloadUrl, undefined);
     assert.match(html, /<link rel="canonical" href="https:\/\/kslabs-apps\.github\.io\/">/);
     assert.match(html, /<meta property="og:image" content="https:\/\/kslabs-apps\.github\.io\/icons\/og-card\.png">/);
-    assert.doesNotMatch(html, /twitter:(?:site|creator)|kumasumit/i);
+    assert.doesNotMatch(html, /twitter:(?:site|creator)/i);
     assert.match(readFileSync(join(dir, "robots.txt"), "utf8"), /^User-agent: \*\nAllow: \/\n\nSitemap: https:\/\/kslabs-apps\.github\.io\/sitemap\.xml\n$/);
     assert.match(readFileSync(join(dir, "sitemap.xml"), "utf8"), /<loc>https:\/\/kslabs-apps\.github\.io\/<\/loc>/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -419,7 +426,7 @@ test("render-static lists released apps first, with each platform's exact downlo
     const res = spawnSync(process.execPath, [RENDER, dir], { encoding: "utf8" });
     assert.equal(res.status, 0, res.stderr);
     const html = readFileSync(join(dir, "index.html"), "utf8");
-    assert.ok(html.indexOf("<h4>JaiPlayer</h4>") < html.indexOf("<h4>Kiran Beam</h4>"), "released first");
+    assert.ok(html.indexOf(">JaiPlayer</a></h4>") < html.indexOf(">Kiran Beam</a></h4>"), "released first");
     assert.match(html, /<a href="https:\/\/github\.com\/kslabs-apps\/jaiplayer\/releases\/download\/v1\.17\.1\/j\.apk">Download JaiPlayer 1\.17\.1 for Android<\/a>/);
     assert.match(html, />Release notes<\/a>[^]*?>SHA256SUMS<\/a>/);
     assert.match(html, /Version 1\.17\.1\. Google TV and media\./);

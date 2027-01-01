@@ -672,6 +672,23 @@
         }
       ],
       "status": "released"
+    },
+    {
+      "id": "kosh-explorer",
+      "name": "Kosh Explorer",
+      "group": "devtools",
+      "icon": "folderSearch",
+      "platforms": [
+        "macos",
+        "windows"
+      ],
+      "stack": "Rust · gpui",
+      "tagline": {
+        "en": "Calm, fast native dual-pane file manager in Rust and GPUI with instant indexing and offline receipt search for macOS and Windows.",
+        "hi": "macOS और Windows के लिए Rust और GPUI में बना शांत, तेज़ नेटिव डुअल-पेन फ़ाइल मैनेजर, तुरंत इंडेक्सिंग और ऑफ़लाइन रसीद खोज के साथ।"
+      },
+      "repo": "kslabs-apps/kosh-explorer",
+      "status": "coming-soon"
     }
   ],
   "updated": "2026-12-20T08:01:42.114Z"

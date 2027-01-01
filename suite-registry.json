@@ -82,7 +82,7 @@
       "name": "Kiran Beam",
       "repo": "kslabs-apps/kiran-beam",
       "kind": "kotlin",
-      "state": "paused",
+      "state": "active",
       "class": "C",
       "group": "media",
       "platforms": ["android", "windows", "macos", "google-tv"],
@@ -104,7 +104,7 @@
       "name": "Kavach Vault",
       "repo": "kslabs-apps/kavach-vault",
       "kind": "kotlin",
-      "state": "paused",
+      "state": "active",
       "class": "A",
       "group": "mobile",
       "platforms": ["android"],
@@ -115,7 +115,7 @@
       "name": "Dhan Khata",
       "repo": "kslabs-apps/dhan-khata",
       "kind": "kotlin",
-      "state": "paused",
+      "state": "active",
       "class": "A",
       "group": "mobile",
       "platforms": ["android"],
@@ -137,11 +137,22 @@
       "name": "Pachisi Ludo",
       "repo": "kslabs-apps/pachisi-ludo",
       "kind": "kotlin",
-      "state": "planned",
+      "state": "active",
       "class": "C",
       "group": "games",
       "platforms": ["android"],
       "issuePrefix": "LD"
+    },
+    {
+      "id": "kosh-explorer",
+      "name": "Kosh Explorer",
+      "repo": "kslabs-apps/kosh-explorer",
+      "kind": "rust-native",
+      "state": "active",
+      "class": "A",
+      "group": "desktop",
+      "platforms": ["macos", "windows"],
+      "issuePrefix": "KE"
     }
   ]
 }
