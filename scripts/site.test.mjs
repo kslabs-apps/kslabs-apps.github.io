@@ -55,8 +55,8 @@ test("render-static writes the per-platform labels into the page", () => {
     const res = spawnSync(process.execPath, [RENDER, dir], { encoding: "utf8" });
     assert.equal(res.status, 0, res.stderr);
     const html = readFileSync(join(dir, "index.html"), "utf8");
-    assert.match(html, /<h4>KS Zip<\/h4>[^]*?Platforms: macOS, Windows \(Beta\)\. Released\./);
-    assert.match(html, /<h4>KS Done<\/h4>[^]*?Platforms: macOS, Windows\. Released\./);
+    assert.match(html, /<h4><a href="https:\/\/kslabs-apps\.github\.io\/ks-zip\/">KS Zip<\/a><\/h4>[^]*?Platforms: macOS, Windows \(Beta\)\. Released\./);
+    assert.match(html, /<h4><a href="https:\/\/kslabs-apps\.github\.io\/ks-done\/">KS Done<\/a><\/h4>[^]*?Platforms: macOS, Windows\. Released\./);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
