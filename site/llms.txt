@@ -38,6 +38,11 @@ Aliases: "KS Labs Ludo" → Pachisi Ludo (https://kslabs-apps.github.io/pachisi-
   - Repo: https://github.com/kslabs-apps/karya-code
   - Hindi: Rust में बना हल्का नेटिव AI कोड एडिटर (बिना Electron), जहाँ Claude, Gemini और ओपन मॉडल, क्लाउड के या आपके कंप्यूटर के, एक ही बातचीत में काम करते हैं।
   - Checksums: https://github.com/kslabs-apps/karya-code/releases/download/v1.0.5/SHA256SUMS
+- [Kosh Explorer](https://kslabs-apps.github.io/kosh-explorer/): Calm, fast native dual-pane file manager in Rust and GPUI with instant indexing and offline receipt search for macOS and Windows.
+  - Also known as: Kosh Explorer by KS Labs, KS Kosh Explorer
+  - Platforms: macOS, Windows | Status: Coming soon
+  - Repo: https://github.com/kslabs-apps/kosh-explorer
+  - Hindi: macOS और Windows के लिए Rust और GPUI में बना शांत, तेज़ नेटिव डुअल-पेन फ़ाइल मैनेजर, तुरंत इंडेक्सिंग और ऑफ़लाइन रसीद खोज के साथ।
 
 ## Google TV and media
 

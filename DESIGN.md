@@ -13,17 +13,17 @@ One short page for every UI task (decision D54). Values are taken from the suite
 ## 3. Tokens (names and values of `site/theme.css`; one ramp, three text roles, one accent)
 | Token | Light | Dark |
 |---|---|---|
-| bg | `#f7f4ee` | `#161513` |
-| surface (cards) | `#fdfbf7` | `#1c1a18` |
-| surface-2 (raised, input, active row) | `#efe9df` | `#262421` |
-| text / subtle / muted | `#1f1b16` / `#5e554a` / `#6e655a` | `#efe9de` / `#aaa398` / `#8f897f` |
-| hairline border | text at 10% | text at 10% |
-| strong border | text at 22% | text at 22% |
-| accent (links, focus, the one primary action) | `#0f6b63` | `#5fd4c4` |
-| on-accent | `#ffffff` | `#0d201e` |
-| positive / warning | `#16a34a` / `#b45309` | `#4cc38a` / `#e0a33a` |
+| bg | `#f4f7fb` | `#0b0f17` |
+| surface (cards) | `#ffffff` | `#131a26` |
+| surface-2 (raised, input, active row) | `#eef3f9` | `#1b2434` |
+| text / subtle / muted | `#0f172a` / `#334155` / `#475569` | `#f1f5f9` / `#cbd5e1` / `#94a3b8` |
+| hairline border | `rgb(15 23 42 / 0.08)` | `rgb(248 250 252 / 0.10)` |
+| strong border | `rgb(15 23 42 / 0.18)` | `rgb(248 250 252 / 0.22)` |
+| accent (links, focus, the one primary action) | `#0f766e` | `#2dd4bf` |
+| on-accent | `#ffffff` | `#042f2e` |
+| positive / warning | `#059669` / `#92400e` | `#34d399` / `#fbbf24` |
 
-- **Hairline, surface, spacing:** depth is a surface step plus a 1 px hairline; shadows only on light (`0 1px 2px rgb(0 0 0 / .05)`, floating `0 8px 24px rgb(0 0 0 / .06)`), none on dark.
+- **Hairline, surface, spacing:** depth is a surface step plus a 1 px hairline and soft Bento shadows (`0 4px 16px -2px rgb(15 23 42 / 0.06)` light, `0 4px 18px -2px rgb(0 0 0 / 0.35)` dark; stronger on hover).
 - **Spacing, 4 px grid:** 4, 8, 12, 16, 24, 32, 48, 80 (`--space-1` to `--space-8`). Same thing, same size; space inside a group is smaller than between groups.
 - **Shape:** 6 small, 8 controls, 12 cards (nested radius = outer minus padding, never below 4); pills only for chips.
 - **Touch:** 44 px minimum target (48 dp on Android). Focus ring 2 px in the accent, always visible.

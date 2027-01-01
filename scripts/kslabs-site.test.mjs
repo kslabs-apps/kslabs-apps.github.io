@@ -24,9 +24,10 @@ const APPS = {
   "agni-forge": "Agni Forge", "garuda-downloader": "Garuda Downloader", "potli-zip": "Potli Zip", "karya-code": "Karya Code",
   jaiplayer: "JaiPlayer", "griha-hub": "Griha Hub", "kiran-beam": "Kiran Beam", "sushma-tv": "Sushma TV",
   "kavach-vault": "Kavach Vault", "dhan-khata": "Dhan Khata", "pachisi-ludo": "Pachisi Ludo",
+  "kosh-explorer": "Kosh Explorer",
 };
 
-test("apps.json: the four KS Labs sections, the eleven KS Labs apps with their repositories, English and Hindi text", () => {
+test("apps.json: the four KS Labs sections, the twelve KS Labs apps with their repositories, English and Hindi text", () => {
   const data = json("site/apps.json");
   assert.deepEqual(data.groups.map((g) => g.id), PILLARS);
   assert.deepEqual(data.groups.map((g) => g.title.en), ["Developer & desktop tools", "Google TV and media", "Personal and local tools", "Offline games"]);
@@ -95,8 +96,12 @@ test("the page loads nothing from another site, and every address in it is the o
   const html = read("site/index.html");
   assert.match(html, /Content-Security-Policy" content="default-src 'self'; connect-src 'self' https:\/\/api\.github\.com;/);
   assert.doesNotMatch(html, /<(?:script|img|link)\b[^>]*\b(?:src|href)="https?:\/\/(?!kslabs-apps\.github\.io\/)/, "no remote script, image or stylesheet");
-  const hosts = new Set([...(html + read("site/app.js")).matchAll(/https?:\/\/([\w.-]+)/g)].map((m) => m[1]));
+  const pageNoLd = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
+  const hosts = new Set([...(pageNoLd + read("site/app.js")).matchAll(/https?:\/\/([\w.-]+)/g)].map((m) => m[1]));
   for (const h of hosts) assert.ok(["kslabs-apps.github.io", "github.com", "api.github.com", "www.linkedin.com"].includes(h), `unexpected host ${h}`);
+  const ldBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
+  const ldHosts = new Set([...ldBlocks.matchAll(/https?:\/\/([\w.-]+)/g)].map((m) => m[1]));
+  for (const h of ldHosts) assert.ok(["kslabs-apps.github.io", "github.com", "www.linkedin.com", "schema.org", "opensource.org"].includes(h), `unexpected JSON-LD host ${h}`);
 });
 
 test("the workflow publishes on a push to main (site paths), on app-released, and by hand, never on a timer", () => {

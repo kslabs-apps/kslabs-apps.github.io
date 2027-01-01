@@ -26,7 +26,7 @@ test("render-static emits standalone SEO pages, /ludo/ redirect, VideoGame JSON-
     assert.equal(res.status, 0, res.stderr);
 
     const apps = JSON.parse(readFileSync(join(dir, "apps.json"), "utf8")).apps.filter((a) => !a.restricted);
-    assert.equal(apps.length, 11);
+    assert.equal(apps.length, 12);
 
     // Every non-restricted app has its own crawlable page with canonical, OG, founder link, and JSON-LD.
     for (const app of apps) {

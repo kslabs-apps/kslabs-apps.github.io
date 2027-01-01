@@ -48,6 +48,10 @@
     "ks-ludo": {
       "targets": ["android-phone"],
       "agents": ["android-phone-agent"]
+    },
+    "kosh-explorer": {
+      "targets": ["macos", "windows"],
+      "agents": ["macos-desktop-agent", "windows-desktop-agent"]
     }
   }
 }

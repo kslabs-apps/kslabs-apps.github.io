@@ -13,44 +13,46 @@ import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { loadRegistry, repoOf } from "./registry.mjs";
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const GH_KS = join(HERE, "gh-ks.sh");
+const REG = loadRegistry(resolve(HERE, ".."));
+const ORG = REG.github.org;
+const USER_LOGIN = REG.github.login;
+const HUB_REPO = REG.hub.repo;
+const SITE_URL = REG.site.url;
+
+/** Resolves a suite id (or "hub") to its canonical owner/repo from suite-registry.json. */
+const regRepo = (id) => {
+  const repo = id === "hub" ? HUB_REPO : repoOf(REG, id);
+  if (!repo) throw new Error(`Unknown registry id in sync-github-seo.mjs: ${id}`);
+  return repo;
+};
+const repoUrl = (id) => `https://github.com/${regRepo(id)}`;
+const pageUrl = (id) => `${SITE_URL}${regRepo(id).split("/")[1]}/`;
 
 export const PERSONAL_PROFILE = {
-  login: "kumasumit",
-  company: "@kslabs-apps",
-  blog: "https://kslabs-apps.github.io/",
-  bio: "Founder of KS Labs (@kslabs-apps) — building fast, offline-first, ad-free native apps in Rust & Kotlin (Karya Code, Griha Hub, Pachisi Ludo, Dhan Khata).",
-  pinnedRepos: [
-    "kslabs-apps/kslabs-apps.github.io",
-    "kslabs-apps/karya-code",
-    "kslabs-apps/pachisi-ludo",
-    "kslabs-apps/griha-hub",
-    "kslabs-apps/jaiplayer",
-    "kslabs-apps/kosh-explorer",
-  ],
+  login: USER_LOGIN,
+  company: `@${ORG}`,
+  blog: SITE_URL,
+  bio: `Founder of KS Labs (@${ORG}) — building fast, offline-first, ad-free native apps in Rust & Kotlin (Karya Code, Griha Hub, Pachisi Ludo, Dhan Khata).`,
+  pinnedRepos: ["hub", "ks-code", "ks-ludo", "ks-streamflix", "ks-jaiplayer", "kosh-explorer"].map(regRepo),
 };
 
 export const ORG_PROFILE = {
-  org: "kslabs-apps",
+  org: ORG,
   name: "KS Labs",
-  blog: "https://kslabs-apps.github.io/",
-  pinnedRepos: [
-    "kslabs-apps/kslabs-apps.github.io",
-    "kslabs-apps/pachisi-ludo",
-    "kslabs-apps/karya-code",
-    "kslabs-apps/griha-hub",
-    "kslabs-apps/jaiplayer",
-    "kslabs-apps/garuda-downloader",
-  ],
+  blog: SITE_URL,
+  pinnedRepos: ["hub", "ks-ludo", "ks-code", "ks-streamflix", "ks-jaiplayer", "ks-download-manager"].map(regRepo),
 };
 
 export const REPO_SEO_CONFIG = [
   {
-    repo: "kslabs-apps/pachisi-ludo",
+    repo: regRepo("ks-ludo"),
     description:
       "Pachisi Ludo by KS Labs — Free, ad-free 100% offline Ludo board game for Android (2–4 players, 2v2 teams & computer AI, English & Hindi, zero internet permission).",
-    homepage: "https://kslabs-apps.github.io/pachisi-ludo/",
+    homepage: pageUrl("ks-ludo"),
     topics: [
       "ks-labs", "kslabs", "ludo", "ludo-game", "pachisi", "board-game",
       "offline-game", "android-game", "android", "kotlin", "jetpack-compose",
@@ -58,10 +60,10 @@ export const REPO_SEO_CONFIG = [
     ],
   },
   {
-    repo: "kslabs-apps/karya-code",
+    repo: regRepo("ks-code"),
     description:
       "Karya Code by KS Labs — Fast, lightweight native AI code editor in Rust & GPUI for macOS and Windows (Claude, Gemini & local models in one thread). No Electron, no tracking.",
-    homepage: "https://kslabs-apps.github.io/karya-code/",
+    homepage: pageUrl("ks-code"),
     topics: [
       "ks-labs", "kslabs", "ai-code-editor", "code-editor", "rust", "gpui",
       "macos", "windows", "local-ai", "claude", "gemini", "offline-first",
@@ -69,10 +71,10 @@ export const REPO_SEO_CONFIG = [
     ],
   },
   {
-    repo: "kslabs-apps/potli-zip",
+    repo: regRepo("ks-zipextractor"),
     description:
       "Potli Zip by KS Labs — Fast, multicore local-first archive extractor & creator (ZIP, TAR, 7z, GZ, XZ) for macOS and Windows. Free, open source, no tracking.",
-    homepage: "https://kslabs-apps.github.io/potli-zip/",
+    homepage: pageUrl("ks-zipextractor"),
     topics: [
       "ks-labs", "kslabs", "archive-extractor", "zip", "7z", "tar",
       "kotlin-multiplatform", "compose-desktop", "macos", "windows",
@@ -80,10 +82,10 @@ export const REPO_SEO_CONFIG = [
     ],
   },
   {
-    repo: "kslabs-apps/kslabs-apps.github.io",
+    repo: regRepo("hub"),
     description:
       "KS Labs — Official storefront & workspace hub for free, open-source, offline-first, ad-free apps across Android, Google TV, macOS, and Windows.",
-    homepage: "https://kslabs-apps.github.io/",
+    homepage: SITE_URL,
     topics: [
       "ks-labs", "kslabs", "github-pages", "open-source", "privacy-first",
       "offline-first", "no-ads", "no-tracking", "android", "google-tv",
@@ -91,10 +93,10 @@ export const REPO_SEO_CONFIG = [
     ],
   },
   {
-    repo: "kslabs-apps/ks-core",
+    repo: regRepo("ks-utility"),
     description:
       "KS Core by KS Labs — Shared Rust & Kotlin utilities, updater, cryptographic verification, file indexing, media probing, and bilingual tooling for KS Labs apps.",
-    homepage: "https://kslabs-apps.github.io/",
+    homepage: SITE_URL,
     topics: [
       "ks-labs", "kslabs", "rust", "kotlin", "kotlin-multiplatform",
       "shared-library", "file-index", "signed-updates", "media-probe",
@@ -102,10 +104,10 @@ export const REPO_SEO_CONFIG = [
     ],
   },
   {
-    repo: "kslabs-apps/kosh-explorer",
+    repo: regRepo("kosh-explorer"),
     description:
       "Kosh Explorer by KS Labs — Calm, fast native dual-pane file manager in Rust & GPUI with instant indexing and offline receipt search for macOS and Windows.",
-    homepage: "https://kslabs-apps.github.io/",
+    homepage: SITE_URL,
     topics: [
       "ks-labs", "kslabs", "file-manager", "file-explorer", "dual-pane",
       "rust", "gpui", "macos", "windows", "offline-first", "ocr",
@@ -113,10 +115,10 @@ export const REPO_SEO_CONFIG = [
     ],
   },
   {
-    repo: "kslabs-apps/agni-forge",
+    repo: regRepo("ks-forge"),
     description:
       "Agni Forge by KS Labs — Fast, private native terminal for macOS and Windows with tabs, split panes, themes, and profiles. Zero ads, zero tracking.",
-    homepage: "https://kslabs-apps.github.io/agni-forge/",
+    homepage: pageUrl("ks-forge"),
     topics: [
       "ks-labs", "kslabs", "terminal", "terminal-emulator", "rust", "tauri",
       "typescript", "macos", "windows", "split-panes", "offline-first",
@@ -124,10 +126,10 @@ export const REPO_SEO_CONFIG = [
     ],
   },
   {
-    repo: "kslabs-apps/garuda-downloader",
+    repo: regRepo("ks-download-manager"),
     description:
       "Garuda Downloader by KS Labs — Free, fast download manager for images, audio, and video across macOS, Windows, and Chrome. Up to 20x faster, no tracking.",
-    homepage: "https://kslabs-apps.github.io/garuda-downloader/",
+    homepage: pageUrl("ks-download-manager"),
     topics: [
       "ks-labs", "kslabs", "download-manager", "rust", "tauri", "chrome-extension",
       "macos", "windows", "video-downloader", "offline-first", "no-ads",
@@ -135,10 +137,10 @@ export const REPO_SEO_CONFIG = [
     ],
   },
   {
-    repo: "kslabs-apps/jaiplayer",
+    repo: regRepo("ks-jaiplayer"),
     description:
       "JaiPlayer by KS Labs — Native media player for Android, Google TV, Windows, and macOS with dedicated playback engines on each platform. Zero ads.",
-    homepage: "https://kslabs-apps.github.io/jaiplayer/",
+    homepage: pageUrl("ks-jaiplayer"),
     topics: [
       "ks-labs", "kslabs", "media-player", "video-player", "android",
       "google-tv", "android-tv", "windows", "macos", "kotlin-multiplatform",
@@ -146,10 +148,10 @@ export const REPO_SEO_CONFIG = [
     ],
   },
   {
-    repo: "kslabs-apps/griha-hub",
+    repo: regRepo("ks-streamflix"),
     description:
       "Griha Hub by KS Labs — Free, open-source home media server for macOS and Windows with native Android and Google TV streaming clients.",
-    homepage: "https://kslabs-apps.github.io/griha-hub/",
+    homepage: pageUrl("ks-streamflix"),
     topics: [
       "ks-labs", "kslabs", "media-server", "home-media", "self-hosted",
       "streaming", "android", "google-tv", "macos", "windows",
@@ -157,10 +159,10 @@ export const REPO_SEO_CONFIG = [
     ],
   },
   {
-    repo: "kslabs-apps/kiran-beam",
+    repo: regRepo("ks-beam"),
     description:
       "Kiran Beam by KS Labs — Cast videos, music, and photos from your phone or computer to a TV or projector. Free, open source, local network only.",
-    homepage: "https://kslabs-apps.github.io/kiran-beam/",
+    homepage: pageUrl("ks-beam"),
     topics: [
       "ks-labs", "kslabs", "casting", "screen-casting", "lan-streaming",
       "android", "google-tv", "windows", "macos", "kotlin-multiplatform",
@@ -168,10 +170,10 @@ export const REPO_SEO_CONFIG = [
     ],
   },
   {
-    repo: "kslabs-apps/sushma-tv",
+    repo: regRepo("ks-tv-launcher"),
     description:
       "Sushma TV by KS Labs — Ad-free Google TV launcher with a glass look, live weather, and streaming subscription renewal tracker.",
-    homepage: "https://kslabs-apps.github.io/sushma-tv/",
+    homepage: pageUrl("ks-tv-launcher"),
     topics: [
       "ks-labs", "kslabs", "google-tv", "android-tv", "tv-launcher",
       "kotlin", "jetpack-compose", "compose-for-tv", "no-ads", "no-tracking",
@@ -179,10 +181,10 @@ export const REPO_SEO_CONFIG = [
     ],
   },
   {
-    repo: "kslabs-apps/kavach-vault",
+    repo: regRepo("ks-vault"),
     description:
       "Kavach Vault by KS Labs — 100% offline encrypted vault for notes, IDs, and tickets on Android behind a pattern or password. Zero cloud, zero tracking.",
-    homepage: "https://kslabs-apps.github.io/kavach-vault/",
+    homepage: pageUrl("ks-vault"),
     topics: [
       "ks-labs", "kslabs", "vault", "offline-vault", "privacy", "security",
       "android", "kotlin", "jetpack-compose", "encryption", "offline-first",
@@ -190,10 +192,10 @@ export const REPO_SEO_CONFIG = [
     ],
   },
   {
-    repo: "kslabs-apps/dhan-khata",
+    repo: regRepo("ks-expense-manager"),
     description:
       "Dhan Khata by KS Labs — Minimal, private offline expense tracker for Android. Integer-paise accuracy, zero ads, zero bank scraping.",
-    homepage: "https://kslabs-apps.github.io/dhan-khata/",
+    homepage: pageUrl("ks-expense-manager"),
     topics: [
       "ks-labs", "kslabs", "expense-tracker", "personal-finance", "budget",
       "offline-first", "android", "kotlin", "jetpack-compose", "india",
@@ -208,41 +210,43 @@ export function buildStorefrontBadge(repoCfg) {
 }
 
 export function buildPersonalReadme() {
+  const siteHost = SITE_URL.replace(/^https?:\/\/|\/$/g, "");
   return `# Kumar Sumit
 
-Founder of **[KS Labs](https://github.com/kslabs-apps)** — building fast, offline-first, ad-free native apps in Rust and Kotlin.
+Founder of **[KS Labs](https://github.com/${ORG})** — building fast, offline-first, ad-free native apps in Rust and Kotlin.
 
-- **Storefront:** [kslabs-apps.github.io](https://kslabs-apps.github.io/)
-- **GitHub Organization:** [github.com/kslabs-apps](https://github.com/kslabs-apps)
+- **Storefront:** [${siteHost}](${SITE_URL})
+- **GitHub Organization:** [github.com/${ORG}](https://github.com/${ORG})
 - **LinkedIn:** [linkedin.com/in/ks-kumarsumit](https://www.linkedin.com/in/ks-kumarsumit/)
 
 ## KS Labs App Showcase
 
 | Pillar | App | Platforms | Links |
 |---|---|---|---|
-| **Offline Games** | **Pachisi Ludo** — KS Labs Offline Ludo (Zero Ads) | Android | [Page](https://kslabs-apps.github.io/pachisi-ludo/) · [Repo](https://github.com/kslabs-apps/pachisi-ludo) · [Releases](https://github.com/kslabs-apps/pachisi-ludo/releases) |
-| **DevTools** | **Karya Code** — Native Rust/GPUI AI Code Editor | macOS · Windows | [Page](https://kslabs-apps.github.io/karya-code/) · [Repo](https://github.com/kslabs-apps/karya-code) |
-| **DevTools** | **Kosh Explorer** — Fast Native File Manager | macOS · Windows | [Repo](https://github.com/kslabs-apps/kosh-explorer) |
-| **DevTools** | **Garuda Downloader** — Up to 20× Faster Download Manager | macOS · Windows · Chrome | [Page](https://kslabs-apps.github.io/garuda-downloader/) · [Repo](https://github.com/kslabs-apps/garuda-downloader) |
-| **DevTools** | **Agni Forge** — Fast Private Terminal | macOS · Windows | [Page](https://kslabs-apps.github.io/agni-forge/) · [Repo](https://github.com/kslabs-apps/agni-forge) |
-| **DevTools** | **Potli Zip** — Local-First Archive Extractor & Creator | macOS · Windows | [Page](https://kslabs-apps.github.io/potli-zip/) · [Repo](https://github.com/kslabs-apps/potli-zip) |
-| **Media & Home** | **Griha Hub** — Home Media Server & Streaming | macOS · Windows · Android · TV | [Page](https://kslabs-apps.github.io/griha-hub/) · [Repo](https://github.com/kslabs-apps/griha-hub) |
-| **Media & Home** | **JaiPlayer** — Native Media Player | Android · TV · Windows · macOS | [Page](https://kslabs-apps.github.io/jaiplayer/) · [Repo](https://github.com/kslabs-apps/jaiplayer) |
-| **Media & Home** | **Kiran Beam** — Cast Media to TV or Projector | Android · Windows · macOS · TV | [Page](https://kslabs-apps.github.io/kiran-beam/) · [Repo](https://github.com/kslabs-apps/kiran-beam) |
-| **Media & Home** | **Sushma TV** — Ad-Free Google TV Launcher | Google TV | [Page](https://kslabs-apps.github.io/sushma-tv/) · [Repo](https://github.com/kslabs-apps/sushma-tv) |
-| **Personal & Privacy** | **Kavach Vault** — Offline Vault for Notes, IDs & Tickets | Android | [Page](https://kslabs-apps.github.io/kavach-vault/) · [Repo](https://github.com/kslabs-apps/kavach-vault) |
-| **Personal & Privacy** | **Dhan Khata** — Private Offline Expense Tracker | Android | [Page](https://kslabs-apps.github.io/dhan-khata/) · [Repo](https://github.com/kslabs-apps/dhan-khata) |
+| **Offline Games** | **Pachisi Ludo** — KS Labs Offline Ludo (Zero Ads) | Android | [Page](${pageUrl("ks-ludo")}) · [Repo](${repoUrl("ks-ludo")}) · [Releases](${repoUrl("ks-ludo")}/releases) |
+| **DevTools** | **Karya Code** — Native Rust/GPUI AI Code Editor | macOS · Windows | [Page](${pageUrl("ks-code")}) · [Repo](${repoUrl("ks-code")}) |
+| **DevTools** | **Kosh Explorer** — Fast Native File Manager | macOS · Windows | [Repo](${repoUrl("kosh-explorer")}) |
+| **DevTools** | **Garuda Downloader** — Up to 20× Faster Download Manager | macOS · Windows · Chrome | [Page](${pageUrl("ks-download-manager")}) · [Repo](${repoUrl("ks-download-manager")}) |
+| **DevTools** | **Agni Forge** — Fast Private Terminal | macOS · Windows | [Page](${pageUrl("ks-forge")}) · [Repo](${repoUrl("ks-forge")}) |
+| **DevTools** | **Potli Zip** — Local-First Archive Extractor & Creator | macOS · Windows | [Page](${pageUrl("ks-zipextractor")}) · [Repo](${repoUrl("ks-zipextractor")}) |
+| **Media & Home** | **Griha Hub** — Home Media Server & Streaming | macOS · Windows · Android · TV | [Page](${pageUrl("ks-streamflix")}) · [Repo](${repoUrl("ks-streamflix")}) |
+| **Media & Home** | **JaiPlayer** — Native Media Player | Android · TV · Windows · macOS | [Page](${pageUrl("ks-jaiplayer")}) · [Repo](${repoUrl("ks-jaiplayer")}) |
+| **Media & Home** | **Kiran Beam** — Cast Media to TV or Projector | Android · Windows · macOS · TV | [Page](${pageUrl("ks-beam")}) · [Repo](${repoUrl("ks-beam")}) |
+| **Media & Home** | **Sushma TV** — Ad-Free Google TV Launcher | Google TV | [Page](${pageUrl("ks-tv-launcher")}) · [Repo](${repoUrl("ks-tv-launcher")}) |
+| **Personal & Privacy** | **Kavach Vault** — Offline Vault for Notes, IDs & Tickets | Android | [Page](${pageUrl("ks-vault")}) · [Repo](${repoUrl("ks-vault")}) |
+| **Personal & Privacy** | **Dhan Khata** — Private Offline Expense Tracker | Android | [Page](${pageUrl("ks-expense-manager")}) · [Repo](${repoUrl("ks-expense-manager")}) |
 
 Every release is MIT-licensed, ad-free, tracker-free, bilingual (English & Hindi), and published with SHA-256 checksums.
 `;
 }
 
 export function buildOrgReadme() {
+  const siteHost = SITE_URL.replace(/^https?:\/\/|\/$/g, "");
   return `# KS Labs — by Kumar Sumit
 
 Fast, private, offline-first, open-source apps for **Android**, **Google TV**, **macOS**, and **Windows**. Zero ads, zero tracking, English and Hindi.
 
-> **[Browse all apps on kslabs-apps.github.io](https://kslabs-apps.github.io/)** · Founded by **[Kumar Sumit](https://github.com/kumasumit)**
+> **[Browse all apps on ${siteHost}](${SITE_URL})** · Founded by **[Kumar Sumit](https://github.com/${USER_LOGIN})**
 
 ## Trust & Release Model
 
@@ -253,24 +257,24 @@ Fast, private, offline-first, open-source apps for **Android**, **Google TV**, *
 ## Four Product Pillars
 
 ### DevTools
-- **[Karya Code](https://kslabs-apps.github.io/karya-code/)** — Lightweight native AI code editor in Rust & GPUI ([Repo](https://github.com/kslabs-apps/karya-code))
-- **[Kosh Explorer](https://github.com/kslabs-apps/kosh-explorer)** — Calm, fast dual-pane file manager in Rust & GPUI
-- **[Garuda Downloader](https://kslabs-apps.github.io/garuda-downloader/)** — Fast download manager for macOS, Windows & Chrome ([Repo](https://github.com/kslabs-apps/garuda-downloader))
-- **[Agni Forge](https://kslabs-apps.github.io/agni-forge/)** — Fast private terminal ([Repo](https://github.com/kslabs-apps/agni-forge))
-- **[Potli Zip](https://kslabs-apps.github.io/potli-zip/)** — Multicore local-first archive tool ([Repo](https://github.com/kslabs-apps/potli-zip))
+- **[Karya Code](${pageUrl("ks-code")})** — Lightweight native AI code editor in Rust & GPUI ([Repo](${repoUrl("ks-code")}))
+- **[Kosh Explorer](${repoUrl("kosh-explorer")})** — Calm, fast dual-pane file manager in Rust & GPUI
+- **[Garuda Downloader](${pageUrl("ks-download-manager")})** — Fast download manager for macOS, Windows & Chrome ([Repo](${repoUrl("ks-download-manager")}))
+- **[Agni Forge](${pageUrl("ks-forge")})** — Fast private terminal ([Repo](${repoUrl("ks-forge")}))
+- **[Potli Zip](${pageUrl("ks-zipextractor")})** — Multicore local-first archive tool ([Repo](${repoUrl("ks-zipextractor")}))
 
 ### Media & Home
-- **[Griha Hub](https://kslabs-apps.github.io/griha-hub/)** — Free open-source home media server ([Repo](https://github.com/kslabs-apps/griha-hub))
-- **[JaiPlayer](https://kslabs-apps.github.io/jaiplayer/)** — Native media player for phone, TV & desktop ([Repo](https://github.com/kslabs-apps/jaiplayer))
-- **[Kiran Beam](https://kslabs-apps.github.io/kiran-beam/)** — Cast videos, music & photos to TV ([Repo](https://github.com/kslabs-apps/kiran-beam))
-- **[Sushma TV](https://kslabs-apps.github.io/sushma-tv/)** — Ad-free Google TV launcher ([Repo](https://github.com/kslabs-apps/sushma-tv))
+- **[Griha Hub](${pageUrl("ks-streamflix")})** — Free open-source home media server ([Repo](${repoUrl("ks-streamflix")}))
+- **[JaiPlayer](${pageUrl("ks-jaiplayer")})** — Native media player for phone, TV & desktop ([Repo](${repoUrl("ks-jaiplayer")}))
+- **[Kiran Beam](${pageUrl("ks-beam")})** — Cast videos, music & photos to TV ([Repo](${repoUrl("ks-beam")}))
+- **[Sushma TV](${pageUrl("ks-tv-launcher")})** — Ad-free Google TV launcher ([Repo](${repoUrl("ks-tv-launcher")}))
 
 ### Personal & Privacy
-- **[Kavach Vault](https://kslabs-apps.github.io/kavach-vault/)** — 100% offline vault for notes, IDs & tickets ([Repo](https://github.com/kslabs-apps/kavach-vault))
-- **[Dhan Khata](https://kslabs-apps.github.io/dhan-khata/)** — Private offline expense tracker ([Repo](https://github.com/kslabs-apps/dhan-khata))
+- **[Kavach Vault](${pageUrl("ks-vault")})** — 100% offline vault for notes, IDs & tickets ([Repo](${repoUrl("ks-vault")}))
+- **[Dhan Khata](${pageUrl("ks-expense-manager")})** — Private offline expense tracker ([Repo](${repoUrl("ks-expense-manager")}))
 
 ### Offline Games
-- **[Pachisi Ludo (KS Labs Ludo)](https://kslabs-apps.github.io/pachisi-ludo/)** — 100% offline Ludo board game for Android, 2–4 players, 2v2 teams & AI, zero ads, zero internet permission ([Repo](https://github.com/kslabs-apps/pachisi-ludo))
+- **[Pachisi Ludo (KS Labs Ludo)](${pageUrl("ks-ludo")})** — 100% offline Ludo board game for Android, 2–4 players, 2v2 teams & AI, zero ads, zero internet permission ([Repo](${repoUrl("ks-ludo")}))
 `;
 }
 
@@ -300,11 +304,11 @@ export function buildSeoPlan(only = null) {
   const allow = (key) => !only || only.has(key);
   const actions = [];
 
-  if (allow("user") || allow("kumasumit")) {
+  if (allow("user") || allow(USER_LOGIN)) {
     actions.push({
       id: "user",
       summary: "PATCH /user (company, blog, bio)",
-      targetRepo: "kumasumit/kumasumit",
+      targetRepo: `${USER_LOGIN}/${USER_LOGIN}`,
       args: [
         "api", "-X", "PATCH", "user",
         "-f", `company=${PERSONAL_PROFILE.company}`,
@@ -314,11 +318,11 @@ export function buildSeoPlan(only = null) {
     });
   }
 
-  if (allow("org") || allow("kslabs-apps")) {
+  if (allow("org") || allow(ORG)) {
     actions.push({
       id: "org",
-      summary: "PATCH /orgs/kslabs-apps (name, blog)",
-      targetRepo: "kslabs-apps/kslabs-apps.github.io",
+      summary: `PATCH /orgs/${ORG} (name, blog)`,
+      targetRepo: HUB_REPO,
       args: [
         "api", "-X", "PATCH", `orgs/${ORG_PROFILE.org}`,
         "-f", `name=${ORG_PROFILE.name}`,
@@ -417,10 +421,10 @@ export function runSync(opts = {}, exec = spawnSync) {
     actions: results,
     counts,
     manualSteps: [
-      `Update kumasumit/kumasumit/README.md from generated template (no dead kumasumit/ks-suite links).`,
-      `Pin repos on github.com/kumasumit: ${PERSONAL_PROFILE.pinnedRepos.join(", ")}`,
-      `Create kslabs-apps/.github with profile/README.md from generated template.`,
-      `Pin repos on github.com/kslabs-apps: ${ORG_PROFILE.pinnedRepos.join(", ")}`,
+      `Update ${USER_LOGIN}/${USER_LOGIN}/README.md from generated template (no dead ${USER_LOGIN}/ks-suite links).`,
+      `Pin repos on github.com/${USER_LOGIN}: ${PERSONAL_PROFILE.pinnedRepos.join(", ")}`,
+      `Create ${ORG}/.github with profile/README.md from generated template.`,
+      `Pin repos on github.com/${ORG}: ${ORG_PROFILE.pinnedRepos.join(", ")}`,
     ],
     templates,
   };
