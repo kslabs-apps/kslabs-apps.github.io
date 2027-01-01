@@ -1,0 +1,16 @@
+{
+  "ks-workspace-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ../KS-Suite/scripts/agy-workspace-guard.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
