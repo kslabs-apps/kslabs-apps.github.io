@@ -15,5 +15,5 @@
   <text x="112" y="376" font-family="system-ui, -apple-system, sans-serif" font-size="30" fill="#334155">to a TV or projector.</text>
   <rect x="112" y="432" width="460" height="62" rx="31" fill="#be185d"/>
   <text x="148" y="472" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700" fill="#ffffff">Free · Open Source · Zero Ads</text>
-  <text x="608" y="472" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#475569">Android, Windows (Beta), macOS, Google TV</text>
+  <text x="608" y="472" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#475569">Android, Windows, macOS, Google TV</text>
 </svg>

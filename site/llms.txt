@@ -60,7 +60,7 @@ Aliases: "KS Labs Ludo" → Pachisi Ludo (https://kslabs-apps.github.io/pachisi-
   - Checksums: https://github.com/kslabs-apps/griha-hub/releases/download/v1.12.0/SHA256SUMS
 - [Kiran Beam](https://kslabs-apps.github.io/kiran-beam/): Cast videos, music and photos from your phone or computer to a TV or projector.
   - Also known as: Kiran Beam by KS Labs, KS Kiran Beam
-  - Platforms: Android, Windows (Beta), macOS, Google TV | Status: Coming soon
+  - Platforms: Android, Windows, macOS, Google TV | Status: Coming soon
   - Repo: https://github.com/kslabs-apps/kiran-beam
   - Hindi: फ़ोन या कंप्यूटर से वीडियो, संगीत और फ़ोटो TV या प्रोजेक्टर पर कास्ट करें।
 - [Sushma TV](https://kslabs-apps.github.io/sushma-tv/): Ad-free TV launcher with a glass look, live weather, and a tracker for your streaming subscriptions with renewal reminders.
