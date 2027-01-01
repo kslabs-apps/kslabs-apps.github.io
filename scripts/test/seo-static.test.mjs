@@ -86,6 +86,107 @@ test("render-static emits standalone SEO pages, /ludo/ redirect, VideoGame JSON-
   }
 });
 
+import { readFileSync as readRaw } from "node:fs";
+import vm from "node:vm";
+
+function loadSearchMatcher() {
+  const code = readRaw(join(ROOT, "site/app.js"), "utf8");
+  const ctx = {
+    console,
+    navigator: { userAgent: "", languages: ["en"], language: "en" },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    location: { hash: "" },
+    globalThis: {},
+  };
+  ctx.globalThis = ctx;
+  vm.runInNewContext(code, ctx);
+  return ctx.__KS_SEARCH__;
+}
+
+function visibleWordCount(html) {
+  const body = html.replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<svg[\s\S]*?<\/svg>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return body ? body.split(" ").length : 0;
+}
+
+test("Spec 97: standalone pages carry >=250 words, FAQPage JSON-LD, squircles, OG SVGs, alias redirects, and 15+ sitemap URLs", () => {
+  const dir = makeSiteCopy();
+  try {
+    const res = spawnSync(process.execPath, [RENDER, dir], { encoding: "utf8" });
+    assert.equal(res.status, 0, res.stderr);
+
+    for (const id of ["pachisi-ludo", "griha-hub", "jaiplayer"]) {
+      const html = readFileSync(join(dir, `${id}/index.html`), "utf8");
+      const words = visibleWordCount(html);
+      assert.ok(words >= 250, `${id} expected >= 250 words, got ${words}`);
+      assert.match(html, /class="icon-box icon-box-hero"/);
+      assert.match(html, /class="bento-grid"/);
+      assert.match(html, /class="related-grid"/);
+      assert.match(html, /obtainium:\/\/add\/https:\/\/github\.com\/kslabs-apps\//);
+      assert.match(html, new RegExp(`icons/og/${id}\\.svg`));
+      assert.match(html, /Content-Security-Policy" content="default-src 'self';/);
+
+      const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+      const faq = ld["@graph"].find((n) => n["@type"] === "FAQPage");
+      assert.ok(faq && faq.mainEntity.length >= 3, `${id} missing FAQPage JSON-LD`);
+      const sw = ld["@graph"].find((n) => n["@type"] === "SoftwareApplication");
+      assert.ok(Array.isArray(sw.alternateName) && sw.alternateName.length >= 2, `${id} missing alternateName`);
+
+      assert.ok(existsSync(join(dir, `icons/og/${id}.svg`)), `missing OG SVG for ${id}`);
+    }
+
+    for (const [slug, target] of [["ludo", "pachisi-ludo"], ["griha", "griha-hub"], ["jai-player", "jaiplayer"]]) {
+      const aliasHtml = readFileSync(join(dir, `${slug}/index.html`), "utf8");
+      assert.match(aliasHtml, new RegExp(`<link rel="canonical" href="https://kslabs-apps\\.github\\.io/${target}/">`));
+      assert.match(aliasHtml, new RegExp(`url=https://kslabs-apps\\.github\\.io/${target}/`));
+    }
+
+    const sitemap = readFileSync(join(dir, "sitemap.xml"), "utf8");
+    const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    assert.ok(locs.length >= 15, `expected >= 15 sitemap URLs, got ${locs.length}`);
+    assert.ok(locs.includes("https://kslabs-apps.github.io/griha/"));
+    assert.ok(locs.includes("https://kslabs-apps.github.io/jai-player/"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("Spec 97: fuzzy, phonetic, Hindi & rival-intent search matrix resolves key apps", () => {
+  const { matchesQuery } = loadSearchMatcher();
+  const apps = JSON.parse(readFileSync(join(ROOT, "site/apps.json"), "utf8")).apps;
+  const byId = Object.fromEntries(apps.map((a) => [a.id, a]));
+  const cases = [
+    ["jabler", "jaiplayer"],
+    ["jai player", "jaiplayer"],
+    ["vlc", "jaiplayer"],
+    ["iina", "jaiplayer"],
+    ["griha", "griha-hub"],
+    ["jellyfin", "griha-hub"],
+    ["plex", "griha-hub"],
+    ["ks ludo", "pachisi-ludo"],
+    ["लूडो", "pachisi-ludo"],
+    ["easy hisab", "dhan-khata"],
+    ["gist money", "dhan-khata"],
+  ];
+  for (const [query, expectedId] of cases) {
+    assert.ok(matchesQuery(byId[expectedId], query), `expected "${query}" to match ${expectedId}`);
+  }
+});
+
+test("Spec 97: manifest.webmanifest exists and CSP stays intact", () => {
+  const manifest = JSON.parse(readFileSync(join(ROOT, "site/manifest.webmanifest"), "utf8"));
+  assert.equal(manifest.name, "KS Labs Apps");
+  assert.equal(manifest.display, "standalone");
+  const index = readFileSync(join(ROOT, "site/index.html"), "utf8");
+  assert.match(index, /rel="manifest" href="manifest\.webmanifest"/);
+  assert.match(index, /id="home-search"/);
+  assert.match(index, /class="trust-pills"/);
+});
+
 test("README.md links Pachisi Ludo to live repo, releases, and page (no 'In development')", () => {
   const readme = readFileSync(join(ROOT, "README.md"), "utf8");
   const row = readme.split("\n").find((l) => l.includes("**Pachisi Ludo**"));

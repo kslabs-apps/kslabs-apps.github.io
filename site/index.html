@@ -28,9 +28,10 @@
   <meta name="twitter:title" content="KS Labs: free, private apps">
   <meta name="twitter:description" content="Free, private, offline-first open-source apps for Android, Google TV, macOS and Windows. No ads, no tracking.">
   <meta name="twitter:image" content="https://kslabs-apps.github.io/icons/og-card.png">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f4ee">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161513">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f7fb">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0f17">
   <link rel="icon" href="icons/kslabs.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="theme.css?v=__VERSION__">
   <link rel="stylesheet" href="style.css?v=__VERSION__">
   <script src="theme-init.js?v=__VERSION__"></script>
@@ -85,6 +86,12 @@
             <h1>KS Labs</h1>
             <p class="byline" data-t="hero.byline">by Kumar Sumit</p>
             <p class="lead" data-t="hero.lead">KS Labs makes fast, private, offline-first apps for Android, Google TV, macOS and Windows. No ads, no tracking, open source under the MIT licence.</p>
+            <ul class="trust-pills" aria-label="KS Labs principles">
+              <li class="trust-pill trust-green" data-t="trust.adFree">100% Ad-Free &amp; Zero Tracking</li>
+              <li class="trust-pill trust-blue" data-t="trust.offline">Offline-First Privacy</li>
+              <li class="trust-pill trust-violet" data-t="trust.native">Tiny Native Rust &amp; Kotlin</li>
+              <li class="trust-pill trust-amber" data-t="trust.bilingual">English + हिंदी</li>
+            </ul>
             <p class="hero-meta" id="hero-meta">5 released · 11 apps · Zero ads · Offline-first · MIT · SHA-256</p>
           </div>
         </div>
@@ -92,6 +99,22 @@
           <a class="btn" href="#store"><span data-icon="store"></span><span data-t="hero.cta">Browse apps</span></a>
           <a class="btn btn-outline" href="https://github.com/kslabs-apps" rel="me"><span data-icon="github"></span><span data-t="hero.github">KS Labs on GitHub</span></a>
           <a class="btn btn-outline btn-icon" href="https://www.linkedin.com/in/ks-kumarsumit/" rel="me" aria-label="LinkedIn profile" data-t-label="hero.linkedin" data-icon="linkedin"></a>
+        </div>
+        <div class="hero-search-wrap" role="search">
+          <div class="search hero-search">
+            <span data-icon="search"></span>
+            <label for="home-search" class="visually-hidden" data-t="hero.searchLabel">Search KS Labs apps</label>
+            <input id="home-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search apps, Ludo, Griha, JaiPlayer, Jellyfin, VLC…" data-t-placeholder="hero.searchPlaceholder">
+            <kbd class="search-key" aria-hidden="true">/</kbd>
+          </div>
+          <div class="quick-try" aria-label="Quick searches">
+            <span class="quick-try-label" data-t="hero.quickTry">Quick try:</span>
+            <button type="button" class="quick-chip" data-quick-query="ludo">Ludo</button>
+            <button type="button" class="quick-chip" data-quick-query="griha">Griha Hub</button>
+            <button type="button" class="quick-chip" data-quick-query="jaiplayer">JaiPlayer</button>
+            <button type="button" class="quick-chip" data-quick-query="karya">Karya Code</button>
+            <button type="button" class="quick-chip" data-quick-query="dhan">Dhan Khata</button>
+          </div>
         </div>
       </section>
 

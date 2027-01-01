@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Potli Zip by KS Labs">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4f7fb"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="36" fill="#ffffff" stroke="#b45309" stroke-opacity="0.22" stroke-width="3"/>
+  <rect x="112" y="128" width="128" height="128" rx="32" fill="#fef3c7"/>
+  <g transform="translate(144 160) scale(2.67)" fill="none" stroke="#b45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12v-1"/><path d="M10 18v-2"/><path d="M10 7V6"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v16a2 2 0 0 0 .274 1.01"/><circle cx="10" cy="20" r="2"/></g>
+  <text x="280" y="182" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="700" fill="#b45309">KS LABS</text>
+  <text x="280" y="246" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="800" fill="#0f172a">Potli Zip</text>
+  <text x="112" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="30" fill="#334155">Fast, local-first archive extractor and creator for macOS and Windows.</text>
+  <rect x="112" y="420" width="460" height="62" rx="31" fill="#b45309"/>
+  <text x="148" y="460" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700" fill="#ffffff">Free · Open Source · Zero Ads</text>
+  <text x="608" y="460" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#475569">v1.3.0 · macOS, Windows</text>
+</svg>

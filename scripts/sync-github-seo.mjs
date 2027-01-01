@@ -202,6 +202,11 @@ export const REPO_SEO_CONFIG = [
   },
 ];
 
+export function buildStorefrontBadge(repoCfg) {
+  const name = repoCfg.description.split(" by KS Labs")[0];
+  return `[![Official Page & Direct Downloads — ${name} by KS Labs](https://img.shields.io/badge/KS%20Labs-Official%20Page%20%26%20Downloads-0f766e?style=for-the-badge)](${repoCfg.homepage})`;
+}
+
 export function buildPersonalReadme() {
   return `# Kumar Sumit
 

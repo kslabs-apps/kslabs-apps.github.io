@@ -11,9 +11,11 @@ import {
   buildOrgReadme,
   buildPersonalReadme,
   buildSeoPlan,
+  buildStorefrontBadge,
   parseArgs,
   runSync,
 } from "../sync-github-seo.mjs";
+import { buildIndexNowPayload, extractSitemapUrls, runPing } from "../ping-search-index.mjs";
 
 test("parseArgs defaults strictly to dry-run and requires explicit --apply", () => {
   assert.equal(parseArgs([]).apply, false);
@@ -110,6 +112,30 @@ test("generated README templates replace dead links and highlight Pachisi Ludo",
     assert.match(org, /https:\/\/github\.com\/kumasumit/);
     assert.match(org, /SHA256SUMS/);
     assert.ok(buildSeoPlan().some((a) => a.id === "repo:pachisi-ludo"));
+    const badge = buildStorefrontBadge(REPO_SEO_CONFIG[0]);
+    assert.match(badge, /Pachisi Ludo by KS Labs/);
+    assert.match(badge, /https:\/\/kslabs-apps\.github\.io\/pachisi-ludo\//);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("ping-search-index defaults to dry-run and parses 15+ sitemap URLs cleanly", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ks-ping-"));
+  try {
+    const sitemap = join(dir, "sitemap.xml");
+    const urls = Array.from({ length: 15 }, (_, i) => `https://kslabs-apps.github.io/app-${i}/`);
+    const xml = `<urlset>${urls.map((u) => `<url><loc>${u}</loc></url>`).join("")}</urlset>`;
+    const { writeFileSync } = await import("node:fs");
+    writeFileSync(sitemap, xml);
+    assert.equal(extractSitemapUrls(xml).length, 15);
+    assert.equal(buildIndexNowPayload(urls, "abc").host, "kslabs-apps.github.io");
+    const res = await runPing({ apply: false, sitemapPath: sitemap, key: "" }, () => {
+      throw new Error("dry-run must never fetch");
+    });
+    assert.equal(res.mode, "dry-run");
+    assert.equal(res.count, 15);
+    assert.equal(res.submitted, false);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
