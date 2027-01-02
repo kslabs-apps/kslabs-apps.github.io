@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2027-01-02T13:55:18.840Z",
+  "generated": "2027-01-02T14:01:25.625Z",
   "apps": {
     "agni-forge": {
       "app": {
@@ -144,19 +144,19 @@
           "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/google-tv-v1.20.0"
         },
         "macos": {
-          "version": "1.20.1",
-          "tag": "mac-v1.20.1",
-          "asset": "jaiplayer-v1.20.1-macos-arm64.dmg",
-          "size": 93516656,
-          "sha256": "fbbad60fab9cb46a41bee6eac241e56c80eac035ffa69147ddf294f374e152aa",
+          "version": "1.20.2",
+          "tag": "mac-v1.20.2",
+          "asset": "jaiplayer-v1.20.2-macos-arm64.dmg",
+          "size": 58465432,
+          "sha256": "ffbe89a15dc38aae13a70521b257ceb99e6a53ef9baf76de2d5c29ed8636b609",
           "summary": [
-            "Softer-landing Night mode: quieter booms and clearer dialogue…",
-            "Sound & Audio Enhancer in Settings: full drop-down controls for Movies…",
-            "Direct player bar controls & Playback Inspector: added one-click Sound…",
-            "Faster startup & preserved Home state: on Mac, JaiPlayer bundles Temurin 25…",
-            "macOS video layer fix & release pin update: sets @rpath/libjaivideolayer.dylib…"
+            "macOS crash-on-launch fix & smaller app bundle: removed legacy static app.jsa…",
+            "Android & Google TV lifecycle fixes: MainActivity.onDestroy() now always…",
+            "Desktop lazy engine startup ordering: LazyPlayerEngine.ensureStarted() now…",
+            "Offline Diagnostics & Feedback ledger: added local-only, privacy-safe fault…",
+            "Smaller Mac disk images: scripts/mac/make-dmg.sh now uses ULMO…"
           ],
-          "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/mac-v1.20.1"
+          "notesUrl": "https://github.com/kslabs-apps/jaiplayer/releases/tag/mac-v1.20.2"
         },
         "windows": {
           "version": "1.20.1",
