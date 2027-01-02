@@ -8,7 +8,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml", ".github/scripts/collect-apps.mjs", ".github/scripts/render-static.mjs"]
+    paths: ["site/**", ".github/workflows/pages.yml", ".github/scripts/collect-apps.mjs", ".github/scripts/render-static.mjs", ".github/scripts/store-data.mjs"]
   repository_dispatch:
     types: [app-released]
   workflow_dispatch:
@@ -47,22 +47,21 @@ jobs:
         run: |
           curl -fsS "$LIVE_BASE/updates.json" -o /tmp/live-updates.json || rm -f /tmp/live-updates.json
           KS_PREVIOUS_UPDATES=/tmp/live-updates.json node .github/scripts/collect-apps.mjs site/apps.json
-      # The app list as plain HTML, structured data (JSON-LD) and sitemap.xml, for search
-      # engines and AI assistants that do not run JavaScript (.github/scripts/render-static.mjs).
-      - name: Render the app list for search engines
+      # Every page of the store in English and Hindi as plain HTML, with sitemap.xml, robots.txt and llms.txt: the
+      # texts are in .github/scripts/store-data.mjs, versions, sizes and hashes come from the two files above.
+      - name: Write the pages
         run: node .github/scripts/render-static.mjs site
       # The manifest for the commit job below (D73), as base64: at most 64 KB, far below a job output's limit.
       - name: Hand updates.json to the commit job
         id: manifest
         shell: bash
         run: echo "base64=$(base64 -w0 site/updates.json)" >> "$GITHUB_OUTPUT"
-      # index.html links its CSS and JavaScript as file?v=__VERSION__, and app.js asks
-      # for its data files the same way. Each deploy puts the commit id there, so
+      # The pages link their CSS and JavaScript as file?v=__VERSION__. Each deploy puts the commit id there, so
       # browsers never mix files from different deploys (the run number: a release can
       # redeploy the same commit with a new app list).
       - name: Stamp asset versions
         shell: bash
-        run: sed -i "s/__VERSION__/${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}/g" site/index.html site/app.js
+        run: grep -rlZ __VERSION__ site --include='*.html' --include='*.js' | xargs -0 sed -i "s/__VERSION__/${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}/g"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site

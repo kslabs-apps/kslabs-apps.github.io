@@ -1,18 +1,16 @@
 // node --test scripts/kslabs-site.test.mjs
-// The site's app list: collect-apps.mjs (against a local stub of the GitHub API), render-static.mjs, and the page's own files.
+// The site's app list: site/apps.json and collect-apps.mjs (against a local stub of the GitHub API). The pages: store-pages.test.mjs.
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { mergeCard, platformOfAsset, summarizeReleases, tagPlatform } from "../.github/scripts/collect-apps.mjs";
-import { appLinks, platformLabel, platformList } from "../.github/scripts/render-static.mjs";
 
 const COLLECT = fileURLToPath(new URL("../.github/scripts/collect-apps.mjs", import.meta.url));
-const RENDER = fileURLToPath(new URL("../.github/scripts/render-static.mjs", import.meta.url));
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 const json = (file) => JSON.parse(read(file));
 
@@ -66,133 +64,19 @@ test("apps.json (collected from GitHub): the released apps with each platform's 
   for (const a of Object.values(apps)) if (a.status === "coming-soon") assert.equal(a.builds, undefined, `${a.id}: no download before a release`);
 });
 
-test("the language files have the same keys, and every key the page uses exists", () => {
-  const en = json("site/lang/en.json"), hi = json("site/lang/hi.json");
-  assert.deepEqual(Object.keys(hi).sort(), Object.keys(en).sort());
-  const html = read("site/index.html"), js = read("site/app.js");
-  const used = [...html.matchAll(/data-t(?:-label|-alt)?="([\w.]+)"/g)].map((m) => m[1])
-    .concat([...js.matchAll(/\bt\("([\w.]+)"/g)].map((m) => m[1]))
-    .concat(["pillars.count.one", "pillars.count.other"]);
-  for (const key of used) assert.ok(key in en && key in hi, `missing text: ${key}`);
-  for (const key of Object.keys(en)) assert.ok(hi[key].trim(), `empty Hindi: ${key}`);
-});
-
-// D60: the page links GitHub and LinkedIn only, never an X/Twitter profile or handle.
-test("the page links GitHub and LinkedIn only: no X/Twitter profile, handle, site or creator tag", () => {
-  const html = read("site/index.html");
-  assert.match(html, /<a [^>]*href="https:\/\/github\.com\/kslabs-apps"/);
-  const link = html.match(/<a [^>]*linkedin\.com[^>]*>/)?.[0] ?? "";
-  assert.match(link, /href="https:\/\/www\.linkedin\.com\/in\/ks-kumarsumit\/"/);
-  assert.match(link, /data-icon="linkedin"/);
-  const key = link.match(/data-t-label="([^"]+)"/)?.[1];
-  for (const lang of ["en", "hi"]) assert.ok(json(`site/lang/${lang}.json`)[key], `${lang}: ${key}`);
-  assert.match(html, /<meta name="twitter:card" content="summary_large_image">/, "the share card type stays");
-  for (const file of ["site/index.html", "site/app.js", "site/apps.json", ".github/scripts/render-static.mjs", "site/lang/en.json", "site/lang/hi.json"]) {
-    assert.doesNotMatch(read(file), /(?:\/\/|www\.)(?:x|twitter)\.com|twitter:(?:site|creator)|@\w*(?:twitter)/i, file);
-  }
-});
-
-test("the page loads nothing from another site, and every address in it is the organization's, GitHub, or LinkedIn", () => {
-  const html = read("site/index.html");
-  assert.match(html, /Content-Security-Policy" content="default-src 'self'; connect-src 'self' https:\/\/api\.github\.com;/);
-  assert.doesNotMatch(html, /<(?:script|img|link)\b[^>]*\b(?:src|href)="https?:\/\/(?!kslabs-apps\.github\.io\/)/, "no remote script, image or stylesheet");
-  const pageNoLd = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
-  const hosts = new Set([...(pageNoLd + read("site/app.js")).matchAll(/https?:\/\/([\w.-]+)/g)].map((m) => m[1]));
-  for (const h of hosts) assert.ok(["kslabs-apps.github.io", "github.com", "api.github.com", "www.linkedin.com"].includes(h), `unexpected host ${h}`);
-  const ldBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
-  const ldHosts = new Set([...ldBlocks.matchAll(/https?:\/\/([\w.-]+)/g)].map((m) => m[1]));
-  for (const h of ldHosts) assert.ok(["kslabs-apps.github.io", "github.com", "www.linkedin.com", "schema.org", "opensource.org"].includes(h), `unexpected JSON-LD host ${h}`);
-});
-
 test("the workflow publishes on a push to main (site paths), on app-released, and by hand, never on a timer", () => {
   const y = read(".github/workflows/pages.yml").split("\n").filter((l) => !/^\s*#/.test(l)).join("\n");
   const on = y.slice(y.indexOf("\non:") + 4, y.indexOf("\npermissions:"));
-  assert.match(on, /\n  push:\n    branches: \[main\]\n    paths: \["site\/\*\*", "\.github\/workflows\/pages\.yml", "\.github\/scripts\/collect-apps\.mjs", "\.github\/scripts\/render-static\.mjs"\]/);
+  assert.match(on, /\n  push:\n    branches: \[main\]\n    paths: \["site\/\*\*", "\.github\/workflows\/pages\.yml", "\.github\/scripts\/collect-apps\.mjs", "\.github\/scripts\/render-static\.mjs", "\.github\/scripts\/store-data\.mjs"\]/);
   assert.doesNotMatch(on, /schedule|cron/, "a release tells the page; there are no timed runs");
   assert.match(on, /\n  repository_dispatch:\n    types: \[app-released\]/);
   assert.match(on, /\n  workflow_dispatch:/);
   assert.doesNotMatch(on, /pull_request/);
+  // each deploy has its own ?v= on every generated page and in the scripts
+  assert.match(y, /run: grep -rlZ __VERSION__ site --include='\*\.html' --include='\*\.js' \| xargs -0 sed -i "s\/__VERSION__\/\$\{GITHUB_SHA::7\}-\$\{GITHUB_RUN_NUMBER\}\/g"/);
 });
 
-test("the top bar has two labelled dropdowns: Theme (System, Light, Dark) and Language (real languages only)", () => {
-  const html = read("site/index.html"), js = read("site/app.js");
-  const options = (id) => [...html.slice(html.indexOf(`<select id="${id}">`), html.indexOf("</select>", html.indexOf(`<select id="${id}">`))).matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(options("lang-select"), ["en", "hi"], "no 'same as system' language");
-  assert.deepEqual(options("theme-select"), ["system", "light", "dark"]);
-  assert.match(html, /<label for="lang-select" class="lang-label" data-t="nav.language">Language<\/label>/);
-  assert.match(html, /<label for="theme-select" class="lang-label" data-t="theme.label">Theme<\/label>/);
-  assert.doesNotMatch(html, /data-theme-choice|lang\.system/);
-  const en = json("site/lang/en.json"), hi = json("site/lang/hi.json");
-  assert.equal(hi["nav.language"], "भाषा");
-  assert.equal(hi["theme.label"], "थीम");
-  assert.deepEqual(["theme.system", "theme.light", "theme.dark"].map((k) => hi[k]), ["सिस्टम", "लाइट", "डार्क"]);
-  assert.deepEqual(["theme.system", "theme.light", "theme.dark"].map((k) => en[k]), ["System", "Light", "Dark"]);
-  assert.ok(!("lang.system" in en) && !("lang.system" in hi));
-  // First visit: the browser's language decides once, then the choice is remembered.
-  assert.match(js, /function savedLanguage\(\)[^]*?saveLanguage\(chosen\)/);
-});
-
-test("the store: Browse apps opens it, deep links work, search and filters exist, the app sheet is a dialog", () => {
-  const html = read("site/index.html"), js = read("site/app.js");
-  assert.match(html, /<a class="btn" href="#store"><span data-icon="store"><\/span><span data-t="hero.cta">Browse apps<\/span><\/a>/);
-  assert.match(html, /<input id="store-search" type="search"/);
-  assert.match(html, /id="pillar-filter"/);
-  assert.match(html, /id="platform-filter"/);
-  assert.match(html, /<dialog id="app-dialog"/);
-  assert.match(html, /id="home-apps"/, "the landing page shows the apps");
-  for (const route of ['id === "store"', 'id.startsWith("pillar-")', "openSheet(app)"]) assert.ok(js.includes(route), route);
-  assert.match(read("site/theme-init.js"), /classList\.add\("at-store"\)/, "a store link shows the store from the first paint");
-});
-
-test("KS Labs Play Store revamp: Browse toggle, direct section hashes, Available now filter, ownPlatform first, and fallback hero", () => {
-  const html = read("site/index.html"), js = read("site/app.js"), css = read("site/style.css");
-  const en = json("site/lang/en.json"), hi = json("site/lang/hi.json");
-
-  // Browse Apps toggle in sticky header + KS Labs Play Store branding
-  assert.match(html, /<a class="browse-toggle" id="browse-toggle" href="#store" role="switch" aria-checked="false">/);
-  assert.match(js, /getElementById\("browse-toggle"\)/);
-  assert.equal(en["store.title"], "KS Labs Play Store");
-  assert.equal(hi["store.title"], "KS Labs प्ले स्टोर");
-
-  // Hero fallback text and status/trust strip present before hydration
-  assert.match(html, /<p class="lead" data-t="hero\.lead">KS Labs makes fast, private, offline-first apps/);
-  assert.match(html, /<p class="hero-meta" id="hero-meta">5 released · 11 apps · Zero ads · Offline-first · MIT · SHA-256<\/p>/);
-  assert.match(js, /function drawHeroMeta\(\)/);
-
-  // Direct section hashes (#devtools, #media-home, #personal-privacy, #offline-games) and #pillar- alias + prevHash history restore
-  for (const id of PILLARS) assert.ok(read("site/apps.json").includes(`"id": "${id}"`), id);
-  assert.match(js, /state\.groups\.some\(\(g\) => g\.id === id\)/);
-  assert.match(js, /id\.startsWith\("pillar-"\)/);
-  assert.match(js, /location\.hash = targetHash/);
-  assert.match(js, /state\.prevHash/);
-  assert.match(js, /openedInSession/);
-  assert.match(js, /history\.back\(\)/);
-
-  // Available now toggle filter (state.filter.released)
-  assert.match(html, /id="available-filter"[^>]*data-filter="released"/);
-  assert.match(js, /released:\s*false/);
-  assert.match(js, /if \(released && statusOf\(app\) === "coming-soon"\) return false;/);
-  assert.match(js, /group === "released"/);
-
-  // ownPlatform() sorted first in versionPills + orderedPlatforms
-  assert.match(js, /function orderedPlatforms\(app\)/);
-  assert.match(js, /orderedPlatforms\(app\)\.map/);
-
-  // New EN/HI keys present and non-empty
-  for (const key of ["hero.meta", "pillars.summary", "store.groupAvailable", "store.title", "fresh.all"]) {
-    assert.ok(typeof en[key] === "string" && en[key].trim().length > 0, `en: ${key}`);
-    assert.ok(typeof hi[key] === "string" && hi[key].trim().length > 0, `hi: ${key}`);
-  }
-
-  // Visual CSS fixes: select double-arrow suppression, balanced home grid, card grid align-items, sheet bottom padding
-  assert.match(css, /\.lang-select select::-ms-expand\s*\{\s*display:\s*none;\s*\}/);
-  assert.match(css, /::picker-icon\s*\{\s*display:\s*none;\s*\}/);
-  assert.match(css, /\.home-grid\s*\{[^}]*minmax\(min\(100%, 17\.5rem\), 1fr\)/);
-  assert.match(css, /\.grid\s*\{[^}]*align-items:\s*start;/);
-  assert.match(css, /\.sheet-body\s*\{[^}]*padding:\s*var\(--space-5\)\s+var\(--space-5\)\s+var\(--space-7\)/);
-});
-
-// ---- collect-apps.mjs and render-static.mjs ----------------------------------------------------------------------------------
+// ---- collect-apps.mjs ----------------------------------------------------------------------------------
 test("a card that does not mention platformStatus keeps the entry's Beta label; saying so ends it", () => {
   const old = entry("agni-forge", { platformStatus: { windows: "beta" } });
   const card = { id: "agni-forge", name: "Agni Forge", platforms: ["macos", "windows"], repo: "kslabs-apps/agni-forge" };
@@ -202,60 +86,6 @@ test("a card that does not mention platformStatus keeps the entry's Beta label; 
   assert.deepEqual(mergeCard(old, { ...card, platformStatus: { windows: "released" } }).platformStatus, { windows: "released" });
   assert.equal("platformStatus" in mergeCard(entry("a"), card), false);
   assert.equal(mergeCard(undefined, card).name, "Agni Forge");
-});
-
-test("the static list names each platform's own Beta label", () => {
-  const app = entry("a", { platformStatus: { windows: "beta" } });
-  assert.equal(platformList(app), "macOS, Windows (Beta)");
-  assert.equal(platformLabel(app, "macos"), "macOS");
-  assert.equal(platformList(entry("d", { status: "beta", platformStatus: { windows: "beta" } })), "macOS, Windows");
-  assert.equal(platformList(entry("e", { platforms: ["google-tv", "chrome"] })), "Google TV, Chrome extension");
-});
-
-test("no release means no download link: coming soon and planned apps link their source or the organization only", () => {
-  const soon = appLinks(entry("a", { status: "coming-soon" }));
-  assert.match(soon, /No release yet/);
-  assert.match(soon, /href="https:\/\/github\.com\/kslabs-apps\/a"/);
-  assert.doesNotMatch(soon, /releases|Download/);
-  const planned = appLinks(entry("b", { status: "coming-soon", planned: true }));
-  assert.doesNotMatch(planned, /releases|Download|kslabs-apps\/b/);
-  assert.match(planned, /In development/);
-  assert.match(appLinks(entry("c")), /href="https:\/\/github\.com\/kslabs-apps\/c\/releases">Download c</);
-});
-
-test("render-static writes labels, no dead download link, JSON-LD with GitHub and LinkedIn only, and no twitter:site or twitter:creator", () => {
-  const dir = mkdtempSync(join(tmpdir(), "kslabs-site-test-"));
-  try {
-    mkdirSync(join(dir, "lang"));
-    writeFileSync(join(dir, "apps.json"), JSON.stringify({
-      groups: [{ id: "devtools", title: { en: "DevTools", hi: "d" } }],
-      apps: [entry("agni-forge", { name: "Agni Forge", platformStatus: { windows: "beta" } }), entry("potli-zip", { name: "Potli Zip", status: "coming-soon" }),
-        entry("karya-code", { name: "Karya Code", status: "coming-soon", planned: true })],
-    }));
-    writeFileSync(join(dir, "lang/en.json"), "{}");
-    writeFileSync(join(dir, "index.html"), readFileSync(new URL("../site/index.html", import.meta.url), "utf8"));
-    const res = spawnSync(process.execPath, [RENDER, dir], { encoding: "utf8" });
-    assert.equal(res.status, 0, res.stderr);
-    const html = readFileSync(join(dir, "index.html"), "utf8");
-    assert.match(html, /<h4><a href="https:\/\/kslabs-apps\.github\.io\/agni-forge\/">Agni Forge<\/a><\/h4>[^]*?Platforms: macOS, Windows \(Beta\)\. Released\./);
-    assert.match(html, /<a href="https:\/\/github\.com\/kslabs-apps\/agni-forge\/releases">Download Agni Forge<\/a>/);
-    assert.match(html, /<h4><a href="https:\/\/kslabs-apps\.github\.io\/potli-zip\/">Potli Zip<\/a><\/h4>[^]*?Coming soon\.[^]*?No release yet/);
-    assert.doesNotMatch(html, /potli-zip\/releases|Download Potli Zip|karya-code\/releases/);
-    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
-    const org = ld["@graph"].find((n) => n["@type"] === "Organization");
-    assert.deepEqual(org.sameAs, ["https://github.com/kslabs-apps", "https://www.linkedin.com/in/ks-kumarsumit/"]);
-    assert.equal(org.founder.url, "https://github.com/kumasumit");
-    assert.deepEqual(org.founder.sameAs, ["https://github.com/kumasumit", "https://www.linkedin.com/in/ks-kumarsumit/"]);
-    const sw = ld["@graph"].find((n) => n["@type"] === "ItemList").itemListElement.map((i) => i.item);
-    assert.ok(sw.find((a) => a.name === "Agni Forge").downloadUrl);
-    assert.equal(sw.find((a) => a.name === "Potli Zip").downloadUrl, undefined);
-    assert.equal(sw.find((a) => a.name === "Karya Code").downloadUrl, undefined);
-    assert.match(html, /<link rel="canonical" href="https:\/\/kslabs-apps\.github\.io\/">/);
-    assert.match(html, /<meta property="og:image" content="https:\/\/kslabs-apps\.github\.io\/icons\/og-card\.png">/);
-    assert.doesNotMatch(html, /twitter:(?:site|creator)/i);
-    assert.match(readFileSync(join(dir, "robots.txt"), "utf8"), /^User-agent: \*\nAllow: \/\n\nSitemap: https:\/\/kslabs-apps\.github\.io\/sitemap\.xml\n$/);
-    assert.match(readFileSync(join(dir, "sitemap.xml"), "utf8"), /<loc>https:\/\/kslabs-apps\.github\.io\/<\/loc>/);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 /** A stub of the GitHub API: one organization's repositories, each with an optional card and releases. */
@@ -409,32 +239,6 @@ test("collect-apps: a new repository with a card joins the store with its builds
     assert.equal(apps["kiran-beam"].builds, undefined);
     assert.ok(data.updated, "a changed list carries the time it changed");
   } finally { api.close(); rmSync(dir, { recursive: true, force: true }); }
-});
-
-test("render-static lists released apps first, with each platform's exact download, release notes and SHA256SUMS", () => {
-  const dir = mkdtempSync(join(tmpdir(), "kslabs-render-store-"));
-  try {
-    mkdirSync(join(dir, "lang"));
-    const builds = { android: { version: "1.17.1", tag: "v1.17.1", url: "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/j.apk",
-      notes: "https://github.com/kslabs-apps/jaiplayer/releases/tag/v1.17.1", sums: "https://github.com/kslabs-apps/jaiplayer/releases/download/v1.17.1/SHA256SUMS" } };
-    writeFileSync(join(dir, "apps.json"), JSON.stringify({
-      groups: [{ id: "media-home", title: { en: "Google TV and media", hi: "m" } }],
-      apps: [entry("kiran-beam", { name: "Kiran Beam", group: "media-home", status: "coming-soon" }), entry("jaiplayer", { name: "JaiPlayer", group: "media-home", platforms: ["android"], builds })],
-    }));
-    writeFileSync(join(dir, "lang/en.json"), "{}");
-    writeFileSync(join(dir, "index.html"), read("site/index.html"));
-    const res = spawnSync(process.execPath, [RENDER, dir], { encoding: "utf8" });
-    assert.equal(res.status, 0, res.stderr);
-    const html = readFileSync(join(dir, "index.html"), "utf8");
-    assert.ok(html.indexOf(">JaiPlayer</a></h4>") < html.indexOf(">Kiran Beam</a></h4>"), "released first");
-    assert.match(html, /<a href="https:\/\/github\.com\/kslabs-apps\/jaiplayer\/releases\/download\/v1\.17\.1\/j\.apk">Download JaiPlayer 1\.17\.1 for Android<\/a>/);
-    assert.match(html, />Release notes<\/a>[^]*?>SHA256SUMS<\/a>/);
-    assert.match(html, /Version 1\.17\.1\. Google TV and media\./);
-    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
-    const jai = ld["@graph"].find((n) => n["@type"] === "ItemList").itemListElement.map((i) => i.item).find((a) => a.name === "JaiPlayer");
-    assert.equal(jai.softwareVersion, "1.17.1");
-    assert.deepEqual(jai.downloadUrl, [builds.android.url]);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test("summarizeReleases skips withdrawn releases for builds while keeping them marked in history", () => {

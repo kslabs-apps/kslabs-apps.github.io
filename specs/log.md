@@ -1,3 +1,7 @@
+# 2027-01-02
+
+* **Update**: [Landing page](landing-page.md): the KS Labs home page is rebuilt with the store inside: plain HTML pages in English and Hindi for every device, app and the install help, written at each deploy by `render-static.mjs` from `updates.json` and `store-data.mjs`; `updates.json` has each file's size and the Chrome extension apart; the apps' design tokens moved from `site/theme.css` to `specs/design-tokens.css`; new checks `scripts/store-pages.test.mjs` and `scripts/site-browser-check.mjs`.
+
 # 2026-12-27
 
 * **Update**: the KS Labs page: "Installing" has separate notes for Windows and for the first start on a Mac (three steps, why macOS asks, updates from inside the app), in English and Hindi, also in each app's details.

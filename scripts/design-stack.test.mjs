@@ -26,10 +26,10 @@ test("DESIGN.md is compact, offline, linked from AGENTS.md, and covers every too
   assert.match(read("AGENTS.md"), /\[DESIGN\.md\]\(DESIGN\.md\)/);
   for (const word of ["shadcn/ui", "gpui-component", "Material 3", "Devanagari", "light-dark(", "960 x 540", "Offline", "pre-release"]) assert.ok(d.includes(word) || d.toLowerCase().includes(word.toLowerCase()), `DESIGN.md mentions ${word}`);
   assert.doesNotMatch(d, /fonts\.googleapis|fonts\.gstatic|cdn\.|unpkg|jsdelivr/i);
-  // the token values come from site/theme.css, not from memory
-  const theme = read("site/theme.css");
+  // the token values come from specs/design-tokens.css, not from memory
+  const theme = read("specs/design-tokens.css");
   for (const hex of ["#f4f7fb", "#0b0f17", "#ffffff", "#131a26", "#0f766e", "#2dd4bf", "#0f172a", "#f1f5f9"]) {
-    assert.ok(d.includes(hex) && theme.includes(hex), `${hex} is in DESIGN.md and site/theme.css`);
+    assert.ok(d.includes(hex) && theme.includes(hex), `${hex} is in DESIGN.md and specs/design-tokens.css`);
   }
 });
 

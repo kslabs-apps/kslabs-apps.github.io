@@ -72,8 +72,8 @@ test("updates.json: app -> part -> platform with version, tag, asset and the dig
   assert.match(updates.generated, /^\d{4}-\d\d-\d\dT/);
   const j = updates.apps.jaiplayer;
   assert.deepEqual(Object.keys(j), ["app", "summary", "notesUrl"]);
-  assert.deepEqual(j.app.android, { version: "1.17.1", tag: "v1.17.1", asset: "ks-jaiplayer-v1.17.1.apk", sha256: HEX("b") });
-  assert.deepEqual(j.app["google-tv"], { version: "1.17.1", tag: "v1.17.1", asset: "ks-jaiplayer-v1.17.1-google-tv.apk" });
+  assert.deepEqual(j.app.android, { version: "1.17.1", tag: "v1.17.1", asset: "ks-jaiplayer-v1.17.1.apk", size: 1000, sha256: HEX("b") });
+  assert.deepEqual(j.app["google-tv"], { version: "1.17.1", tag: "v1.17.1", asset: "ks-jaiplayer-v1.17.1-google-tv.apk", size: 1000 });
   assert.equal(j.app.windows.asset, "ks-jaiplayer-v1.17.1-windows-x64.msi");
   assert.equal(j.app.macos.sha256, HEX("a"));
   assert.deepEqual(j.summary, ["Sound: Dolby on 16 KB phones", "smaller window"]);
@@ -82,7 +82,7 @@ test("updates.json: app -> part -> platform with version, tag, asset and the dig
   assert.ok(!("digest" in apps.apps[0].builds.windows) && !("sha256" in apps.apps[0].builds.windows));
 });
 
-test("updates.json: no drafts, no pre-releases, no chrome; .exe beats .msi without changing apps.json's choice", async () => {
+test("updates.json: no drafts, no pre-releases, the Chrome extension apart from the platforms; .exe beats .msi without changing apps.json's choice", async () => {
   const { updates, apps } = await collect([{ name: "garuda-downloader", card: card("Garuda", ["macos", "windows", "chrome"]), releases: [
     release("garuda-downloader", "v0.8.0", ["ks-dm-v0.8.0-windows-x64-setup.exe"], { draft: true }),
     release("garuda-downloader", "v0.7.5", ["ks-dm-v0.7.5-windows-x64-setup.exe"], { prerelease: true }),
@@ -90,6 +90,8 @@ test("updates.json: no drafts, no pre-releases, no chrome; .exe beats .msi witho
   ] }]);
   const e = updates.apps["garuda-downloader"];
   assert.deepEqual(Object.keys(e.app), ["macos", "windows"], "no chrome");
+  // (the store shows the extension's version and size; no updater may take it for a platform)
+  assert.deepEqual(e.extension, { version: "0.7.0", tag: "v0.7.0", asset: "ks-dm-extension-v0.7.0.zip", size: 1000, sha256: HEX("a") });
   assert.equal(e.app.windows.version, "0.7.0", "neither the draft nor the pre-release");
   assert.equal(e.app.windows.asset, "ks-dm-v0.7.0-windows-x64-setup.exe");
   assert.equal(apps.apps[0].builds.windows.tag, "v0.7.5", "apps.json still follows its own rules");

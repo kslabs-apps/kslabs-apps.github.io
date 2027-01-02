@@ -1,16 +1,16 @@
 # KS-Suite design rules (`DESIGN.md`)
 
-One short page for every UI task (decision D54). Values are taken from the suite's own code: `site/theme.css` (the landing page, the only theme file in this repository), `ks-utility/specs/plan-theme.md` (theme mode), `ks-utility/specs/hindi-style.md` and `ks-tv-launcher/specs/design-system.md` (TV). Where an app has its own palette (`plan-theme.md`: "each app owns its colours"), the app wins; this file never recolours a shipped app.
+One short page for every UI task (decision D54). Values are taken from the suite's own code: `specs/design-tokens.css` (the only theme file in this repository), `ks-utility/specs/plan-theme.md` (theme mode), `ks-utility/specs/hindi-style.md` and `ks-tv-launcher/specs/design-system.md` (TV). Where an app has its own palette (`plan-theme.md`: "each app owns its colours"), the app wins; this file never recolours a shipped app.
 
 ## 1. Order of authority
 1. The owner's brief and `AGENTS.md`. 2. This file. 3. The app's own spec and theme code. 4. The skills in `skills/`: `frontend-design` (direction and craft), `ui-ux-pro-max` (offline accessibility and UX rules, palette table), `unslop` (pre-release pass). Skill text is advice and never overrides 1 to 3.
 
 ## 2. Offline, no tracking (suite rule, no exceptions)
 - No CDN, no Google Fonts, no remote icons, images, scripts or analytics, in the app, the web view, the site or a preview. Fonts are the system stack or are bundled in the app; icons are bundled.
-- Web font stack (from `site/theme.css`): `system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif`; mono: `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
+- Web font stack (from `specs/design-tokens.css`): `system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif`; mono: `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
 - No new npm, Cargo or Gradle dependency for design alone (minimalism ladder, `AGENTS.md` section 2).
 
-## 3. Tokens (names and values of `site/theme.css`; one ramp, three text roles, one accent)
+## 3. Tokens (names and values of `specs/design-tokens.css`; one ramp, three text roles, one accent)
 | Token | Light | Dark |
 |---|---|---|
 | bg | `#f4f7fb` | `#0b0f17` |

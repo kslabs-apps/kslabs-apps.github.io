@@ -20,9 +20,9 @@
 //    windows-v…, chrome-v…) both count; a platform tag gives builds for its own platform only.
 //    An app marked "planned" with no card has no repository yet: it keeps "coming-soon" and nothing is asked for it.
 // 4. updates.json (the in-app updater's manifest, D67 spec section 3) is written next to the file, from the same
-//    release data: app (repository name) -> part -> platform -> {version, tag, asset, sha256}, plus "summary" and
-//    "notesUrl" from the version's CHANGELOG.md section (read at the release's tag). Drafts, pre-releases and the
-//    chrome platform are left out. A repository whose releases cannot be read keeps its entry from the previous copy
+//    release data: app (repository name) -> part -> platform -> {version, tag, asset, size, sha256}, plus "summary"
+//    and "notesUrl" from the version's CHANGELOG.md section (read at the release's tag). "size" is in bytes. Drafts and
+//    pre-releases are left out. A Chrome extension is kept apart, as "extension", so no updater takes it for a platform. A repository whose releases cannot be read keeps its entry from the previous copy
 //    (the file itself, or KS_PREVIOUS_UPDATES, the live copy); without one the app is left out.
 // A failed GitHub call never empties the page: what cannot be read keeps its fallback.
 // No dependencies; needs Node 20+. Needs GITHUB_TOKEN or GH_TOKEN (D73): without one it stops before any request,
@@ -272,6 +272,7 @@ export function buildUpdates(list, app) {
   const partOf = PART_OF_FILE[repoName.toLowerCase()] || (() => "app");
   const parts = {};
   const skipped = [];
+  let extension = null; // the newest Chrome extension: for the site only, it has no in-app updater
   for (const r of releases) {
     const tag = String(r.tag_name || "");
     const only = tagPlatform(tag);
@@ -280,6 +281,10 @@ export function buildUpdates(list, app) {
       if (typeof a?.name !== "string" || typeof a.browser_download_url !== "string") continue;
       if (!a.browser_download_url.startsWith("https://github.com/") || !(a.size > 0)) continue;
       const platform = platformOfAsset(a.name, repoName.toLowerCase(), app.platforms || []);
+      if (platform === "chrome" && !extension && (!only || only === "chrome") && versionOf(tag)[0] >= 0 && isSafeSegment(tag) && isSafeSegment(a.name)) {
+        const sha256 = sha256Of(a.digest);
+        extension = { version: plainVersion(tag), tag, asset: a.name, size: a.size, ...(sha256 ? { sha256 } : {}) };
+      }
       if (!platform || platform === "chrome" || !UPDATE_PLATFORMS.includes(platform) || (only && platform !== only)) continue;
       if (app.platforms?.length && !app.platforms.includes(platform)) continue;
       const key = `${partOf(a.name)}\0${platform}`;
@@ -292,10 +297,10 @@ export function buildUpdates(list, app) {
       if (!isSafeSegment(tag) || !isSafeSegment(a.name)) { skipped.push(`${repoName}: tag "${tag}" or file "${a.name}" is not one safe path segment`); continue; }
       const notesUrl = typeof r.html_url === "string" && r.html_url.startsWith("https://github.com/") ? r.html_url : `https://github.com/${app.repo}/releases/tag/${encodeURIComponent(tag)}`;
       const sha256 = sha256Of(a.digest);
-      (parts[part] ||= {})[platform] = { version: plainVersion(tag), tag, asset: a.name, ...(sha256 ? { sha256 } : {}), notesUrl };
+      (parts[part] ||= {})[platform] = { version: plainVersion(tag), tag, asset: a.name, size: a.size, ...(sha256 ? { sha256 } : {}), notesUrl };
     }
   }
-  return { parts, skipped };
+  return { parts, skipped, extension };
 }
 
 const PLATFORM_WORD = { android: /android/i, "google-tv": /google-?tv|\btv\b/i, macos: /\bmac(?:os)?\b/i, windows: /\bwindows\b/i };
@@ -476,12 +481,12 @@ async function main() {
       const list = await listReleases(app.repo);
       const { published, builds, history } = summarizeReleases(list, app);
       try {
-        const { parts, skipped } = buildUpdates(list, app);
+        const { parts, skipped, extension } = buildUpdates(list, app);
         for (const msg of skipped) warn(`updates.json: left out ${msg}`);
         const texts = new Map();
         for (const e of Object.values(parts).flatMap((p) => Object.values(p))) if (!texts.has(e.tag)) texts.set(e.tag, await changelogOf(app, e.tag));
         const entry = shapeUpdateEntry(parts, (e) => summaryOf(changelogSection(texts.get(e.tag), e.version, tagPlatform(e.tag))));
-        if (entry) updates[repoName] = entry;
+        if (entry) updates[repoName] = extension ? { ...entry, extension } : entry;
       } catch (err) {
         warn(`updates.json: could not build ${repoName}'s entry: ${err.message}`);
         if (previous?.apps?.[repoName]) updates[repoName] = previous.apps[repoName];
