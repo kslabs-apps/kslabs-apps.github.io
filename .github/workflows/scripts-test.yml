@@ -47,7 +47,7 @@ jobs:
       - name: PowerShell 7 is present
         run: pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
       - name: Run all script tests
-        run: node --test scripts/*.test.mjs
+        run: node --test scripts/*.test.mjs scripts/test/*.test.mjs
 
   # D62: routine pushes and pull requests use no Mac runner. Start this job by hand (workflow_dispatch) when the
   # installer, its test or this workflow changed; the local Mac gate covers the rest. Nothing waits on it: the

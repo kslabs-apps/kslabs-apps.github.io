@@ -1,18 +1,16 @@
 // node --test scripts/site.test.mjs
-// The landing page's app list: collect-apps.mjs (against a local stub of the GitHub API) and render-static.mjs.
+// The store's app list: collect-apps.mjs (against a local stub of the GitHub API).
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { mergeCard } from "../.github/scripts/collect-apps.mjs";
-import { platformLabel, platformList } from "../.github/scripts/render-static.mjs";
 
 const COLLECT = fileURLToPath(new URL("../.github/scripts/collect-apps.mjs", import.meta.url));
-const RENDER = fileURLToPath(new URL("../.github/scripts/render-static.mjs", import.meta.url));
 
 const entry = (id, extra = {}) => ({ id, name: id, group: "desktop", icon: "x", platforms: ["macos", "windows"], tagline: { en: "t", hi: "t" }, repo: `kumasumit/${id}`, status: "released", ...extra });
 
@@ -28,36 +26,6 @@ test("a card that does not mention platformStatus keeps the entry's Beta label; 
   assert.equal("platformStatus" in mergeCard(entry("a"), card), false); // nothing to keep
   assert.notEqual(mergeCard(old, card).platformStatus, old.platformStatus); // a copy
   assert.equal(mergeCard(undefined, card).name, "KS ZipExtractor");
-});
-
-// issue: AST-006
-test("the static list names each platform's own Beta label", () => {
-  const app = entry("a", { platformStatus: { windows: "beta" } });
-  assert.equal(platformList(app), "macOS, Windows (Beta)");
-  assert.equal(platformLabel(app, "macos"), "macOS");
-  assert.equal(platformList(entry("b", { platformStatus: { windows: "released" } })), "macOS, Windows");
-  assert.equal(platformList(entry("c")), "macOS, Windows");
-  assert.equal(platformList(entry("d", { status: "beta", platformStatus: { windows: "beta" } })), "macOS, Windows"); // the app itself is Beta
-  assert.equal(platformList(entry("e", { platforms: ["google-tv", "chrome"] })), "Google TV, Chrome extension");
-});
-
-// issue: AST-006
-test("render-static writes the per-platform labels into the page", () => {
-  const dir = mkdtempSync(join(tmpdir(), "ks-site-test-"));
-  try {
-    mkdirSync(join(dir, "lang"));
-    writeFileSync(join(dir, "apps.json"), JSON.stringify({
-      groups: [{ id: "desktop", title: { en: "Desktop", hi: "d" } }],
-      apps: [entry("ks-zip", { name: "KS Zip", platformStatus: { windows: "beta" } }), entry("ks-done", { name: "KS Done" })],
-    }));
-    writeFileSync(join(dir, "lang/en.json"), "{}");
-    writeFileSync(join(dir, "index.html"), "<html><head></head><body><!-- static-apps:start --><!-- static-apps:end --><!-- json-ld:start --><!-- json-ld:end --></body></html>");
-    const res = spawnSync(process.execPath, [RENDER, dir], { encoding: "utf8" });
-    assert.equal(res.status, 0, res.stderr);
-    const html = readFileSync(join(dir, "index.html"), "utf8");
-    assert.match(html, /<h4><a href="https:\/\/kslabs-apps\.github\.io\/ks-zip\/">KS Zip<\/a><\/h4>[^]*?Platforms: macOS, Windows \(Beta\)\. Released\./);
-    assert.match(html, /<h4><a href="https:\/\/kslabs-apps\.github\.io\/ks-done\/">KS Done<\/a><\/h4>[^]*?Platforms: macOS, Windows\. Released\./);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 /** A stub of the GitHub API: one owner's repositories, each with an optional card and releases. */
@@ -120,16 +88,3 @@ test("collect-apps keeps a platform's Beta label when the app's card omits it, a
   } finally { api.close(); rmSync(dir, { recursive: true, force: true }); }
 });
 
-// D60: the page links GitHub and LinkedIn only, never an X/Twitter profile or handle.
-test("the page links the LinkedIn profile with a translated label and no X/Twitter profile", () => {
-  const site = (file) => readFileSync(new URL(`../site/${file}`, import.meta.url), "utf8");
-  const html = site("index.html");
-  const link = html.match(/<a [^>]*linkedin\.com[^>]*>/)?.[0] ?? "";
-  assert.match(link, /href="https:\/\/www\.linkedin\.com\/in\/ks-kumarsumit\/"/);
-  assert.match(link, /data-icon="linkedin"/);
-  const key = link.match(/data-t-label="([^"]+)"/)?.[1];
-  for (const lang of ["en", "hi"]) assert.ok(JSON.parse(site(`lang/${lang}.json`))[key], `${lang}: ${key}`);
-  for (const file of ["index.html", "app.js", "apps.json"]) {
-    assert.doesNotMatch(site(file), /(?:\/\/|www\.)(?:x|twitter)\.com|twitter:(?:site|creator)/i, file);
-  }
-});

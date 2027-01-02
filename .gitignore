@@ -72,6 +72,11 @@ graphify-out/
 # Generated at deploy by .github/scripts/render-static.mjs
 /site/sitemap.xml
 /site/robots.txt
+/site/llms.txt
+/site/index.html
+/site/404.html
+/site/*/index.html
+/site/hi/
 # site/updates.json (the in-app updaters' manifest) is generated at deploy by .github/scripts/collect-apps.mjs
 # and committed by pages.yml's commit-manifest job (D73), so it is not ignored.
 

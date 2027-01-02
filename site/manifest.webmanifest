@@ -1,16 +1,16 @@
 {
   "name": "KS Labs Apps",
   "short_name": "KS Labs",
-  "description": "Free, open-source, offline-first, ad-free apps for Android, Google TV, macOS, and Windows.",
+  "description": "Free apps without ads for your phone, Google TV, Windows PC and Mac.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f4f7fb",
-  "theme_color": "#0d9488",
+  "background_color": "#0d5a52",
+  "theme_color": "#0d5a52",
   "lang": "en",
   "icons": [
     {
-      "src": "icons/kslabs.svg",
+      "src": "/icons/kslabs.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

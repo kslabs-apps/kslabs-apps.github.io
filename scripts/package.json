@@ -3,6 +3,9 @@
   "private": true,
   "description": "Local tools for KS-Suite's central docs. Not shipped.",
   "type": "module",
+  "scripts": {
+    "test": "cd .. && node --test scripts/*.test.mjs scripts/test/*.test.mjs"
+  },
   "devDependencies": {
     "@mermaid-js/mermaid-cli": "12.2.0"
   }
