@@ -37,6 +37,8 @@ export const DEFAULT_LOCK_SCRIPT = join(SCRIPT_DIR, "ks-lock.sh");
 export const FAULT_JOURNAL_FILE = "fault-journal.jsonl";
 export const USER_NOTES_FILE = "user-notes.jsonl";
 export const LOCK_BUSY_EXIT_CODE = 75;
+const NO_LEDGER_MARKER = "<<<NO_LEDGER_ACCESSIBLE>>>";
+const INACCESSIBLE_PATTERN = /permission denied|not debuggable|run-as:|no such file|inaccessible|operation not permitted/i;
 
 const P0_LEVELS = new Set(["p0", "critical", "blocker"]);
 const P0_KINDS = new Set(["crash", "data-integrity", "data_integrity", "security", "p0"]);
@@ -309,6 +311,118 @@ export function isSafeAdbRemoteDir(remoteDir) {
   return !remoteDir.split("/").some((seg) => seg === "..");
 }
 
+function parseExportRecords(rawText) {
+  const trimmed = rawText.trim();
+  const faults = [];
+  const notes = [];
+  let malformedLines = 0;
+  if (!trimmed) return { faults, notes, malformedLines };
+
+  const classifyEntry = (entry) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      malformedLines += 1;
+      return;
+    }
+    const ledgerHint = String(entry.ledger ?? entry.file ?? "").toLowerCase();
+    const looksLikeNote =
+      ledgerHint === USER_NOTES_FILE ||
+      ledgerHint === "user-notes" ||
+      entry.text !== undefined ||
+      entry.note !== undefined ||
+      entry.message !== undefined ||
+      entry.summary !== undefined ||
+      entry.id !== undefined;
+    const looksLikeFault =
+      ledgerHint === FAULT_JOURNAL_FILE ||
+      ledgerHint === "fault-journal" ||
+      entry.eventCode !== undefined ||
+      entry.code !== undefined ||
+      entry.event !== undefined;
+    if (looksLikeNote) notes.push(entry);
+    else if (looksLikeFault) faults.push(entry);
+    else notes.push(entry);
+  };
+
+  const ingestArray = (arr, target) => {
+    for (const item of arr) {
+      if (item && typeof item === "object" && !Array.isArray(item)) target.push(item);
+      else malformedLines += 1;
+    }
+  };
+
+  // Support SAF JSON bundles (object with known bundle keys or JSON array).
+  if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+    let parsedJson = null;
+    try {
+      parsedJson = JSON.parse(trimmed);
+    } catch {
+      parsedJson = null;
+    }
+    if (Array.isArray(parsedJson)) {
+      for (const item of parsedJson) classifyEntry(item);
+      return { faults, notes, malformedLines };
+    }
+    if (parsedJson && typeof parsedJson === "object") {
+      const bundleKeys = ["faults", "faultJournal", "fault_journal", "notes", "userNotes", "user_notes", "entries", "files"];
+      if (bundleKeys.some((k) => k in parsedJson)) {
+        for (const k of ["faults", "faultJournal", "fault_journal"]) {
+          if (Array.isArray(parsedJson[k])) ingestArray(parsedJson[k], faults);
+        }
+        for (const k of ["notes", "userNotes", "user_notes"]) {
+          if (Array.isArray(parsedJson[k])) ingestArray(parsedJson[k], notes);
+        }
+        if (Array.isArray(parsedJson.entries)) {
+          for (const item of parsedJson.entries) classifyEntry(item);
+        }
+        if (parsedJson.files && typeof parsedJson.files === "object" && !Array.isArray(parsedJson.files)) {
+          for (const [name, content] of Object.entries(parsedJson.files)) {
+            const target = name.includes("fault") ? faults : name.includes("note") ? notes : null;
+            if (typeof content === "string") {
+              const p = parseJsonl(content);
+              malformedLines += p.malformedLines;
+              for (const rec of p.records) {
+                if (target) target.push(rec.data);
+                else classifyEntry(rec.data);
+              }
+            } else if (Array.isArray(content)) {
+              for (const item of content) {
+                if (target) ingestArray([item], target);
+                else classifyEntry(item);
+              }
+            }
+          }
+        }
+        return { faults, notes, malformedLines };
+      }
+    }
+  }
+
+  // Fallback: JSONL export (single-line or multi-line).
+  const parsed = parseJsonl(rawText);
+  malformedLines += parsed.malformedLines;
+  for (const rec of parsed.records) classifyEntry(rec.data);
+  return { faults, notes, malformedLines };
+}
+
+function readImportExportFile(filePath, allowedRoot) {
+  const absFile = resolve(filePath);
+  const root = allowedRoot ?? dirname(absFile);
+  const safePath = assertContainedNoSymlink(root, filePath, { mustExist: true });
+  const st = lstatSync(safePath);
+  if (!st.isFile()) {
+    throw new PathSecurityError(`Import export path is not a regular file: ${safePath}`);
+  }
+  const rawText = readFileSync(safePath, "utf8");
+  const { faults, notes, malformedLines } = parseExportRecords(rawText);
+  return {
+    source: `export:${safePath}`,
+    status: "ok",
+    faults,
+    notes,
+    malformedLines,
+  };
+}
+
 function readAdbLedger({ adbSerial, lockName, lockScript, adbRemoteDir, execFn }) {
   const safeLockName = (lockName || (adbSerial ? `adb-${adbSerial}` : "pixel")).replace(/[^A-Za-z0-9_.-]/g, "_");
   const remoteDir = adbRemoteDir || "/sdcard/Android/data/com.ks/files/ledger";
@@ -325,7 +439,17 @@ function readAdbLedger({ adbSerial, lockName, lockScript, adbRemoteDir, execFn }
   if (adbSerial) adbArgs.push("-s", adbSerial);
   adbArgs.push(
     "shell",
-    `for f in ${FAULT_JOURNAL_FILE} ${USER_NOTES_FILE}; do if [ -f "${remoteDir}/$f" ]; then echo "<<<$f>>>"; cat "${remoteDir}/$f"; fi; done`,
+    [
+      `if [ ! -d "${remoteDir}" ]; then echo "${NO_LEDGER_MARKER}missing";`,
+      `elif [ ! -r "${remoteDir}" ] || [ ! -x "${remoteDir}" ]; then echo "${NO_LEDGER_MARKER}inaccessible";`,
+      `else found=0;`,
+      `for f in ${FAULT_JOURNAL_FILE} ${USER_NOTES_FILE}; do`,
+      `if [ -f "${remoteDir}/$f" ]; then`,
+      `if [ -r "${remoteDir}/$f" ]; then echo "<<<$f>>>"; cat "${remoteDir}/$f" && found=1 || echo "${NO_LEDGER_MARKER}read-failed:$f";`,
+      `else echo "${NO_LEDGER_MARKER}permission-denied:$f"; fi;`,
+      `fi; done;`,
+      `if [ "$found" -eq 0 ]; then echo "${NO_LEDGER_MARKER}no-ledger-files"; fi; fi`,
+    ].join(" "),
   );
 
   const res = execFn(lockScript, ["--device", safeLockName, "--nonblock", "--", "adb", ...adbArgs]);
@@ -347,21 +471,46 @@ function readAdbLedger({ adbSerial, lockName, lockScript, adbRemoteDir, execFn }
       notesText: "",
     };
   }
+
+  const out = String(res.stdout ?? "");
+  const err = String(res.stderr ?? "").trim();
+  const markerIdx = out.indexOf(NO_LEDGER_MARKER);
+  const markerReason =
+    markerIdx !== -1 ? out.slice(markerIdx + NO_LEDGER_MARKER.length).split(/\r?\n/, 1)[0].trim() : "";
+
   if (res.status !== 0) {
+    if (markerIdx !== -1 || INACCESSIBLE_PATTERN.test(err) || INACCESSIBLE_PATTERN.test(out)) {
+      return {
+        source: `adb:${safeLockName}`,
+        status: "no-ledger-accessible",
+        reason: markerReason || err || `Android ledger inaccessible (exit ${res.status})`,
+        faultText: "",
+        notesText: "",
+      };
+    }
     return {
       source: `adb:${safeLockName}`,
       status: "skipped-offline",
-      reason: (res.stderr || "").trim() || `exit ${res.status}`,
+      reason: err || `exit ${res.status}`,
       faultText: "",
       notesText: "",
     };
   }
 
-  const out = String(res.stdout ?? "");
   const faultTag = `<<<${FAULT_JOURNAL_FILE}>>>`;
   const notesTag = `<<<${USER_NOTES_FILE}>>>`;
   const faultIdx = out.indexOf(faultTag);
   const notesIdx = out.indexOf(notesTag);
+
+  if (markerIdx !== -1 || (faultIdx === -1 && notesIdx === -1)) {
+    return {
+      source: `adb:${safeLockName}`,
+      status: "no-ledger-accessible",
+      reason: markerReason || err || `No accessible ledger at ${remoteDir} (use app SAF export + --import-export)`,
+      faultText: "",
+      notesText: "",
+    };
+  }
 
   let faultText = "";
   let notesText = "";
@@ -445,6 +594,8 @@ export function harvestLedgers(options = {}) {
   const {
     localDirs = [],
     allowedLocalRoots = [],
+    importExports = [],
+    allowedImportRoots = [],
     winHost = null,
     winLedgerDir = null,
     adb = false,
@@ -581,6 +732,35 @@ export function harvestLedgers(options = {}) {
     }
   }
 
+  // 4. Optional SAF-exported ledger files (JSONL or JSON bundle), read-only with strict symlink rejection.
+  for (let i = 0; i < importExports.length; i++) {
+    const exportPath = importExports[i];
+    const allowedRoot = allowedImportRoots[i];
+    const result = readImportExportFile(exportPath, allowedRoot);
+    sources.push({ source: result.source, status: result.status });
+    malformedLines += result.malformedLines;
+
+    for (const fault of result.faults) {
+      const code = String(fault.eventCode ?? fault.code ?? fault.event ?? "unknown");
+      faultSummary[code] = (faultSummary[code] ?? 0) + Number(fault.count ?? 1);
+      if (isP0Entry(fault)) {
+        p0.push({ source: result.source, file: FAULT_JOURNAL_FILE, ...fault });
+      }
+    }
+    for (const note of result.notes) {
+      if (String(note.status ?? "open").toLowerCase() !== "open") {
+        skippedAlreadyHarvested += 1;
+        continue;
+      }
+      const key = stableNoteKey(note);
+      if (seenNoteKeys.has(key)) continue;
+      seenNoteKeys.add(key);
+      const item = { source: result.source, file: USER_NOTES_FILE, ...note };
+      if (isP0Entry(note)) p0.push(item);
+      else routine.push(item);
+    }
+  }
+
   const allToWrite = [...p0, ...routine];
   let writtenIssues = 0;
   let harvestedNotes = 0;
@@ -640,6 +820,8 @@ export function parseArgs(argv) {
   const opts = {
     localDirs: [],
     allowedLocalRoots: [],
+    importExports: [],
+    allowedImportRoots: [],
     winHost: null,
     winLedgerDir: null,
     adb: false,
@@ -663,6 +845,10 @@ export function parseArgs(argv) {
       const val = argv[++i];
       if (!val) throw new Error("--allowed-root requires a path");
       opts.allowedLocalRoots.push(val);
+    } else if (arg === "--import-export") {
+      const val = argv[++i];
+      if (!val) throw new Error("--import-export requires a path");
+      opts.importExports.push(val);
     } else if (arg === "--win-host") {
       const val = argv[++i];
       if (!val) throw new Error("--win-host requires a host");
@@ -714,6 +900,7 @@ function usage() {
     "",
     "  --local-dir <dir>       Read fault-journal.jsonl / user-notes.jsonl (repeatable)",
     "  --allowed-root <dir>    Enforce containment root for corresponding --local-dir",
+    "  --import-export <file>  Import SAF-exported JSONL or JSON ledger bundle (repeatable, read-only)",
     "  --win-host <host>       Optional Windows SSH host (gracefully skipped if offline)",
     "  --win-ledger-dir <dir>  Remote Windows ledger directory path",
     "  --adb                   Pull via scripts/ks-lock.sh --nonblock -- adb",

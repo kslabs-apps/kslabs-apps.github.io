@@ -400,3 +400,221 @@ test("D80 command safety: win-host expands $env:LOCALAPPDATA and adbRemoteDir re
   assert.equal(badAdbReport.sources[0].status, "skipped-error");
   assert.equal(calls.length, 0);
 });
+
+test("D80 A7: adb reports no-ledger-accessible for missing/inaccessible release ledger (never ok)", () => {
+  const cases = [
+    {
+      name: "empty stdout with status 0",
+      res: { status: 0, stdout: "", stderr: "" },
+    },
+    {
+      name: "explicit missing directory marker",
+      res: { status: 0, stdout: "<<<NO_LEDGER_ACCESSIBLE>>>missing\n", stderr: "" },
+    },
+    {
+      name: "explicit permission denied marker",
+      res: { status: 0, stdout: "<<<NO_LEDGER_ACCESSIBLE>>>permission-denied\n", stderr: "" },
+    },
+    {
+      name: "run-as denied on release build (status 0)",
+      res: { status: 0, stdout: "", stderr: "run-as: package not debuggable: com.ks.khata" },
+    },
+    {
+      name: "cat permission denied (status 1)",
+      res: { status: 1, stdout: "", stderr: "cat: /sdcard/Android/data/com.ks/files/ledger/fault-journal.jsonl: Permission denied" },
+    },
+    {
+      name: "missing dir (status 1)",
+      res: { status: 1, stdout: "", stderr: "ls: /sdcard/Android/data/com.ks/files/ledger: No such file or directory" },
+    },
+  ];
+
+  for (const tc of cases) {
+    const report = harvestLedgers({
+      adb: true,
+      adbSerial: "PIXEL123",
+      execFn: () => tc.res,
+    });
+    assert.equal(report.sources.length, 1, tc.name);
+    assert.equal(report.sources[0].status, "no-ledger-accessible", tc.name);
+    assert.notEqual(report.sources[0].status, "ok", tc.name);
+    assert.ok(report.sources[0].reason, `expected reason for ${tc.name}`);
+  }
+
+  // Real readable ledger with marker still reports ok.
+  const okReport = harvestLedgers({
+    adb: true,
+    adbSerial: "PIXEL123",
+    execFn: () => ({
+      status: 0,
+      stdout: '<<<fault-journal.jsonl>>>\n{"eventCode":"db_lock_retry","count":2}\n',
+      stderr: "",
+    }),
+  });
+  assert.equal(okReport.sources[0].status, "ok");
+  assert.equal(okReport.faultSummary.db_lock_retry, 2);
+
+  // Genuine device offline still reports skipped-offline.
+  const offlineReport = harvestLedgers({
+    adb: true,
+    adbSerial: "PIXEL123",
+    execFn: () => ({ status: 1, stdout: "", stderr: "adb: no devices/emulators found" }),
+  });
+  assert.equal(offlineReport.sources[0].status, "skipped-offline");
+});
+
+test("D80 A7: --import-export parses repeatable CLI flags and supports dry-run and apply for JSONL and JSON bundles", () => {
+  const parsed = parseArgs(["--import-export", "a.jsonl", "--import-export", "b.json"]);
+  assert.deepEqual(parsed.importExports, ["a.jsonl", "b.json"]);
+  assert.equal(parsed.apply, false);
+
+  withTempDir((tmp) => {
+    const exportsDir = join(tmp, "exports");
+    mkdirSync(exportsDir, { recursive: true });
+    const issuesFile = join(tmp, "specs", "issues.md");
+    mkdirSync(dirname(issuesFile), { recursive: true });
+    writeFileSync(
+      issuesFile,
+      "# Issues\n\n| ID | Found | Platform | Issue | Status | Fixed in | Test |\n|---|---|---|---|---|---|---|\n",
+      "utf8",
+    );
+
+    const jsonlExport = join(exportsDir, "saf-export.jsonl");
+    writeJsonl(jsonlExport, [
+      { eventCode: "op_permission_denied", severity: "P0", platform: "android", app: "dhan-khata", count: 2, ts: "2027-01-02T01:00:00Z" },
+      { id: "exp-n1", app: "dhan-khata", kind: "bug", platform: "android", text: "Exported note from SAF", status: "open", ts: "2027-01-02T01:05:00Z" },
+      { id: "exp-n2", app: "dhan-khata", kind: "bug", platform: "android", text: "Already harvested note", status: "harvested", ts: "2027-01-01T00:00:00Z" },
+    ]);
+    const originalJsonl = readFileSync(jsonlExport, "utf8");
+
+    const bundleExport = join(exportsDir, "saf-bundle.json");
+    const bundlePayload = {
+      faults: [{ eventCode: "decode_fallback", count: 4, platform: "android", app: "dhan-khata" }],
+      notes: [
+        { id: "exp-n1", app: "dhan-khata", kind: "bug", platform: "android", text: "Duplicate note across exports", status: "open", ts: "2027-01-02T01:05:00Z" },
+        { id: "exp-n3", app: "ks-vault", priority: "P0", platform: "android", text: "Bundle P0 note", status: "open", ts: "2027-01-02T02:00:00Z" },
+      ],
+    };
+    writeFileSync(bundleExport, JSON.stringify(bundlePayload, null, 2), "utf8");
+    const originalBundle = readFileSync(bundleExport, "utf8");
+
+    const registry = {
+      apps: [
+        { id: "dhan-khata", issuePrefix: "EM" },
+        { id: "ks-vault", issuePrefix: "VL" },
+      ],
+    };
+
+    // Dry-run is default: reports items, writes nothing.
+    const dry = harvestLedgers({
+      importExports: [jsonlExport, bundleExport],
+      allowedImportRoots: [exportsDir, exportsDir],
+      targetRoot: tmp,
+      issuesFile: "specs/issues.md",
+      registry,
+    });
+    assert.equal(dry.mode, "dry-run");
+    assert.equal(dry.sources.length, 2);
+    assert.equal(dry.sources[0].status, "ok");
+    assert.equal(dry.sources[1].status, "ok");
+    assert.equal(dry.faultSummary.op_permission_denied, 2);
+    assert.equal(dry.faultSummary.decode_fallback, 4);
+    assert.equal(dry.p0.length, 2); // P0 fault + Bundle P0 note
+    assert.equal(dry.routine.length, 1); // exp-n1 deduplicated across exports
+    assert.equal(dry.skippedAlreadyHarvested, 1);
+    assert.equal(dry.writtenIssues, 0);
+    assert.ok(!readFileSync(issuesFile, "utf8").includes("Exported note from SAF"));
+
+    // Apply merges new entries into specs/issues.md without mutating export files.
+    const applied = harvestLedgers({
+      importExports: [jsonlExport, bundleExport],
+      allowedImportRoots: [exportsDir, exportsDir],
+      targetRoot: tmp,
+      issuesFile: "specs/issues.md",
+      apply: true,
+      registry,
+      now: "2027-01-02T05:00:00Z",
+    });
+    assert.equal(applied.mode, "apply");
+    assert.equal(applied.writtenIssues, 3);
+    assert.equal(applied.harvestedNotes, 0);
+
+    const md = readFileSync(issuesFile, "utf8");
+    assert.match(md, /\| EM-001 \| 2027-01-02 \| android \| \[P0\/fault\] \[dhan-khata\] op_permission_denied \|/);
+    assert.match(md, /\| VL-001 \| 2027-01-02 \| android \| \[P0\/note\] \[ks-vault\] Bundle P0 note \|/);
+    assert.match(md, /\| EM-002 \| 2027-01-02 \| android \| \[routine\/bug\] \[dhan-khata\] Exported note from SAF \|/);
+    assert.ok(!md.includes("Already harvested note"));
+    assert.ok(!md.includes("Duplicate note across exports"));
+
+    // Export files remain unmodified snapshots.
+    assert.equal(readFileSync(jsonlExport, "utf8"), originalJsonl);
+    assert.equal(readFileSync(bundleExport, "utf8"), originalBundle);
+  });
+});
+
+test("D80 A7: --import-export rejects symlinks and paths escaping allowed root", () => {
+  withTempDir((tmp) => {
+    const allowed = join(tmp, "allowed");
+    const outside = join(tmp, "outside");
+    mkdirSync(allowed, { recursive: true });
+    mkdirSync(outside, { recursive: true });
+
+    const realExport = join(outside, "real-export.jsonl");
+    writeJsonl(realExport, [{ id: "s1", app: "dhan-khata", text: "Should never load", status: "open" }]);
+
+    // Symlink leaf file must be rejected.
+    const symlinkExport = join(allowed, "link-export.jsonl");
+    symlinkSync(realExport, symlinkExport);
+    assert.throws(
+      () =>
+        harvestLedgers({
+          importExports: [symlinkExport],
+          allowedImportRoots: [allowed],
+          targetRoot: tmp,
+          issuesFile: "specs/issues.md",
+          apply: true,
+        }),
+      PathSecurityError,
+    );
+
+    // Symlink parent directory must be rejected.
+    const symlinkDir = join(allowed, "linked-dir");
+    symlinkSync(outside, symlinkDir);
+    assert.throws(
+      () =>
+        harvestLedgers({
+          importExports: [join(symlinkDir, "real-export.jsonl")],
+          allowedImportRoots: [allowed],
+          targetRoot: tmp,
+          issuesFile: "specs/issues.md",
+          apply: true,
+        }),
+      PathSecurityError,
+    );
+
+    // Direct escape outside allowedImportRoots must be rejected.
+    assert.throws(
+      () =>
+        harvestLedgers({
+          importExports: [realExport],
+          allowedImportRoots: [allowed],
+          targetRoot: tmp,
+          issuesFile: "specs/issues.md",
+          apply: true,
+        }),
+      PathSecurityError,
+    );
+
+    // Symlink leaf without explicit allowedImportRoots must still be rejected.
+    assert.throws(
+      () =>
+        harvestLedgers({
+          importExports: [symlinkExport],
+          targetRoot: tmp,
+          issuesFile: "specs/issues.md",
+          apply: true,
+        }),
+      PathSecurityError,
+    );
+  });
+});
